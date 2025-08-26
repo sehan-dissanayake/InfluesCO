@@ -1,5 +1,5 @@
 from beanie import Document
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, ConfigDict
 from enum import Enum
 from typing import Optional
 from datetime import datetime
@@ -11,7 +11,7 @@ class UserRole(str, Enum):
     BRAND = "brand"
     ADMIN = "admin"
 
-class UserBase(Document):
+class UserBase(BaseModel):
     email: EmailStr = Field(..., unique=True, index=True)
     full_name: str
     role: UserRole
@@ -19,15 +19,8 @@ class UserBase(Document):
     created_at: datetime = Field(default_factory=datetime.utcnow)
     updated_at: datetime = Field(default_factory=datetime.utcnow)
     
-    class Settings:
-        name = "users"
-        indexes = [
-            "email",
-            "role"
-        ]
-    
-    class Config:
-        schema_extra = {
+    model_config = ConfigDict(
+        json_schema_extra={
             "example": {
                 "email": "user@example.com",
                 "full_name": "John Doe",
@@ -35,6 +28,17 @@ class UserBase(Document):
                 "is_active": True
             }
         }
+    )
+
+class User(Document, UserBase):
+    hashed_password: str
+    
+    class Settings:
+        name = "users"
+        indexes = [
+            "email",
+            "role"
+        ]
 
 class UserCreate(BaseModel):
     email: EmailStr
@@ -42,8 +46,8 @@ class UserCreate(BaseModel):
     full_name: str
     role: UserRole = UserRole.BRAND
     
-    class Config:
-        schema_extra = {
+    model_config = ConfigDict(
+        json_schema_extra={
             "example": {
                 "email": "user@example.com",
                 "password": "secretpassword",
@@ -51,21 +55,24 @@ class UserCreate(BaseModel):
                 "role": "brand"
             }
         }
+    )
 
 class UserUpdate(BaseModel):
     full_name: Optional[str] = None
     is_active: Optional[bool] = None
     
-    class Config:
-        schema_extra = {
+    model_config = ConfigDict(
+        json_schema_extra={
             "example": {
                 "full_name": "John Smith",
                 "is_active": True
             }
         }
+    )
 
-class UserInDB(UserBase):
-    hashed_password: str
+# Alias for backwards compatibility (remove this when updating imports)
+class UserInDB(User):
+    pass
 
 class UserOut(BaseModel):
     id: str
@@ -76,9 +83,9 @@ class UserOut(BaseModel):
     created_at: datetime
     updated_at: datetime
 
-    class Config:
-        orm_mode = True
-        schema_extra = {
+    model_config = ConfigDict(
+        from_attributes=True,
+        json_schema_extra={
             "example": {
                 "id": "507f1f77bcf86cd799439011",
                 "email": "user@example.com",
@@ -89,3 +96,4 @@ class UserOut(BaseModel):
                 "updated_at": "2023-01-01T00:00:00"
             }
         }
+    )

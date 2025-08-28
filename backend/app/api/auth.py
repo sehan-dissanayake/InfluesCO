@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException, status, Response, Request
 from fastapi.responses import JSONResponse
-from app.models.user import UserCreate, UserOut, UserRole
+from app.models.user import UserCreate, UserOut, UserRole, LoginRequest
 from app.services.auth_service import create_user, authenticate_user, create_tokens
 from app.services.google_oauth import verify_google_token, create_or_get_google_user
 from app.core.security import verify_token
@@ -46,20 +46,20 @@ async def register_user(user_data: UserCreate):
         )
 
 @router.post("/login")
-async def login_user(response: Response, email: str, password: str, role: UserRole):
-    logger.info(f"Login attempt for user: {email} with role: {role}")
+async def login_user(response: Response, login_data: LoginRequest):
+    logger.info(f"Login attempt for user: {login_data.email} with role: {login_data.role}")
     
-    user = await authenticate_user(email, password)
+    user = await authenticate_user(login_data.email, login_data.password)
     if not user or not user.is_active:
-        logger.warning(f"Invalid login attempt for user: {email}")
+        logger.warning(f"Invalid login attempt for user: {login_data.email}")
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid credentials"
         )
     
     # Check if user has the correct role
-    if user.role != role:
-        logger.warning(f"Role mismatch for user: {email}. Expected: {role}, Actual: {user.role}")
+    if user.role != login_data.role:
+        logger.warning(f"Role mismatch for user: {login_data.email}. Expected: {login_data.role}, Actual: {user.role}")
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="User does not have the required role"
@@ -86,7 +86,7 @@ async def login_user(response: Response, email: str, password: str, role: UserRo
         max_age=604800  # 7 days
     )
     
-    logger.info(f"User {email} logged in successfully")
+    logger.info(f"User {login_data.email} logged in successfully")
     return {
         "access_token": tokens["access_token"],
         "token_type": tokens["token_type"],

@@ -57,6 +57,21 @@ class UserCreate(BaseModel):
         }
     )
 
+class LoginRequest(BaseModel):
+    email: EmailStr
+    password: str
+    role: UserRole
+    
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "email": "user@example.com",
+                "password": "secretpassword",
+                "role": "brand"
+            }
+        }
+    )
+
 class UserUpdate(BaseModel):
     full_name: Optional[str] = None
     is_active: Optional[bool] = None

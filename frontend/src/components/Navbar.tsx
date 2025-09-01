@@ -18,20 +18,24 @@ import {
   useMediaQuery,
   Container,
 } from '@mui/material';
-import { 
-  Menu as MenuIcon, 
-  Dashboard, 
-  Person, 
+import {
+  Menu as MenuIcon,
+  Dashboard,
+  Person,
   ExitToApp,
-  AdminPanelSettings 
+  AdminPanelSettings,
+  Brightness4,
+  Brightness7
 } from '@mui/icons-material';
 import { useAuth } from '../contexts/AuthContext';
+import { useThemeContext } from '../contexts/ThemeContext';
 
 export const Navbar: React.FC = () => {
   const { user, logout } = useAuth();
+  const { theme, toggleTheme } = useThemeContext();
   const navigate = useNavigate();
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
+  const muiTheme = useTheme();
+  const isMobile = useMediaQuery(muiTheme.breakpoints.down('md'));
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -93,16 +97,27 @@ export const Navbar: React.FC = () => {
             <ListItemText primary={item.text} />
           </ListItem>
         ))}
+        <ListItem onClick={toggleTheme} sx={{ cursor: 'pointer' }}>
+          <ListItemText
+            primary={theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
+            sx={{
+              '& .MuiListItemText-primary': {
+                color: 'primary.main',
+                fontWeight: 'bold'
+              }
+            }}
+          />
+        </ListItem>
         {!user && (
           <ListItem onClick={() => navigate('/brand/register')} sx={{ cursor: 'pointer' }}>
-            <ListItemText 
-              primary="Get Started" 
-              sx={{ 
-                '& .MuiListItemText-primary': { 
-                  color: 'primary.main', 
-                  fontWeight: 'bold' 
-                } 
-              }} 
+            <ListItemText
+              primary="Get Started"
+              sx={{
+                '& .MuiListItemText-primary': {
+                  color: 'primary.main',
+                  fontWeight: 'bold'
+                }
+              }}
             />
           </ListItem>
         )}
@@ -115,8 +130,8 @@ export const Navbar: React.FC = () => {
       <AppBar 
         position="static" 
         elevation={1} 
-        sx={{ 
-          backgroundColor: 'white', 
+        sx={{
+          backgroundColor: 'background.paper',
           color: 'text.primary',
           borderBottom: '1px solid',
           borderColor: 'divider'
@@ -175,6 +190,13 @@ export const Navbar: React.FC = () => {
                     </Typography>
                     <IconButton
                       size="large"
+                      onClick={toggleTheme}
+                      color="inherit"
+                    >
+                      {theme === 'dark' ? <Brightness7 /> : <Brightness4 />}
+                    </IconButton>
+                    <IconButton
+                      size="large"
                       onClick={handleProfileMenuOpen}
                       color="inherit"
                     >
@@ -185,17 +207,25 @@ export const Navbar: React.FC = () => {
                   </>
                 ) : (
                   <>
-                    <Button 
-                      color="inherit" 
-                      component={Link} 
+                    <IconButton
+                      size="large"
+                      onClick={toggleTheme}
+                      color="inherit"
+                      sx={{ mr: 1 }}
+                    >
+                      {theme === 'dark' ? <Brightness7 /> : <Brightness4 />}
+                    </IconButton>
+                    <Button
+                      color="inherit"
+                      component={Link}
                       to="/brand/login"
                       sx={{ textTransform: 'none' }}
                     >
                       Brand Login
                     </Button>
-                    <Button 
-                      color="inherit" 
-                      component={Link} 
+                    <Button
+                      color="inherit"
+                      component={Link}
                       to="/admin/login"
                       sx={{ textTransform: 'none' }}
                     >
@@ -205,7 +235,7 @@ export const Navbar: React.FC = () => {
                       variant="contained"
                       component={Link}
                       to="/brand/register"
-                      sx={{ 
+                      sx={{
                         textTransform: 'none',
                         borderRadius: 2,
                         px: 3,

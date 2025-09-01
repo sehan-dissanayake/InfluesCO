@@ -18,7 +18,7 @@ class Settings(BaseSettings):
     google_redirect_uri: str = "http://localhost:8000/auth/google/callback"
     
     # CORS Configuration
-    allowed_origins: str = "http://localhost:3000,http://localhost:8080"
+    allowed_origins: str = "*"
     
     @property
     def allowed_origins_list(self) -> List[str]:

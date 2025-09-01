@@ -6,6 +6,7 @@ from app.models.user import UserCreate, UserLogin, UserResponse, Token
 from app.services.auth_service import AuthService
 from app.services.google_oauth_service import google_oauth_service
 from app.dependencies import get_current_user, get_current_brand_user, get_current_admin_user
+from app.config import settings
 
 router = APIRouter(prefix="/auth", tags=["authentication"])
 
@@ -121,9 +122,11 @@ async def login_admin(user_credentials: UserLogin):
 async def google_login(redirect_uri: Optional[str] = Query(None)):
     """Initiate Google OAuth login for brands"""
     if not redirect_uri:
-        redirect_uri = google_oauth_service.google.client_kwargs.get('redirect_uri', 'http://localhost:8000/auth/google/callback')
+        redirect_uri = settings.google_redirect_uri  # Use the configured redirect URI
     
+    print(f"DEBUG: Using redirect_uri: {redirect_uri}")  # Debug logging
     login_url = google_oauth_service.get_login_url(redirect_uri)
+    print(f"DEBUG: Generated login_url: {login_url}")  # Debug logging
     return {"login_url": login_url}
 
 
@@ -146,20 +149,11 @@ async def google_callback(code: str = Query(...), error: Optional[str] = Query(N
         # Create access token
         access_token = await AuthService.create_user_token(user)
         
-        # Redirect to frontend with token (modify URL as needed)
-        # In a real app, you might want to redirect to frontend with token as a query param
-        # or set it as a cookie, depending on your frontend architecture
-        return {
-            "message": "Login successful",
-            "access_token": access_token,
-            "user": {
-                "id": str(user.id),
-                "email": user.email,
-                "full_name": user.full_name,
-                "role": user.role,
-                "profile_image": user.profile_image
-            }
-        }
+        # Redirect to frontend with token
+        frontend_url = "http://localhost:5173"
+        redirect_url = f"{frontend_url}/auth/callback?token={access_token}&user_id={str(user.id)}&email={user.email}&name={user.full_name}&role={user.role}"
+        
+        return RedirectResponse(url=redirect_url, status_code=302)
         
     except HTTPException:
         raise

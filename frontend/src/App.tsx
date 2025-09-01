@@ -10,6 +10,7 @@ import { BrandRegister } from './pages/BrandRegister';
 import { BrandDashboard } from './pages/BrandDashboard';
 import { AdminDashboard } from './pages/AdminDashboard';
 import { Profile } from './pages/Profile';
+import AuthCallback from './pages/AuthCallback';
 
 function App() {
   return (
@@ -23,6 +24,7 @@ function App() {
               <Route path="/brand/login" element={<BrandLogin />} />
               <Route path="/admin/login" element={<AdminLogin />} />
               <Route path="/brand/register" element={<BrandRegister />} />
+              <Route path="/auth/callback" element={<AuthCallback />} />
               <Route 
                 path="/brand/dashboard" 
                 element={

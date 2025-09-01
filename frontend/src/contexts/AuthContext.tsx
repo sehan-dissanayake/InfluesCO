@@ -21,6 +21,7 @@ export interface AuthContextType {
   register: (email: string, password: string, fullName: string) => Promise<void>;
   logout: () => void;
   googleLogin: () => Promise<void>;
+  setAuthenticatedUser: (userData: User, token: string) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -44,13 +45,13 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   // Check if user is already logged in
   useEffect(() => {
     const token = localStorage.getItem('token');
-    if (token) {
+    if (token && !user) {  // Only fetch if we don't have user data
       api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
       fetchCurrentUser();
     } else {
       setLoading(false);
     }
-  }, []);
+  }, [user]); // Add user as dependency
 
   const fetchCurrentUser = async () => {
     try {
@@ -128,6 +129,12 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     toast.success('Logged out successfully');
   };
 
+  const setAuthenticatedUser = (userData: User, token: string) => {
+    localStorage.setItem('token', token);
+    api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+    setUser(userData);
+  };
+
   const value: AuthContextType = {
     user,
     loading,
@@ -135,6 +142,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     register,
     logout,
     googleLogin,
+    setAuthenticatedUser,
   };
 
   return (

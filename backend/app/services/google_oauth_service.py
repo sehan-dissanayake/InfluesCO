@@ -1,6 +1,7 @@
 import httpx
 from authlib.integrations.starlette_client import OAuth
 from fastapi import HTTPException, status
+from urllib.parse import quote
 
 from app.config import settings
 
@@ -20,7 +21,8 @@ class GoogleOAuthService:
     
     def get_login_url(self, redirect_uri: str) -> str:
         """Get Google OAuth login URL"""
-        return f"https://accounts.google.com/o/oauth2/auth?client_id={settings.google_client_id}&redirect_uri={redirect_uri}&scope=openid%20profile%20email&response_type=code&access_type=offline"
+        encoded_redirect_uri = quote(redirect_uri, safe=':/')
+        return f"https://accounts.google.com/o/oauth2/auth?client_id={settings.google_client_id}&redirect_uri={encoded_redirect_uri}&scope=openid%20profile%20email&response_type=code&access_type=offline"
     
     async def get_user_info(self, authorization_code: str) -> dict:
         """Exchange authorization code for user info"""

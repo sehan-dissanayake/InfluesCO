@@ -15,7 +15,7 @@ class Settings(BaseSettings):
     # Google OAuth Configuration
     google_client_id: str
     google_client_secret: str
-    google_redirect_uri: str = "http://localhost:8000/auth/google/callback"
+    google_redirect_uri: str = "http://127.0.0.1:8000/auth/google/callback"
     
     # CORS Configuration
     allowed_origins: str = "*"

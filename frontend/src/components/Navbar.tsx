@@ -1,79 +1,253 @@
-import { Link } from 'react-router-dom';
+import React, { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import {
+  AppBar,
+  Toolbar,
+  Typography,
+  Button,
+  Box,
+  IconButton,
+  Menu,
+  MenuItem,
+  Avatar,
+  Drawer,
+  List,
+  ListItem,
+  ListItemText,
+  useTheme,
+  useMediaQuery,
+  Container,
+} from '@mui/material';
+import { 
+  Menu as MenuIcon, 
+  Dashboard, 
+  Person, 
+  ExitToApp,
+  AdminPanelSettings 
+} from '@mui/icons-material';
 import { useAuth } from '../contexts/AuthContext';
 
 export const Navbar: React.FC = () => {
   const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  const handleProfileMenuOpen = (event: React.MouseEvent<HTMLElement>) => {
+    setAnchorEl(event.currentTarget);
+  };
+
+  const handleMenuClose = () => {
+    setAnchorEl(null);
+  };
+
+  const handleLogout = () => {
+    logout();
+    handleMenuClose();
+    navigate('/');
+  };
+
+  const handleDrawerToggle = () => {
+    setMobileOpen(!mobileOpen);
+  };
+
+  const menuItems = user ? [
+    { text: 'Profile', icon: <Person />, onClick: () => navigate('/profile') },
+    ...(user.role === 'brand' ? [{ text: 'Dashboard', icon: <Dashboard />, onClick: () => navigate('/brand/dashboard') }] : []),
+    ...(user.role === 'admin' ? [{ text: 'Admin Panel', icon: <AdminPanelSettings />, onClick: () => navigate('/admin/dashboard') }] : []),
+    { text: 'Logout', icon: <ExitToApp />, onClick: handleLogout },
+  ] : [
+    { text: 'Brand Login', onClick: () => navigate('/brand/login') },
+    { text: 'Admin Login', onClick: () => navigate('/admin/login') },
+  ];
+
+  const drawer = (
+    <Box onClick={handleDrawerToggle} sx={{ textAlign: 'center' }}>
+      <Typography variant="h6" sx={{ my: 2, color: 'primary.main', fontWeight: 'bold' }}>
+        InfluesCO
+      </Typography>
+      <List>
+        {menuItems.map((item, index) => (
+          <ListItem key={index} onClick={item.onClick} sx={{ cursor: 'pointer' }}>
+            <ListItemText primary={item.text} />
+          </ListItem>
+        ))}
+        {!user && (
+          <ListItem onClick={() => navigate('/brand/register')} sx={{ cursor: 'pointer' }}>
+            <ListItemText 
+              primary="Get Started" 
+              sx={{ 
+                '& .MuiListItemText-primary': { 
+                  color: 'primary.main', 
+                  fontWeight: 'bold' 
+                } 
+              }} 
+            />
+          </ListItem>
+        )}
+      </List>
+    </Box>
+  );
 
   return (
-    <nav className="bg-white shadow-sm border-b">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between h-16">
-          <div className="flex items-center">
-            <Link to="/" className="flex-shrink-0">
-              <h1 className="text-2xl font-bold text-blue-600">InfluesCO</h1>
-            </Link>
-          </div>
+    <>
+      <AppBar 
+        position="static" 
+        elevation={1} 
+        sx={{ 
+          backgroundColor: 'white', 
+          color: 'text.primary',
+          borderBottom: '1px solid',
+          borderColor: 'divider'
+        }}
+      >
+        <Container maxWidth="xl">
+          <Toolbar>
+            {/* Logo */}
+            <Typography
+              variant="h5"
+              component={Link}
+              to="/"
+              sx={{
+                flexGrow: { xs: 1, md: 0 },
+                fontWeight: 'bold',
+                textDecoration: 'none',
+                color: 'primary.main',
+                mr: 4,
+              }}
+            >
+              InfluesCO
+            </Typography>
 
-          <div className="flex items-center space-x-4">
-            {user ? (
-              <>
-                <Link
-                  to="/profile"
-                  className="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium"
-                >
-                  Profile
-                </Link>
-                {user.role === 'brand' && (
-                  <Link
-                    to="/brand/dashboard"
-                    className="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium"
-                  >
-                    Dashboard
-                  </Link>
+            {/* Desktop Navigation */}
+            {!isMobile && (
+              <Box sx={{ flexGrow: 1, display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 2 }}>
+                {user ? (
+                  <>
+                    <Typography variant="body2" sx={{ color: 'text.secondary', mr: 2 }}>
+                      Welcome, {user.full_name}
+                    </Typography>
+                    <IconButton
+                      size="large"
+                      onClick={handleProfileMenuOpen}
+                      color="inherit"
+                    >
+                      <Avatar sx={{ bgcolor: 'primary.main', width: 32, height: 32 }}>
+                        {user.full_name.charAt(0).toUpperCase()}
+                      </Avatar>
+                    </IconButton>
+                  </>
+                ) : (
+                  <>
+                    <Button 
+                      color="inherit" 
+                      component={Link} 
+                      to="/brand/login"
+                      sx={{ textTransform: 'none' }}
+                    >
+                      Brand Login
+                    </Button>
+                    <Button 
+                      color="inherit" 
+                      component={Link} 
+                      to="/admin/login"
+                      sx={{ textTransform: 'none' }}
+                    >
+                      Admin Login
+                    </Button>
+                    <Button
+                      variant="contained"
+                      component={Link}
+                      to="/brand/register"
+                      sx={{ 
+                        textTransform: 'none',
+                        borderRadius: 2,
+                        px: 3,
+                        py: 1
+                      }}
+                    >
+                      Get Started
+                    </Button>
+                  </>
                 )}
-                {user.role === 'admin' && (
-                  <Link
-                    to="/admin/dashboard"
-                    className="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium"
-                  >
-                    Admin Panel
-                  </Link>
-                )}
-                <span className="text-sm text-gray-600">
-                  Welcome, {user.full_name}
-                </span>
-                <button
-                  onClick={logout}
-                  className="btn btn-secondary text-sm"
-                >
-                  Logout
-                </button>
-              </>
-            ) : (
-              <>
-                <Link
-                  to="/brand/login"
-                  className="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium"
-                >
-                  Brand Login
-                </Link>
-                <Link
-                  to="/admin/login"
-                  className="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium"
-                >
-                  Admin Login
-                </Link>
-                <Link
-                  to="/brand/register"
-                  className="btn btn-primary text-sm"
-                >
-                  Get Started
-                </Link>
-              </>
+              </Box>
             )}
-          </div>
-        </div>
-      </div>
-    </nav>
+
+            {/* Mobile menu button */}
+            {isMobile && (
+              <IconButton
+                color="inherit"
+                aria-label="open drawer"
+                edge="start"
+                onClick={handleDrawerToggle}
+              >
+                <MenuIcon />
+              </IconButton>
+            )}
+          </Toolbar>
+        </Container>
+      </AppBar>
+
+      {/* Profile Menu */}
+      <Menu
+        anchorEl={anchorEl}
+        anchorOrigin={{
+          vertical: 'top',
+          horizontal: 'right',
+        }}
+        keepMounted
+        transformOrigin={{
+          vertical: 'top',
+          horizontal: 'right',
+        }}
+        open={Boolean(anchorEl)}
+        onClose={handleMenuClose}
+        PaperProps={{
+          sx: {
+            mt: 4,
+            minWidth: 200,
+          },
+        }}
+      >
+        <MenuItem onClick={() => { navigate('/profile'); handleMenuClose(); }}>
+          <Person sx={{ mr: 1 }} />
+          Profile
+        </MenuItem>
+        {user?.role === 'brand' && (
+          <MenuItem onClick={() => { navigate('/brand/dashboard'); handleMenuClose(); }}>
+            <Dashboard sx={{ mr: 1 }} />
+            Dashboard
+          </MenuItem>
+        )}
+        {user?.role === 'admin' && (
+          <MenuItem onClick={() => { navigate('/admin/dashboard'); handleMenuClose(); }}>
+            <AdminPanelSettings sx={{ mr: 1 }} />
+            Admin Panel
+          </MenuItem>
+        )}
+        <MenuItem onClick={handleLogout}>
+          <ExitToApp sx={{ mr: 1 }} />
+          Logout
+        </MenuItem>
+      </Menu>
+
+      {/* Mobile Drawer */}
+      <Drawer
+        variant="temporary"
+        open={mobileOpen}
+        onClose={handleDrawerToggle}
+        ModalProps={{
+          keepMounted: true, // Better open performance on mobile.
+        }}
+        sx={{
+          display: { xs: 'block', md: 'none' },
+          '& .MuiDrawer-paper': { boxSizing: 'border-box', width: 240 },
+        }}
+      >
+        {drawer}
+      </Drawer>
+    </>
   );
 };

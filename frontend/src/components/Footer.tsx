@@ -21,9 +21,34 @@ export const Footer: React.FC = () => {
         }}>
           {/* Company Info */}
           <Box>
-            <Typography variant="h6" color="primary" gutterBottom>
-              InfluesCO
-            </Typography>
+            <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
+              <img
+                src="/images/influesco-logo.png"
+                alt="InfluesCO"
+                style={{
+                  height: '32px',
+                  marginRight: '8px',
+                  objectFit: 'contain',
+                  filter: 'brightness(0) invert(1)' // Makes logo white for dark footer
+                }}
+                onError={(e) => {
+                  // Fallback to text if logo fails to load
+                  e.currentTarget.style.display = 'none';
+                  const textElement = e.currentTarget.parentElement?.querySelector('.fallback-text') as HTMLElement;
+                  if (textElement) {
+                    textElement.style.display = 'block';
+                  }
+                }}
+              />
+              <Typography 
+                variant="h6" 
+                color="primary" 
+                className="fallback-text"
+                sx={{ display: 'none', fontWeight: 'bold' }}
+              >
+                InfluesCO
+              </Typography>
+            </Box>
             <Typography variant="body2" sx={{ mb: 2 }}>
               Sri Lanka's premier platform for connecting brands with the perfect YouTube influencers. 
               Data-driven insights for successful marketing campaigns.

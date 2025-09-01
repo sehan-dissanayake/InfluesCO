@@ -65,9 +65,28 @@ export const Navbar: React.FC = () => {
 
   const drawer = (
     <Box onClick={handleDrawerToggle} sx={{ textAlign: 'center' }}>
-      <Typography variant="h6" sx={{ my: 2, color: 'primary.main', fontWeight: 'bold' }}>
-        InfluesCO
-      </Typography>
+      <Box sx={{ my: 2, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <img
+          src="/images/influesco-logo.png"
+          alt="InfluesCO"
+          style={{
+            height: '32px',
+            marginRight: '8px',
+            objectFit: 'contain'
+          }}
+          onError={(e) => {
+            // Fallback to text if logo fails to load
+            e.currentTarget.style.display = 'none';
+            const textElement = e.currentTarget.nextElementSibling as HTMLElement;
+            if (textElement) {
+              textElement.style.display = 'block';
+            }
+          }}
+        />
+        <Typography variant="h6" sx={{ color: 'primary.main', fontWeight: 'bold', display: 'none' }}>
+          InfluesCO
+        </Typography>
+      </Box>
       <List>
         {menuItems.map((item, index) => (
           <ListItem key={index} onClick={item.onClick} sx={{ cursor: 'pointer' }}>
@@ -106,20 +125,45 @@ export const Navbar: React.FC = () => {
         <Container maxWidth="xl">
           <Toolbar>
             {/* Logo */}
-            <Typography
-              variant="h5"
+            <Box
               component={Link}
               to="/"
               sx={{
-                flexGrow: { xs: 1, md: 0 },
-                fontWeight: 'bold',
+                display: 'flex',
+                alignItems: 'center',
                 textDecoration: 'none',
                 color: 'primary.main',
                 mr: 4,
+                flexGrow: { xs: 1, md: 0 },
               }}
             >
-              InfluesCO
-            </Typography>
+              <img
+                src="/images/influesco-logo.png"
+                alt="InfluesCO"
+                style={{
+                  height: '40px',
+                  marginRight: '8px',
+                  objectFit: 'contain'
+                }}
+                onError={(e) => {
+                  // Fallback to text if logo fails to load
+                  e.currentTarget.style.display = 'none';
+                  const textElement = e.currentTarget.nextElementSibling as HTMLElement;
+                  if (textElement) {
+                    textElement.style.display = 'block';
+                  }
+                }}
+              />
+              <Typography
+                variant="h5"
+                sx={{
+                  fontWeight: 'bold',
+                  display: 'none', // Hidden by default, shown if logo fails
+                }}
+              >
+                InfluesCO
+              </Typography>
+            </Box>
 
             {/* Desktop Navigation */}
             {!isMobile && (

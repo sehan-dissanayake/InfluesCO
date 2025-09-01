@@ -1,0 +1,83 @@
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+import logging
+from contextlib import asynccontextmanager
+
+from app.config import settings
+from app.database import db
+from app.routes import auth_router
+
+# Configure logging
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Handle application startup and shutdown"""
+    # Startup
+    logger.info("Starting InfluesCO Backend...")
+    try:
+        await db.connect_db()
+        logger.info("Database connected successfully")
+    except Exception as e:
+        logger.error(f"Failed to connect to database: {e}")
+        raise e
+    
+    yield
+    
+    # Shutdown
+    logger.info("Shutting down InfluesCO Backend...")
+    await db.close_db()
+
+
+# Create FastAPI application
+app = FastAPI(
+    title="InfluesCO API",
+    description="A data-driven platform for finding ideal YouTube influencers for brand campaigns in Sri Lanka",
+    version="1.0.0",
+    lifespan=lifespan
+)
+
+# Add CORS middleware
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.allowed_origins_list,
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "PUT", "DELETE"],
+    allow_headers=["*"],
+)
+
+# Include routers
+app.include_router(auth_router)
+
+# Global exception handler
+@app.exception_handler(Exception)
+async def global_exception_handler(request, exc):
+    logger.error(f"Global exception: {exc}")
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "Internal server error"}
+    )
+
+# Root endpoint
+@app.get("/")
+async def root():
+    """Root endpoint"""
+    return {
+        "message": "Welcome to InfluesCO API",
+        "description": "A data-driven platform for finding ideal YouTube influencers for brand campaigns in Sri Lanka",
+        "version": "1.0.0",
+        "docs": "/docs",
+        "redoc": "/redoc"
+    }
+
+# Health check endpoint
+@app.get("/health")
+async def health_check():
+    """Health check endpoint"""
+    return {
+        "status": "healthy",
+        "database": "connected" if db.client else "disconnected"
+    }

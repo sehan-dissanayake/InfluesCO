@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+  # MongoDB Database
+  mongodb:
+    image: mongo:7.0
+    container_name: influes_co_db
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_DATABASE: influes_co
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - influes_network
+
+  # Backend API
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: influes_co_backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - MONGODB_URL=mongodb://mongodb:27017
+      - DATABASE_NAME=influes_co
+    depends_on:
+      - mongodb
+    volumes:
+      - .:/app
+    networks:
+      - influes_network
+    develop:
+      watch:
+        - action: rebuild
+          path: ./requirements.txt
+        - action: sync
+          path: ./app
+          target: /app/app
+
+volumes:
+  mongodb_data:
+
+networks:
+  influes_network:
+    driver: bridge

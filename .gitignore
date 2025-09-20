@@ -1,1 +1,3 @@
 Datasets/*.csv
+ChatBot/.env
+ChatBot/__pycache__/

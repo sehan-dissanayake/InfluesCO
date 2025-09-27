@@ -14,6 +14,9 @@ import {
   Paper,
   LinearProgress,
   Fade,
+  Dialog,
+  DialogContent,
+  Tooltip,
 } from '@mui/material';
 import {
   Search,
@@ -24,9 +27,11 @@ import {
   Tag,
   CheckCircle,
   Error,
+  AutoFixHigh,
 } from '@mui/icons-material';
 import { useThemeContext } from '../contexts/ThemeContext';
 import api from '../services/api';
+import ProductDescriptionRefinement from '../components/ProductDescriptionRefinement';
 
 type Item = {
   channel_id: string;
@@ -45,6 +50,7 @@ export const SearchInfluencer: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [items, setItems] = useState<Item[]>([]);
+  const [showRefinement, setShowRefinement] = useState(false);
 
   const onSearch = async () => {
     if (query.trim().length < 20) return;
@@ -70,6 +76,27 @@ export const SearchInfluencer: React.FC = () => {
     if (e.key === 'Enter' && query.trim().length >= 20) {
       onSearch();
     }
+  };
+
+  const handleRefineDescription = () => {
+    if (query.trim().length < 10) {
+      setError('Please provide a longer description before refining (minimum 10 characters).');
+      return;
+    }
+    setShowRefinement(true);
+  };
+
+  const handleRefinedDescription = (refinedDescription: string) => {
+    setQuery(refinedDescription);
+    setShowRefinement(false);
+    // Automatically search with the refined description
+    setTimeout(() => {
+      setQuery(refinedDescription);
+    }, 100);
+  };
+
+  const handleCancelRefinement = () => {
+    setShowRefinement(false);
   };
 
   return (
@@ -210,41 +237,72 @@ export const SearchInfluencer: React.FC = () => {
             )}
           </Box>
           
-          <Button
-            fullWidth
-            variant="contained"
-            size="large"
-            onClick={onSearch}
-            disabled={loading || query.trim().length < 20}
-            startIcon={loading ? <CircularProgress size={20} color="inherit" /> : <Search />}
-            sx={{
-              py: 2,
-              textTransform: 'none',
-              fontSize: '1.1rem',
-              fontWeight: 600,
-              borderRadius: 2,
-              background: themeMode === 'dark'
-                ? 'linear-gradient(135deg, #5B8DEF 0%, #6366F1 100%)'
-                : 'linear-gradient(135deg, #0062FF 0%, #6366F1 100%)',
-              boxShadow: themeMode === 'dark'
-                ? '0 8px 20px rgba(91, 141, 239, 0.3)'
-                : '0 8px 20px rgba(0, 98, 255, 0.2)',
-              transition: 'all 0.3s ease',
-              '&:hover': {
-                transform: 'translateY(-2px)',
-                boxShadow: themeMode === 'dark'
-                  ? '0 12px 28px rgba(91, 141, 239, 0.4)'
-                  : '0 12px 28px rgba(0, 98, 255, 0.3)',
-              },
-              '&:disabled': {
+          <Box sx={{ display: 'flex', gap: 2 }}>
+            <Tooltip title="Refine your description with AI to get better matches">
+              <Button
+                variant="outlined"
+                onClick={handleRefineDescription}
+                disabled={loading || query.trim().length < 10}
+                startIcon={<AutoFixHigh />}
+                sx={{
+                  py: 2,
+                  px: 3,
+                  textTransform: 'none',
+                  fontSize: '1rem',
+                  fontWeight: 600,
+                  borderRadius: 2,
+                  border: '2px solid',
+                  borderColor: themeMode === 'dark' ? 'primary.light' : 'primary.main',
+                  color: themeMode === 'dark' ? 'primary.light' : 'primary.main',
+                  transition: 'all 0.3s ease',
+                  '&:hover': {
+                    transform: 'translateY(-2px)',
+                    boxShadow: themeMode === 'dark'
+                      ? '0 8px 20px rgba(91, 141, 239, 0.3)'
+                      : '0 8px 20px rgba(0, 98, 255, 0.2)',
+                    borderColor: themeMode === 'dark' ? 'primary.main' : 'primary.dark',
+                  },
+                }}
+              >
+                Refine with AI
+              </Button>
+            </Tooltip>
+            <Button
+              fullWidth
+              variant="contained"
+              size="large"
+              onClick={onSearch}
+              disabled={loading || query.trim().length < 20}
+              startIcon={loading ? <CircularProgress size={20} color="inherit" /> : <Search />}
+              sx={{
+                py: 2,
+                textTransform: 'none',
+                fontSize: '1.1rem',
+                fontWeight: 600,
+                borderRadius: 2,
                 background: themeMode === 'dark'
-                  ? 'linear-gradient(135deg, rgba(91, 141, 239, 0.5) 0%, rgba(99, 102, 241, 0.5) 100%)'
-                  : 'linear-gradient(135deg, rgba(0, 98, 255, 0.5) 0%, rgba(99, 102, 241, 0.5) 100%)',
-              }
-            }}
-          >
-            {loading ? 'Finding Influencers...' : 'Find Influencers'}
-          </Button>
+                  ? 'linear-gradient(135deg, #5B8DEF 0%, #6366F1 100%)'
+                  : 'linear-gradient(135deg, #0062FF 0%, #6366F1 100%)',
+                boxShadow: themeMode === 'dark'
+                  ? '0 8px 20px rgba(91, 141, 239, 0.3)'
+                  : '0 8px 20px rgba(0, 98, 255, 0.2)',
+                transition: 'all 0.3s ease',
+                '&:hover': {
+                  transform: 'translateY(-2px)',
+                  boxShadow: themeMode === 'dark'
+                    ? '0 12px 28px rgba(91, 141, 239, 0.4)'
+                    : '0 12px 28px rgba(0, 98, 255, 0.3)',
+                },
+                '&:disabled': {
+                  background: themeMode === 'dark'
+                    ? 'linear-gradient(135deg, rgba(91, 141, 239, 0.5) 0%, rgba(99, 102, 241, 0.5) 100%)'
+                    : 'linear-gradient(135deg, rgba(0, 98, 255, 0.5) 0%, rgba(99, 102, 241, 0.5) 100%)',
+                }
+              }}
+            >
+              {loading ? 'Finding Influencers...' : 'Find Influencers'}
+            </Button>
+          </Box>
         </Paper>
 
         {/* Results Section */}
@@ -541,6 +599,29 @@ export const SearchInfluencer: React.FC = () => {
           </Fade>
         )}
       </Container>
+
+      {/* Product Description Refinement Dialog */}
+      <Dialog
+        open={showRefinement}
+        onClose={handleCancelRefinement}
+        maxWidth="md"
+        fullWidth
+        sx={{
+          '& .MuiDialog-paper': {
+            borderRadius: 4,
+            background: 'transparent',
+            boxShadow: 'none',
+          }
+        }}
+      >
+        <DialogContent sx={{ p: 0, background: 'transparent' }}>
+          <ProductDescriptionRefinement
+            initialDescription={query}
+            onRefinedDescription={handleRefinedDescription}
+            onCancel={handleCancelRefinement}
+          />
+        </DialogContent>
+      </Dialog>
     </Box>
   );
 };

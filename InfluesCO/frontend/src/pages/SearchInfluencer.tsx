@@ -1,4 +1,31 @@
 import React, { useState } from 'react';
+import {
+  Box,
+  Container,
+  Typography,
+  TextField,
+  Button,
+  Card,
+  CardContent,
+  Chip,
+  Grid,
+  CircularProgress,
+  Alert,
+  Paper,
+  LinearProgress,
+  Fade,
+} from '@mui/material';
+import {
+  Search,
+  TrendingUp,
+  Visibility,
+  Person,
+  Topic,
+  Tag,
+  CheckCircle,
+  Error,
+} from '@mui/icons-material';
+import { useThemeContext } from '../contexts/ThemeContext';
 import api from '../services/api';
 
 type Item = {
@@ -13,6 +40,7 @@ type Item = {
 };
 
 export const SearchInfluencer: React.FC = () => {
+  const { theme: themeMode } = useThemeContext();
   const [query, setQuery] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -45,190 +73,474 @@ export const SearchInfluencer: React.FC = () => {
   };
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-6xl">
-      {/* Header Section */}
-      <div className="text-center mb-12">
-        <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-4">
-          Find Perfect Influencers
-        </h1>
-        <p className="text-gray-600 dark:text-gray-300 text-lg max-w-2xl mx-auto">
-          Describe your brand and campaign goals to discover the most relevant YouTube creators for collaboration
-        </p>
-      </div>
+    <Box sx={{ 
+      minHeight: '100vh',
+      position: 'relative',
+      overflow: 'hidden',
+      '&::before': {
+        content: '""',
+        position: 'absolute',
+        top: '10%',
+        right: '5%',
+        width: '40%',
+        height: '60%',
+        background: themeMode === 'dark'
+          ? 'radial-gradient(circle, rgba(91, 141, 239, 0.08) 0%, rgba(91, 141, 239, 0) 70%)'
+          : 'radial-gradient(circle, rgba(0, 98, 255, 0.04) 0%, rgba(0, 98, 255, 0) 70%)',
+        zIndex: 0,
+        pointerEvents: 'none',
+      }
+    }}>
+      <Container maxWidth="lg" sx={{ py: 8, position: 'relative', zIndex: 1 }}>
+        {/* Header Section */}
+        <Box sx={{ textAlign: 'center', mb: 8, animation: 'fadeIn 0.8s ease-out' }}>
+          <Typography
+            variant="h2"
+            component="h1"
+            gutterBottom
+            sx={{
+              fontWeight: 'bold',
+              fontSize: { xs: '2.5rem', md: '3.5rem' },
+              mb: 3,
+            }}
+          >
+            Find Perfect Influencers
+          </Typography>
+          <Typography
+            variant="h6"
+            color="text.secondary"
+            sx={{
+              maxWidth: 800,
+              mx: 'auto',
+              lineHeight: 1.6,
+              animation: 'fadeIn 0.8s ease-out 0.2s both',
+            }}
+          >
+            Describe your brand and campaign goals to discover the most relevant YouTube creators for collaboration
+          </Typography>
+        </Box>
 
-      {/* Search Section */}
-      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-8 mb-8">
-        <div className="max-w-4xl mx-auto">
-          <div className="mb-6">
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+        {/* Search Section */}
+        <Paper
+          elevation={themeMode === 'dark' ? 6 : 4}
+          sx={{
+            p: { xs: 4, md: 6 },
+            mb: 6,
+            borderRadius: 4,
+            background: themeMode === 'dark'
+              ? 'linear-gradient(145deg, #121432 0%, #1A1F45 100%)'
+              : 'linear-gradient(145deg, #FFFFFF 0%, #F8FAFF 100%)',
+            border: '1px solid',
+            borderColor: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.15)' : 'rgba(0, 98, 255, 0.08)',
+            boxShadow: themeMode === 'dark'
+              ? '0 20px 40px rgba(0, 0, 0, 0.2)'
+              : '0 20px 40px rgba(0, 98, 255, 0.1)',
+            animation: 'scaleIn 0.5s ease-out',
+          }}
+        >
+          <Box sx={{ mb: 4 }}>
+            <Typography variant="h6" gutterBottom sx={{ mb: 3, fontWeight: 600 }}>
               Brand Description
-            </label>
-            <textarea
-              placeholder="Example: We are a sustainable fashion brand targeting eco-conscious millennials. We want to collaborate with lifestyle influencers who share values around environmental responsibility, ethical fashion, and conscious living. Our products include organic cotton clothing, recycled accessories, and eco-friendly home goods..."
-              className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+            </Typography>
+            <TextField
+              fullWidth
+              multiline
               rows={4}
+              placeholder="Example: We are a sustainable fashion brand targeting eco-conscious millennials. We want to collaborate with lifestyle influencers who share values around environmental responsibility, ethical fashion, and conscious living. Our products include organic cotton clothing, recycled accessories, and eco-friendly home goods..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyPress={handleKeyPress}
+              sx={{
+                mb: 2,
+                '& .MuiOutlinedInput-root': {
+                  borderRadius: 2,
+                  transition: 'all 0.3s ease',
+                  '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+                    borderColor: themeMode === 'dark' ? 'primary.light' : 'primary.main',
+                    borderWidth: '2px',
+                  },
+                }
+              }}
             />
-            <div className="flex justify-between items-center mt-2">
-              <span className={`text-sm ${query.length < 20 ? 'text-red-500' : 'text-green-500'}`}>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <Typography
+                variant="body2"
+                sx={{
+                  color: query.length < 20 ? 'error.main' : 'success.main',
+                  fontWeight: 500,
+                }}
+              >
                 {query.length}/20 characters minimum
-              </span>
-              <span className="text-sm text-gray-500">
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
                 {query.length} characters
-              </span>
-            </div>
-          </div>
-          
-          <button 
-            onClick={onSearch} 
-            disabled={loading || query.trim().length < 20}
-            className="w-full bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold py-3 px-6 rounded-lg transition duration-200 flex items-center justify-center"
-          >
-            {loading ? (
-              <>
-                <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                </svg>
-                Finding Influencers...
-              </>
-            ) : (
-              '🔍 Find Influencers'
+              </Typography>
+            </Box>
+            {query.length > 0 && query.length < 20 && (
+              <LinearProgress
+                variant="determinate"
+                value={(query.length / 20) * 100}
+                sx={{
+                  mt: 1,
+                  height: 4,
+                  borderRadius: 2,
+                  bgcolor: themeMode === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)',
+                  '& .MuiLinearProgress-bar': {
+                    borderRadius: 2,
+                    bgcolor: 'error.main',
+                  }
+                }}
+              />
             )}
-          </button>
-        </div>
-      </div>
-
-      {/* Results Section */}
-      {error && (
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4 mb-6">
-          <div className="flex">
-            <svg className="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
-              <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
-            </svg>
-            <div className="ml-3">
-              <h3 className="text-sm font-medium text-red-800 dark:text-red-200">Error</h3>
-              <div className="mt-1 text-sm text-red-700 dark:text-red-300">{error}</div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {!loading && items.length === 0 && query.length === 0 && (
-        <div className="text-center py-12">
-          <svg className="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-          </svg>
-          <h3 className="mt-2 text-sm font-medium text-gray-900 dark:text-white">No search yet</h3>
-          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">Enter your brand description above to find relevant influencers.</p>
-        </div>
-      )}
-
-      {!loading && items.length === 0 && query.length > 0 && (
-        <div className="text-center py-12">
-          <svg className="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.172 16.172a4 4 0 015.656 0M9 12h6m-6-4h6m2 5.291A7.962 7.962 0 0118 12a8 8 0 10-8 8 7.962 7.962 0 015.291-2m-6.291-6.291a7.962 7.962 0 015.291-2m0 0a7.962 7.962 0 015.291 2m-5.291-2v6.291" />
-          </svg>
-          <h3 className="mt-2 text-sm font-medium text-gray-900 dark:text-white">No results found</h3>
-          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">Try adjusting your description or search criteria.</p>
-        </div>
-      )}
-
-      {items.length > 0 && (
-        <div>
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
-              Recommended Influencers ({items.length})
-            </h2>
-            <div className="text-sm text-gray-500 dark:text-gray-400">
-              Sorted by relevance
-            </div>
-          </div>
+            {query.length >= 20 && (
+              <LinearProgress
+                variant="determinate"
+                value={100}
+                sx={{
+                  mt: 1,
+                  height: 4,
+                  borderRadius: 2,
+                  bgcolor: themeMode === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)',
+                  '& .MuiLinearProgress-bar': {
+                    borderRadius: 2,
+                    bgcolor: 'success.main',
+                  }
+                }}
+              />
+            )}
+          </Box>
           
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {items.map((item, index) => (
-              <div key={item.channel_id} className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 hover:shadow-xl transition-shadow duration-200">
-                <div className="flex items-start justify-between mb-4">
-                  <div className="flex-1">
-                    <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-1 line-clamp-2">
-                      {item.title || 'Untitled Channel'}
-                    </h3>
-                    <p className="text-sm text-gray-500 dark:text-gray-400">
-                      #{index + 1} Match
-                    </p>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <span className="bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 px-2 py-1 rounded-full text-sm font-medium">
-                      {(item.similarity * 100).toFixed(1)}% match
-                    </span>
-                  </div>
-                </div>
+          <Button
+            fullWidth
+            variant="contained"
+            size="large"
+            onClick={onSearch}
+            disabled={loading || query.trim().length < 20}
+            startIcon={loading ? <CircularProgress size={20} color="inherit" /> : <Search />}
+            sx={{
+              py: 2,
+              textTransform: 'none',
+              fontSize: '1.1rem',
+              fontWeight: 600,
+              borderRadius: 2,
+              background: themeMode === 'dark'
+                ? 'linear-gradient(135deg, #5B8DEF 0%, #6366F1 100%)'
+                : 'linear-gradient(135deg, #0062FF 0%, #6366F1 100%)',
+              boxShadow: themeMode === 'dark'
+                ? '0 8px 20px rgba(91, 141, 239, 0.3)'
+                : '0 8px 20px rgba(0, 98, 255, 0.2)',
+              transition: 'all 0.3s ease',
+              '&:hover': {
+                transform: 'translateY(-2px)',
+                boxShadow: themeMode === 'dark'
+                  ? '0 12px 28px rgba(91, 141, 239, 0.4)'
+                  : '0 12px 28px rgba(0, 98, 255, 0.3)',
+              },
+              '&:disabled': {
+                background: themeMode === 'dark'
+                  ? 'linear-gradient(135deg, rgba(91, 141, 239, 0.5) 0%, rgba(99, 102, 241, 0.5) 100%)'
+                  : 'linear-gradient(135deg, rgba(0, 98, 255, 0.5) 0%, rgba(99, 102, 241, 0.5) 100%)',
+              }
+            }}
+          >
+            {loading ? 'Finding Influencers...' : 'Find Influencers'}
+          </Button>
+        </Paper>
 
-                <p className="text-gray-600 dark:text-gray-300 text-sm mb-4 line-clamp-3">
-                  {item.description || 'No description available'}
-                </p>
+        {/* Results Section */}
+        {error && (
+          <Fade in={!!error}>
+            <Alert
+              severity="error"
+              sx={{
+                mb: 4,
+                borderRadius: 2,
+                animation: 'fadeIn 0.3s ease-out',
+                boxShadow: themeMode === 'dark'
+                  ? '0 4px 12px rgba(255, 59, 59, 0.2)'
+                  : '0 4px 12px rgba(255, 59, 59, 0.1)',
+              }}
+              icon={<Error />}
+            >
+              {error}
+            </Alert>
+          </Fade>
+        )}
 
-                <div className="grid grid-cols-2 gap-4 mb-4 text-center">
-                  <div className="bg-gray-50 dark:bg-gray-700 rounded-lg p-3">
-                    <div className="text-lg font-bold text-gray-900 dark:text-white">
-                      {Math.round(Math.exp(item.subscriber_count)).toLocaleString()}
-                    </div>
-                    <div className="text-xs text-gray-500 dark:text-gray-400">Subscribers</div>
-                  </div>
-                  <div className="bg-gray-50 dark:bg-gray-700 rounded-lg p-3">
-                    <div className="text-lg font-bold text-gray-900 dark:text-white">
-                      {Math.round(Math.exp(item.view_count)).toLocaleString()}
-                    </div>
-                    <div className="text-xs text-gray-500 dark:text-gray-400">Views</div>
-                  </div>
-                </div>
+        {!loading && items.length === 0 && query.length === 0 && (
+          <Paper
+            elevation={0}
+            sx={{
+              p: 8,
+              textAlign: 'center',
+              background: themeMode === 'dark'
+                ? 'rgba(28, 33, 70, 0.3)'
+                : 'rgba(248, 250, 255, 0.5)',
+              border: '1px solid',
+              borderColor: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.1)' : 'rgba(0, 98, 255, 0.05)',
+              borderRadius: 4,
+            }}
+          >
+            <Search sx={{ fontSize: 60, color: 'text.secondary', mb: 2 }} />
+            <Typography variant="h6" gutterBottom sx={{ fontWeight: 600 }}>
+              No search yet
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              Enter your brand description above to find relevant influencers.
+            </Typography>
+          </Paper>
+        )}
 
-                {(item.topics && item.topics.length > 0) && (
-                  <div className="mb-3">
-                    <div className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-2">Topics</div>
-                    <div className="flex flex-wrap gap-1">
-                      {item.topics.slice(0, 4).map((topic) => (
-                        <span key={topic} className="px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 rounded-full text-xs">
-                          {topic}
-                        </span>
-                      ))}
-                      {item.topics.length > 4 && (
-                        <span className="px-2 py-1 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 rounded-full text-xs">
-                          +{item.topics.length - 4} more
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                )}
+        {!loading && items.length === 0 && query.length > 0 && (
+          <Paper
+            elevation={0}
+            sx={{
+              p: 8,
+              textAlign: 'center',
+              background: themeMode === 'dark'
+                ? 'rgba(28, 33, 70, 0.3)'
+                : 'rgba(248, 250, 255, 0.5)',
+              border: '1px solid',
+              borderColor: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.1)' : 'rgba(0, 98, 255, 0.05)',
+              borderRadius: 4,
+            }}
+          >
+            <TrendingUp sx={{ fontSize: 60, color: 'text.secondary', mb: 2 }} />
+            <Typography variant="h6" gutterBottom sx={{ fontWeight: 600 }}>
+              No results found
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              Try adjusting your description or search criteria.
+            </Typography>
+          </Paper>
+        )}
 
-                {(item.tags && item.tags.length > 0) && (
-                  <div className="mb-4">
-                    <div className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-2">Tags</div>
-                    <div className="flex flex-wrap gap-1">
-                      {item.tags.slice(0, 3).map((tag) => (
-                        <span key={tag} className="px-2 py-1 bg-purple-100 dark:bg-purple-900 text-purple-800 dark:text-purple-200 rounded-full text-xs">
-                          {tag}
-                        </span>
-                      ))}
-                      {item.tags.length > 3 && (
-                        <span className="px-2 py-1 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 rounded-full text-xs">
-                          +{item.tags.length - 3} more
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                )}
+        {items.length > 0 && (
+          <Fade in={items.length > 0}>
+            <Box>
+              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 4 }}>
+                <Typography variant="h4" sx={{ fontWeight: 'bold' }}>
+                  Recommended Influencers ({items.length})
+                </Typography>
+                <Chip
+                  label="Sorted by relevance"
+                  variant="outlined"
+                  size="small"
+                  sx={{
+                    borderColor: themeMode === 'dark' ? 'primary.light' : 'primary.main',
+                    color: themeMode === 'dark' ? 'primary.light' : 'primary.main',
+                  }}
+                />
+              </Box>
+              
+              <Grid container spacing={3}>
+                {items.map((item, index) => (
+                  <Grid size={{ xs: 12, md: 6, lg: 4 }} key={item.channel_id}>
+                    <Card
+                      elevation={themeMode === 'dark' ? 4 : 2}
+                      sx={{
+                        height: '100%',
+                        background: themeMode === 'dark'
+                          ? 'linear-gradient(145deg, #121432 0%, #1A1F45 100%)'
+                          : 'linear-gradient(145deg, #FFFFFF 0%, #F8FAFF 100%)',
+                        border: '1px solid',
+                        borderColor: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.15)' : 'rgba(0, 98, 255, 0.08)',
+                        borderRadius: 3,
+                        transition: 'all 0.3s ease',
+                        '&:hover': {
+                          transform: 'translateY(-4px)',
+                          boxShadow: themeMode === 'dark'
+                            ? '0 20px 40px rgba(0, 0, 0, 0.3)'
+                            : '0 20px 40px rgba(0, 98, 255, 0.15)',
+                        }
+                      }}
+                    >
+                      <CardContent sx={{ p: 3 }}>
+                        <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', mb: 3 }}>
+                          <Box sx={{ flex: 1 }}>
+                            <Typography
+                              variant="h6"
+                              sx={{
+                                fontWeight: 600,
+                                mb: 0.5,
+                                lineHeight: 1.3,
+                                display: '-webkit-box',
+                                WebkitLineClamp: 2,
+                                WebkitBoxOrient: 'vertical',
+                                overflow: 'hidden',
+                              }}
+                            >
+                              {item.title || 'Untitled Channel'}
+                            </Typography>
+                            <Typography variant="body2" color="text.secondary">
+                              #{index + 1} Match
+                            </Typography>
+                          </Box>
+                          <Chip
+                            label={`${(item.similarity * 100).toFixed(1)}% match`}
+                            color="success"
+                            size="small"
+                            sx={{ fontWeight: 600 }}
+                          />
+                        </Box>
 
-                <button className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg transition duration-200">
-                  View Channel Details
-                </button>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-    </div>
+                        <Typography
+                          variant="body2"
+                          color="text.secondary"
+                          sx={{
+                            mb: 3,
+                            display: '-webkit-box',
+                            WebkitLineClamp: 3,
+                            WebkitBoxOrient: 'vertical',
+                            overflow: 'hidden',
+                          }}
+                        >
+                          {item.description || 'No description available'}
+                        </Typography>
+
+                        <Box sx={{ display: 'flex', gap: 2, mb: 3 }}>
+                          <Paper
+                            elevation={0}
+                            sx={{
+                              flex: 1,
+                              p: 2,
+                              textAlign: 'center',
+                              background: themeMode === 'dark' ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 98, 255, 0.05)',
+                              borderRadius: 2,
+                            }}
+                          >
+                            <Typography variant="h6" sx={{ fontWeight: 'bold', mb: 0.5 }}>
+                              {Math.round(Math.exp(item.subscriber_count)).toLocaleString()}
+                            </Typography>
+                            <Typography variant="caption" color="text.secondary" sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                              <Person sx={{ fontSize: 14, mr: 0.5 }} />
+                              Subscribers
+                            </Typography>
+                          </Paper>
+                          <Paper
+                            elevation={0}
+                            sx={{
+                              flex: 1,
+                              p: 2,
+                              textAlign: 'center',
+                              background: themeMode === 'dark' ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 98, 255, 0.05)',
+                              borderRadius: 2,
+                            }}
+                          >
+                            <Typography variant="h6" sx={{ fontWeight: 'bold', mb: 0.5 }}>
+                              {Math.round(Math.exp(item.view_count)).toLocaleString()}
+                            </Typography>
+                            <Typography variant="caption" color="text.secondary" sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                              <Visibility sx={{ fontSize: 14, mr: 0.5 }} />
+                              Views
+                            </Typography>
+                          </Paper>
+                        </Box>
+
+                        {item.topics && item.topics.length > 0 && (
+                          <Box sx={{ mb: 2 }}>
+                            <Typography variant="caption" color="text.secondary" sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
+                              <Topic sx={{ fontSize: 14, mr: 0.5 }} />
+                              Topics
+                            </Typography>
+                            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                              {item.topics.slice(0, 4).map((topic) => (
+                                <Chip
+                                  key={topic}
+                                  label={topic}
+                                  size="small"
+                                  variant="outlined"
+                                  sx={{
+                                    fontSize: '0.75rem',
+                                    height: 24,
+                                    borderColor: themeMode === 'dark' ? 'primary.light' : 'primary.main',
+                                    color: themeMode === 'dark' ? 'primary.light' : 'primary.main',
+                                  }}
+                                />
+                              ))}
+                              {item.topics.length > 4 && (
+                                <Chip
+                                  label={`+${item.topics.length - 4} more`}
+                                  size="small"
+                                  variant="filled"
+                                  sx={{
+                                    fontSize: '0.75rem',
+                                    height: 24,
+                                    bgcolor: themeMode === 'dark' ? 'grey.700' : 'grey.200',
+                                    color: themeMode === 'dark' ? 'grey.300' : 'grey.600',
+                                  }}
+                                />
+                              )}
+                            </Box>
+                          </Box>
+                        )}
+
+                        {item.tags && item.tags.length > 0 && (
+                          <Box sx={{ mb: 3 }}>
+                            <Typography variant="caption" color="text.secondary" sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
+                              <Tag sx={{ fontSize: 14, mr: 0.5 }} />
+                              Tags
+                            </Typography>
+                            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                              {item.tags.slice(0, 3).map((tag) => (
+                                <Chip
+                                  key={tag}
+                                  label={tag}
+                                  size="small"
+                                  variant="filled"
+                                  sx={{
+                                    fontSize: '0.75rem',
+                                    height: 24,
+                                    bgcolor: themeMode === 'dark' ? 'secondary.dark' : 'secondary.light',
+                                    color: themeMode === 'dark' ? 'secondary.light' : 'secondary.dark',
+                                  }}
+                                />
+                              ))}
+                              {item.tags.length > 3 && (
+                                <Chip
+                                  label={`+${item.tags.length - 3} more`}
+                                  size="small"
+                                  variant="filled"
+                                  sx={{
+                                    fontSize: '0.75rem',
+                                    height: 24,
+                                    bgcolor: themeMode === 'dark' ? 'grey.700' : 'grey.200',
+                                    color: themeMode === 'dark' ? 'grey.300' : 'grey.600',
+                                  }}
+                                />
+                              )}
+                            </Box>
+                          </Box>
+                        )}
+
+                        <Button
+                          fullWidth
+                          variant="contained"
+                          startIcon={<CheckCircle />}
+                          sx={{
+                            textTransform: 'none',
+                            fontWeight: 600,
+                            borderRadius: 2,
+                            background: themeMode === 'dark'
+                              ? 'linear-gradient(135deg, #5B8DEF 0%, #6366F1 100%)'
+                              : 'linear-gradient(135deg, #0062FF 0%, #6366F1 100%)',
+                            transition: 'all 0.3s ease',
+                            '&:hover': {
+                              transform: 'translateY(-1px)',
+                            }
+                          }}
+                        >
+                          View Channel Details
+                        </Button>
+                      </CardContent>
+                    </Card>
+                  </Grid>
+                ))}
+              </Grid>
+            </Box>
+          </Fade>
+        )}
+      </Container>
+    </Box>
   );
 };

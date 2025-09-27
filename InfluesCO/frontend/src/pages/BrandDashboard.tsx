@@ -1,124 +1,558 @@
+import React from 'react';
+import {
+  Box,
+  Container,
+  Typography,
+  Card,
+  CardContent,
+  Button,
+  Grid,
+  Avatar,
+  Paper,
+} from '@mui/material';
+import {
+  Campaign,
+  PersonAdd,
+  TrendingUp,
+  Search,
+  Create,
+  Assessment,
+  CheckCircle,
+  ArrowForward,
+} from '@mui/icons-material';
 import { useAuth } from '../contexts/AuthContext';
+import { useThemeContext } from '../contexts/ThemeContext';
 
 export const BrandDashboard: React.FC = () => {
   const { user } = useAuth();
+  const { theme: themeMode } = useThemeContext();
 
   return (
-    <div>
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900">
-          Brand Dashboard
-        </h1>
-        <p className="text-gray-600 mt-2">
-          Welcome back, {user?.full_name}! Find the perfect influencers for your campaigns.
-        </p>
-      </div>
+    <Box sx={{ 
+      minHeight: '100vh',
+      position: 'relative',
+      overflow: 'hidden',
+      '&::before': {
+        content: '""',
+        position: 'absolute',
+        top: '10%',
+        right: '5%',
+        width: '40%',
+        height: '60%',
+        background: themeMode === 'dark'
+          ? 'radial-gradient(circle, rgba(91, 141, 239, 0.08) 0%, rgba(91, 141, 239, 0) 70%)'
+          : 'radial-gradient(circle, rgba(0, 98, 255, 0.04) 0%, rgba(0, 98, 255, 0) 70%)',
+        zIndex: 0,
+        pointerEvents: 'none',
+      }
+    }}>
+      <Container maxWidth="lg" sx={{ py: 8, position: 'relative', zIndex: 1 }}>
+        {/* Header Section */}
+        <Box sx={{ mb: 6, animation: 'fadeIn 0.8s ease-out' }}>
+          <Typography
+            variant="h2"
+            component="h1"
+            gutterBottom
+            sx={{
+              fontWeight: 'bold',
+              fontSize: { xs: '2rem', md: '3rem' },
+              mb: 2,
+            }}
+          >
+            Brand Dashboard
+          </Typography>
+          <Typography
+            variant="h6"
+            color="text.secondary"
+            sx={{
+              maxWidth: 600,
+              lineHeight: 1.6,
+              animation: 'fadeIn 0.8s ease-out 0.2s both',
+            }}
+          >
+            Welcome back, <Box component="span" sx={{ fontWeight: 'bold', color: themeMode === 'dark' ? 'primary.light' : 'primary.main' }}>{user?.full_name}</Box>! 
+            Find the perfect influencers for your campaigns.
+          </Typography>
+        </Box>
 
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-        <div className="card p-6">
-          <h3 className="text-lg font-semibold text-gray-900 mb-2">
-            Active Campaigns
-          </h3>
-          <div className="text-3xl font-bold text-blue-600 mb-2">0</div>
-          <p className="text-sm text-gray-600">
-            No active campaigns yet
-          </p>
-        </div>
+        {/* Stats Cards */}
+        <Grid container spacing={3} sx={{ mb: 6 }}>
+          <Grid size={{ xs: 12, md: 4 }}>
+            <Card
+              elevation={themeMode === 'dark' ? 4 : 2}
+              sx={{
+                height: '100%',
+                background: themeMode === 'dark'
+                  ? 'linear-gradient(145deg, #121432 0%, #1A1F45 100%)'
+                  : 'linear-gradient(145deg, #FFFFFF 0%, #F8FAFF 100%)',
+                border: '1px solid',
+                borderColor: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.15)' : 'rgba(0, 98, 255, 0.08)',
+                borderRadius: 3,
+                transition: 'all 0.3s ease',
+                '&:hover': {
+                  transform: 'translateY(-4px)',
+                  boxShadow: themeMode === 'dark'
+                    ? '0 20px 40px rgba(0, 0, 0, 0.3)'
+                    : '0 20px 40px rgba(0, 98, 255, 0.15)',
+                }
+              }}
+            >
+              <CardContent sx={{ p: 4, textAlign: 'center' }}>
+                <Avatar
+                  sx={{
+                    bgcolor: themeMode === 'dark'
+                      ? 'linear-gradient(135deg, #5B8DEF 0%, #6366F1 100%)'
+                      : 'linear-gradient(135deg, #0062FF 0%, #6366F1 100%)',
+                    width: 60,
+                    height: 60,
+                    mx: 'auto',
+                    mb: 2,
+                  }}
+                >
+                  <Campaign />
+                </Avatar>
+                <Typography variant="h6" gutterBottom sx={{ fontWeight: 600 }}>
+                  Active Campaigns
+                </Typography>
+                <Typography variant="h3" sx={{ fontWeight: 'bold', mb: 1, color: 'primary.main' }}>
+                  0
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  No active campaigns yet
+                </Typography>
+              </CardContent>
+            </Card>
+          </Grid>
 
-        <div className="card p-6">
-          <h3 className="text-lg font-semibold text-gray-900 mb-2">
-            Saved Influencers
-          </h3>
-          <div className="text-3xl font-bold text-green-600 mb-2">0</div>
-          <p className="text-sm text-gray-600">
-            Build your influencer list
-          </p>
-        </div>
+          <Grid size={{ xs: 12, md: 4 }}>
+            <Card
+              elevation={themeMode === 'dark' ? 4 : 2}
+              sx={{
+                height: '100%',
+                background: themeMode === 'dark'
+                  ? 'linear-gradient(145deg, #121432 0%, #1A1F45 100%)'
+                  : 'linear-gradient(145deg, #FFFFFF 0%, #F8FAFF 100%)',
+                border: '1px solid',
+                borderColor: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.15)' : 'rgba(0, 98, 255, 0.08)',
+                borderRadius: 3,
+                transition: 'all 0.3s ease',
+                '&:hover': {
+                  transform: 'translateY(-4px)',
+                  boxShadow: themeMode === 'dark'
+                    ? '0 20px 40px rgba(0, 0, 0, 0.3)'
+                    : '0 20px 40px rgba(0, 98, 255, 0.15)',
+                }
+              }}
+            >
+              <CardContent sx={{ p: 4, textAlign: 'center' }}>
+                <Avatar
+                  sx={{
+                    bgcolor: themeMode === 'dark'
+                      ? 'linear-gradient(135deg, #5B8DEF 0%, #6366F1 100%)'
+                      : 'linear-gradient(135deg, #0062FF 0%, #6366F1 100%)',
+                    width: 60,
+                    height: 60,
+                    mx: 'auto',
+                    mb: 2,
+                  }}
+                >
+                  <PersonAdd />
+                </Avatar>
+                <Typography variant="h6" gutterBottom sx={{ fontWeight: 600 }}>
+                  Saved Influencers
+                </Typography>
+                <Typography variant="h3" sx={{ fontWeight: 'bold', mb: 1, color: 'success.main' }}>
+                  0
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  Build your influencer list
+                </Typography>
+              </CardContent>
+            </Card>
+          </Grid>
 
-        <div className="card p-6">
-          <h3 className="text-lg font-semibold text-gray-900 mb-2">
-            Total Reach
-          </h3>
-          <div className="text-3xl font-bold text-purple-600 mb-2">0</div>
-          <p className="text-sm text-gray-600">
-            Potential audience reach
-          </p>
-        </div>
-      </div>
+          <Grid size={{ xs: 12, md: 4 }}>
+            <Card
+              elevation={themeMode === 'dark' ? 4 : 2}
+              sx={{
+                height: '100%',
+                background: themeMode === 'dark'
+                  ? 'linear-gradient(145deg, #121432 0%, #1A1F45 100%)'
+                  : 'linear-gradient(145deg, #FFFFFF 0%, #F8FAFF 100%)',
+                border: '1px solid',
+                borderColor: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.15)' : 'rgba(0, 98, 255, 0.08)',
+                borderRadius: 3,
+                transition: 'all 0.3s ease',
+                '&:hover': {
+                  transform: 'translateY(-4px)',
+                  boxShadow: themeMode === 'dark'
+                    ? '0 20px 40px rgba(0, 0, 0, 0.3)'
+                    : '0 20px 40px rgba(0, 98, 255, 0.15)',
+                }
+              }}
+            >
+              <CardContent sx={{ p: 4, textAlign: 'center' }}>
+                <Avatar
+                  sx={{
+                    bgcolor: themeMode === 'dark'
+                      ? 'linear-gradient(135deg, #5B8DEF 0%, #6366F1 100%)'
+                      : 'linear-gradient(135deg, #0062FF 0%, #6366F1 100%)',
+                    width: 60,
+                    height: 60,
+                    mx: 'auto',
+                    mb: 2,
+                  }}
+                >
+                  <TrendingUp />
+                </Avatar>
+                <Typography variant="h6" gutterBottom sx={{ fontWeight: 600 }}>
+                  Total Reach
+                </Typography>
+                <Typography variant="h3" sx={{ fontWeight: 'bold', mb: 1, color: 'secondary.main' }}>
+                  0
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  Potential audience reach
+                </Typography>
+              </CardContent>
+            </Card>
+          </Grid>
+        </Grid>
 
-      <div className="grid md:grid-cols-2 gap-6">
-        <div className="card p-6">
-          <h3 className="text-xl font-semibold text-gray-900 mb-4">
-            Quick Actions
-          </h3>
-          <div className="space-y-4">
-            <button className="w-full btn btn-primary text-left">
-              🔍 Find Influencers
-              <span className="text-sm opacity-75 block">
-                Discover perfect matches for your brand
-              </span>
-            </button>
-            <button className="w-full btn btn-secondary text-left">
-              📊 Create Campaign
-              <span className="text-sm opacity-75 block">
-                Set up a new influencer campaign
-              </span>
-            </button>
-            <button className="w-full btn btn-secondary text-left">
-              📈 View Analytics
-              <span className="text-sm opacity-75 block">
-                Track campaign performance
-              </span>
-            </button>
-          </div>
-        </div>
+        {/* Quick Actions and Activity */}
+        <Grid container spacing={4} sx={{ mb: 6 }}>
+          <Grid size={{ xs: 12, md: 6 }}>
+            <Card
+              elevation={themeMode === 'dark' ? 4 : 2}
+              sx={{
+                height: '100%',
+                background: themeMode === 'dark'
+                  ? 'linear-gradient(145deg, #121432 0%, #1A1F45 100%)'
+                  : 'linear-gradient(145deg, #FFFFFF 0%, #F8FAFF 100%)',
+                border: '1px solid',
+                borderColor: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.15)' : 'rgba(0, 98, 255, 0.08)',
+                borderRadius: 3,
+                transition: 'all 0.3s ease',
+                '&:hover': {
+                  transform: 'translateY(-2px)',
+                  boxShadow: themeMode === 'dark'
+                    ? '0 15px 30px rgba(0, 0, 0, 0.3)'
+                    : '0 15px 30px rgba(0, 98, 255, 0.15)',
+                }
+              }}
+            >
+              <CardContent sx={{ p: 4 }}>
+                <Typography variant="h5" gutterBottom sx={{ fontWeight: 600, mb: 3 }}>
+                  Quick Actions
+                </Typography>
+                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                  <Button
+                    variant="contained"
+                    size="large"
+                    startIcon={<Search />}
+                    endIcon={<ArrowForward />}
+                    sx={{
+                      justifyContent: 'flex-start',
+                      textAlign: 'left',
+                      py: 2,
+                      px: 3,
+                      borderRadius: 2,
+                      background: themeMode === 'dark'
+                        ? 'linear-gradient(135deg, #5B8DEF 0%, #6366F1 100%)'
+                        : 'linear-gradient(135deg, #0062FF 0%, #6366F1 100%)',
+                      '&:hover': {
+                        transform: 'translateY(-1px)',
+                      }
+                    }}
+                  >
+                    <Box>
+                      <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+                        Find Influencers
+                      </Typography>
+                      <Typography variant="body2" sx={{ opacity: 0.9 }}>
+                        Discover perfect matches for your brand
+                      </Typography>
+                    </Box>
+                  </Button>
+                  <Button
+                    variant="outlined"
+                    size="large"
+                    startIcon={<Create />}
+                    sx={{
+                      justifyContent: 'flex-start',
+                      textAlign: 'left',
+                      py: 2,
+                      px: 3,
+                      borderRadius: 2,
+                      borderColor: themeMode === 'dark' ? 'primary.light' : 'primary.main',
+                      color: themeMode === 'dark' ? 'primary.light' : 'primary.main',
+                      '&:hover': {
+                        borderColor: themeMode === 'dark' ? 'primary.light' : 'primary.main',
+                        backgroundColor: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.1)' : 'rgba(0, 98, 255, 0.05)',
+                        transform: 'translateY(-1px)',
+                      }
+                    }}
+                  >
+                    <Box>
+                      <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+                        Create Campaign
+                      </Typography>
+                      <Typography variant="body2" sx={{ opacity: 0.8 }}>
+                        Set up a new influencer campaign
+                      </Typography>
+                    </Box>
+                  </Button>
+                  <Button
+                    variant="outlined"
+                    size="large"
+                    startIcon={<Assessment />}
+                    sx={{
+                      justifyContent: 'flex-start',
+                      textAlign: 'left',
+                      py: 2,
+                      px: 3,
+                      borderRadius: 2,
+                      borderColor: themeMode === 'dark' ? 'primary.light' : 'primary.main',
+                      color: themeMode === 'dark' ? 'primary.light' : 'primary.main',
+                      '&:hover': {
+                        borderColor: themeMode === 'dark' ? 'primary.light' : 'primary.main',
+                        backgroundColor: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.1)' : 'rgba(0, 98, 255, 0.05)',
+                        transform: 'translateY(-1px)',
+                      }
+                    }}
+                  >
+                    <Box>
+                      <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+                        View Analytics
+                      </Typography>
+                      <Typography variant="body2" sx={{ opacity: 0.8 }}>
+                        Track campaign performance
+                      </Typography>
+                    </Box>
+                  </Button>
+                </Box>
+              </CardContent>
+            </Card>
+          </Grid>
 
-        <div className="card p-6">
-          <h3 className="text-xl font-semibold text-gray-900 mb-4">
-            Recent Activity
-          </h3>
-          <div className="space-y-4">
-            <div className="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
-              <div className="text-2xl">🎉</div>
-              <div>
-                <p className="font-medium">Welcome to InfluesCO!</p>
-                <p className="text-sm text-gray-600">
-                  Your account has been created successfully
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+          <Grid size={{ xs: 12, md: 6 }}>
+            <Card
+              elevation={themeMode === 'dark' ? 4 : 2}
+              sx={{
+                height: '100%',
+                background: themeMode === 'dark'
+                  ? 'linear-gradient(145deg, #121432 0%, #1A1F45 100%)'
+                  : 'linear-gradient(145deg, #FFFFFF 0%, #F8FAFF 100%)',
+                border: '1px solid',
+                borderColor: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.15)' : 'rgba(0, 98, 255, 0.08)',
+                borderRadius: 3,
+                transition: 'all 0.3s ease',
+                '&:hover': {
+                  transform: 'translateY(-2px)',
+                  boxShadow: themeMode === 'dark'
+                    ? '0 15px 30px rgba(0, 0, 0, 0.3)'
+                    : '0 15px 30px rgba(0, 98, 255, 0.15)',
+                }
+              }}
+            >
+              <CardContent sx={{ p: 4 }}>
+                <Typography variant="h5" gutterBottom sx={{ fontWeight: 600, mb: 3 }}>
+                  Recent Activity
+                </Typography>
+                <Paper
+                  elevation={0}
+                  sx={{
+                    p: 3,
+                    borderRadius: 2,
+                    background: themeMode === 'dark' ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 98, 255, 0.05)',
+                    border: '1px solid',
+                    borderColor: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.1)' : 'rgba(0, 98, 255, 0.1)',
+                  }}
+                >
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                    <Avatar
+                      sx={{
+                        bgcolor: themeMode === 'dark'
+                          ? 'linear-gradient(135deg, #5B8DEF 0%, #6366F1 100%)'
+                          : 'linear-gradient(135deg, #0062FF 0%, #6366F1 100%)',
+                        width: 50,
+                        height: 50,
+                      }}
+                    >
+                      <CheckCircle />
+                    </Avatar>
+                    <Box>
+                      <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+                        Welcome to InfluesCO!
+                      </Typography>
+                      <Typography variant="body2" color="text.secondary">
+                        Your account has been created successfully
+                      </Typography>
+                    </Box>
+                  </Box>
+                </Paper>
+              </CardContent>
+            </Card>
+          </Grid>
+        </Grid>
 
-      <div className="mt-8 card p-6">
-        <h3 className="text-xl font-semibold text-gray-900 mb-4">
-          Getting Started
-        </h3>
-        <div className="grid md:grid-cols-3 gap-4">
-          <div className="text-center p-4 bg-blue-50 rounded-lg">
-            <div className="text-3xl mb-2">1️⃣</div>
-            <h4 className="font-semibold mb-2">Define Your Campaign</h4>
-            <p className="text-sm text-gray-600">
-              Set your campaign goals, target audience, and budget
-            </p>
-          </div>
-          <div className="text-center p-4 bg-green-50 rounded-lg">
-            <div className="text-3xl mb-2">2️⃣</div>
-            <h4 className="font-semibold mb-2">Find Influencers</h4>
-            <p className="text-sm text-gray-600">
-              Use our AI-powered matching to find perfect creators
-            </p>
-          </div>
-          <div className="text-center p-4 bg-purple-50 rounded-lg">
-            <div className="text-3xl mb-2">3️⃣</div>
-            <h4 className="font-semibold mb-2">Launch & Track</h4>
-            <p className="text-sm text-gray-600">
-              Launch campaigns and track performance in real-time
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
+        {/* Getting Started Section */}
+        <Card
+          elevation={themeMode === 'dark' ? 4 : 2}
+          sx={{
+            background: themeMode === 'dark'
+              ? 'linear-gradient(145deg, #121432 0%, #1A1F45 100%)'
+              : 'linear-gradient(145deg, #FFFFFF 0%, #F8FAFF 100%)',
+            border: '1px solid',
+            borderColor: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.15)' : 'rgba(0, 98, 255, 0.08)',
+            borderRadius: 3,
+            transition: 'all 0.3s ease',
+            '&:hover': {
+              transform: 'translateY(-2px)',
+              boxShadow: themeMode === 'dark'
+                ? '0 15px 30px rgba(0, 0, 0, 0.3)'
+                : '0 15px 30px rgba(0, 98, 255, 0.15)',
+            }
+          }}
+        >
+          <CardContent sx={{ p: 4 }}>
+            <Typography variant="h5" gutterBottom sx={{ fontWeight: 600, mb: 4, textAlign: 'center' }}>
+              Getting Started
+            </Typography>
+            <Grid container spacing={3}>
+              <Grid size={{ xs: 12, md: 4 }}>
+                <Paper
+                  elevation={0}
+                  sx={{
+                    p: 4,
+                    textAlign: 'center',
+                    background: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.1)' : 'rgba(0, 98, 255, 0.05)',
+                    border: '1px solid',
+                    borderColor: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.2)' : 'rgba(0, 98, 255, 0.1)',
+                    borderRadius: 3,
+                    height: '100%',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    transition: 'all 0.3s ease',
+                    '&:hover': {
+                      transform: 'translateY(-4px)',
+                      boxShadow: themeMode === 'dark'
+                        ? '0 10px 25px rgba(91, 141, 239, 0.2)'
+                        : '0 10px 25px rgba(0, 98, 255, 0.1)',
+                    }
+                  }}
+                >
+                  <Avatar
+                    sx={{
+                      bgcolor: themeMode === 'dark'
+                        ? 'linear-gradient(135deg, #5B8DEF 0%, #6366F1 100%)'
+                        : 'linear-gradient(135deg, #0062FF 0%, #6366F1 100%)',
+                      width: 60,
+                      height: 60,
+                      mb: 2,
+                    }}
+                  >
+                    <Typography variant="h4">1</Typography>
+                  </Avatar>
+                  <Typography variant="h6" sx={{ fontWeight: 600, mb: 2 }}>
+                    Define Your Campaign
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.6 }}>
+                    Set your campaign goals, target audience, and budget
+                  </Typography>
+                </Paper>
+              </Grid>
+              <Grid size={{ xs: 12, md: 4 }}>
+                <Paper
+                  elevation={0}
+                  sx={{
+                    p: 4,
+                    textAlign: 'center',
+                    background: themeMode === 'dark' ? 'rgba(76, 175, 80, 0.1)' : 'rgba(76, 175, 80, 0.05)',
+                    border: '1px solid',
+                    borderColor: themeMode === 'dark' ? 'rgba(76, 175, 80, 0.2)' : 'rgba(76, 175, 80, 0.1)',
+                    borderRadius: 3,
+                    height: '100%',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    transition: 'all 0.3s ease',
+                    '&:hover': {
+                      transform: 'translateY(-4px)',
+                      boxShadow: themeMode === 'dark'
+                        ? '0 10px 25px rgba(76, 175, 80, 0.2)'
+                        : '0 10px 25px rgba(76, 175, 80, 0.1)',
+                    }
+                  }}
+                >
+                  <Avatar
+                    sx={{
+                      bgcolor: themeMode === 'dark'
+                        ? 'linear-gradient(135deg, #4CAF50 0%, #66BB6A 100%)'
+                        : 'linear-gradient(135deg, #4CAF50 0%, #66BB6A 100%)',
+                      width: 60,
+                      height: 60,
+                      mb: 2,
+                    }}
+                  >
+                    <Typography variant="h4">2</Typography>
+                  </Avatar>
+                  <Typography variant="h6" sx={{ fontWeight: 600, mb: 2 }}>
+                    Find Influencers
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.6 }}>
+                    Use our AI-powered matching to find perfect creators
+                  </Typography>
+                </Paper>
+              </Grid>
+              <Grid size={{ xs: 12, md: 4 }}>
+                <Paper
+                  elevation={0}
+                  sx={{
+                    p: 4,
+                    textAlign: 'center',
+                    background: themeMode === 'dark' ? 'rgba(156, 39, 176, 0.1)' : 'rgba(156, 39, 176, 0.05)',
+                    border: '1px solid',
+                    borderColor: themeMode === 'dark' ? 'rgba(156, 39, 176, 0.2)' : 'rgba(156, 39, 176, 0.1)',
+                    borderRadius: 3,
+                    height: '100%',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    transition: 'all 0.3s ease',
+                    '&:hover': {
+                      transform: 'translateY(-4px)',
+                      boxShadow: themeMode === 'dark'
+                        ? '0 10px 25px rgba(156, 39, 176, 0.2)'
+                        : '0 10px 25px rgba(156, 39, 176, 0.1)',
+                    }
+                  }}
+                >
+                  <Avatar
+                    sx={{
+                      bgcolor: themeMode === 'dark'
+                        ? 'linear-gradient(135deg, #9C27B0 0%, #BA68C8 100%)'
+                        : 'linear-gradient(135deg, #9C27B0 0%, #BA68C8 100%)',
+                      width: 60,
+                      height: 60,
+                      mb: 2,
+                    }}
+                  >
+                    <Typography variant="h4">3</Typography>
+                  </Avatar>
+                  <Typography variant="h6" sx={{ fontWeight: 600, mb: 2 }}>
+                    Launch & Track
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.6 }}>
+                    Launch campaigns and track performance in real-time
+                  </Typography>
+                </Paper>
+              </Grid>
+            </Grid>
+          </CardContent>
+        </Card>
+      </Container>
+    </Box>
   );
 };

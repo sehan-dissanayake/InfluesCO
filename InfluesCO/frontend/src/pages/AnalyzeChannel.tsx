@@ -1,242 +1,702 @@
-import React from 'react';
+import React, { useState } from 'react';
+import {
+  Box,
+  Container,
+  Typography,
+  TextField,
+  Button,
+  Card,
+  CardContent,
+  Chip,
+  Grid,
+  Avatar,
+  Paper,
+  LinearProgress,
+  Divider,
+} from '@mui/material';
+import {
+  Analytics,
+  Share,
+  ThumbUp,
+  Chat,
+  YouTube,
+  Instagram,
+  Twitter,
+  PlayArrow,
+} from '@mui/icons-material';
+import { useThemeContext } from '../contexts/ThemeContext';
 
 export const AnalyzeChannel: React.FC = () => {
+  const { theme: themeMode } = useThemeContext();
+  const [channelUrl, setChannelUrl] = useState('');
+
+  const handleAnalyze = () => {
+    // TODO: Implement channel analysis logic
+    console.log('Analyzing channel:', channelUrl);
+  };
 
   return (
-    <div className="container mx-auto px-4 py-8">
+    <Box sx={{ 
+      minHeight: '100vh',
+      position: 'relative',
+      overflow: 'hidden',
+      '&::before': {
+        content: '""',
+        position: 'absolute',
+        top: '10%',
+        right: '5%',
+        width: '40%',
+        height: '60%',
+        background: themeMode === 'dark'
+          ? 'radial-gradient(circle, rgba(91, 141, 239, 0.08) 0%, rgba(91, 141, 239, 0) 70%)'
+          : 'radial-gradient(circle, rgba(0, 98, 255, 0.04) 0%, rgba(0, 98, 255, 0) 70%)',
+        zIndex: 0,
+        pointerEvents: 'none',
+      }
+    }}>
+      <Container maxWidth="lg" sx={{ py: 8, position: 'relative', zIndex: 1 }}>
       {/* Header Section */}
-      <div className="mb-8">
-        <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-2">
+        <Box sx={{ mb: 6, animation: 'fadeIn 0.8s ease-out' }}>
+          <Typography
+            variant="h2"
+            component="h1"
+            gutterBottom
+            sx={{
+              fontWeight: 'bold',
+              fontSize: { xs: '2.5rem', md: '3.5rem' },
+              mb: 3,
+            }}
+          >
           Analyze Channel
-        </h1>
-        <p className="text-gray-600 dark:text-gray-300 text-lg">
+          </Typography>
+          <Typography
+            variant="h6"
+            color="text.secondary"
+            sx={{
+              maxWidth: 600,
+              lineHeight: 1.6,
+              animation: 'fadeIn 0.8s ease-out 0.2s both',
+            }}
+          >
           Get deep insights into influencer performance and audience demographics
-        </p>
-      </div>
+          </Typography>
+        </Box>
 
       {/* Search Section */}
-      <div className="card p-6 mb-8">
-        <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+        <Paper
+          elevation={themeMode === 'dark' ? 6 : 4}
+          sx={{
+            p: { xs: 4, md: 6 },
+            mb: 6,
+            borderRadius: 4,
+            background: themeMode === 'dark'
+              ? 'linear-gradient(145deg, #121432 0%, #1A1F45 100%)'
+              : 'linear-gradient(145deg, #FFFFFF 0%, #F8FAFF 100%)',
+            border: '1px solid',
+            borderColor: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.15)' : 'rgba(0, 98, 255, 0.08)',
+            boxShadow: themeMode === 'dark'
+              ? '0 20px 40px rgba(0, 0, 0, 0.2)'
+              : '0 20px 40px rgba(0, 98, 255, 0.1)',
+            animation: 'scaleIn 0.5s ease-out',
+          }}
+        >
+          <Typography variant="h5" gutterBottom sx={{ fontWeight: 600, mb: 4 }}>
           Enter Channel URL or Username
-        </h2>
-        <div className="grid md:grid-cols-4 gap-4">
-          <div className="md:col-span-3">
-            <input
-              type="text"
+          </Typography>
+          
+          <Grid container spacing={2} sx={{ mb: 4 }}>
+            <Grid size={{ xs: 12, md: 9 }}>
+              <TextField
+                fullWidth
               placeholder="Enter YouTube, Instagram, or Twitter URL/username..."
-              className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            />
-          </div>
-          <div>
-            <button className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-200">
-              📊 Analyze
-            </button>
-          </div>
-        </div>
+                value={channelUrl}
+                onChange={(e) => setChannelUrl(e.target.value)}
+                sx={{
+                  '& .MuiOutlinedInput-root': {
+                    borderRadius: 2,
+                    transition: 'all 0.3s ease',
+                    '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+                      borderColor: themeMode === 'dark' ? 'primary.light' : 'primary.main',
+                      borderWidth: '2px',
+                    },
+                  }
+                }}
+              />
+            </Grid>
+            <Grid size={{ xs: 12, md: 3 }}>
+              <Button
+                fullWidth
+                variant="contained"
+                size="large"
+                onClick={handleAnalyze}
+                startIcon={<Analytics />}
+                sx={{
+                  py: 2,
+                  textTransform: 'none',
+                  fontSize: '1.1rem',
+                  fontWeight: 600,
+                  borderRadius: 2,
+                  background: themeMode === 'dark'
+                    ? 'linear-gradient(135deg, #5B8DEF 0%, #6366F1 100%)'
+                    : 'linear-gradient(135deg, #0062FF 0%, #6366F1 100%)',
+                  boxShadow: themeMode === 'dark'
+                    ? '0 8px 20px rgba(91, 141, 239, 0.3)'
+                    : '0 8px 20px rgba(0, 98, 255, 0.2)',
+                  transition: 'all 0.3s ease',
+                  '&:hover': {
+                    transform: 'translateY(-2px)',
+                    boxShadow: themeMode === 'dark'
+                      ? '0 12px 28px rgba(91, 141, 239, 0.4)'
+                      : '0 12px 28px rgba(0, 98, 255, 0.3)',
+                  }
+                }}
+              >
+                Analyze
+              </Button>
+            </Grid>
+          </Grid>
 
-        <div className="mt-4">
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
-            Supported Platforms
-          </h3>
-          <div className="flex gap-2 flex-wrap">
-            <span className="px-3 py-1 bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200 rounded text-sm">
-              📺 YouTube
-            </span>
-            <span className="px-3 py-1 bg-pink-100 dark:bg-pink-900 text-pink-800 dark:text-pink-200 rounded text-sm">
-              📷 Instagram
-            </span>
-            <span className="px-3 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 rounded text-sm">
-              🐦 Twitter
-            </span>
-          </div>
-        </div>
-      </div>
+          <Divider sx={{ mb: 3 }}>
+            <Typography variant="body2" color="text.secondary">
+              Supported Platforms
+            </Typography>
+          </Divider>
+
+          <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
+            <Chip
+              icon={<YouTube />}
+              label="YouTube"
+              variant="outlined"
+              sx={{
+                borderColor: themeMode === 'dark' ? 'error.light' : 'error.main',
+                color: themeMode === 'dark' ? 'error.light' : 'error.main',
+                '&:hover': {
+                  backgroundColor: themeMode === 'dark' ? 'rgba(244, 67, 54, 0.1)' : 'rgba(244, 67, 54, 0.05)',
+                }
+              }}
+            />
+            <Chip
+              icon={<Instagram />}
+              label="Instagram"
+              variant="outlined"
+              sx={{
+                borderColor: themeMode === 'dark' ? 'secondary.light' : 'secondary.main',
+                color: themeMode === 'dark' ? 'secondary.light' : 'secondary.main',
+                '&:hover': {
+                  backgroundColor: themeMode === 'dark' ? 'rgba(233, 30, 99, 0.1)' : 'rgba(233, 30, 99, 0.05)',
+                }
+              }}
+            />
+            <Chip
+              icon={<Twitter />}
+              label="Twitter"
+              variant="outlined"
+              sx={{
+                borderColor: themeMode === 'dark' ? 'info.light' : 'info.main',
+                color: themeMode === 'dark' ? 'info.light' : 'info.main',
+                '&:hover': {
+                  backgroundColor: themeMode === 'dark' ? 'rgba(33, 150, 243, 0.1)' : 'rgba(33, 150, 243, 0.05)',
+                }
+              }}
+            />
+          </Box>
+        </Paper>
 
       {/* Sample Analysis Results */}
-      <div className="mb-6">
-        <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+        <Box sx={{ mb: 4 }}>
+          <Typography variant="h4" sx={{ fontWeight: 'bold', mb: 2 }}>
           Sample Analysis Report
-        </h3>
-      </div>
+          </Typography>
+          <Typography variant="body1" color="text.secondary">
+            Here's an example of the comprehensive insights you'll receive
+          </Typography>
+        </Box>
 
-      <div className="grid lg:grid-cols-3 gap-6 mb-8">
+        <Grid container spacing={4} sx={{ mb: 6 }}>
         {/* Channel Overview */}
-        <div className="card p-6">
-          <h4 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+          <Grid size={{ xs: 12, lg: 4 }}>
+            <Card
+              elevation={themeMode === 'dark' ? 4 : 2}
+              sx={{
+                height: '100%',
+                background: themeMode === 'dark'
+                  ? 'linear-gradient(145deg, #121432 0%, #1A1F45 100%)'
+                  : 'linear-gradient(145deg, #FFFFFF 0%, #F8FAFF 100%)',
+                border: '1px solid',
+                borderColor: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.15)' : 'rgba(0, 98, 255, 0.08)',
+                borderRadius: 3,
+                transition: 'all 0.3s ease',
+                '&:hover': {
+                  transform: 'translateY(-4px)',
+                  boxShadow: themeMode === 'dark'
+                    ? '0 20px 40px rgba(0, 0, 0, 0.3)'
+                    : '0 20px 40px rgba(0, 98, 255, 0.15)',
+                }
+              }}
+            >
+              <CardContent sx={{ p: 4 }}>
+                <Typography variant="h6" gutterBottom sx={{ fontWeight: 600, mb: 3 }}>
             Channel Overview
-          </h4>
-          
-          <div className="flex items-center mb-4">
-            <div className="w-16 h-16 bg-gradient-to-r from-red-400 to-red-600 rounded-full mr-3"></div>
-            <div>
-              <h5 className="text-lg font-semibold text-gray-900 dark:text-white">
+                </Typography>
+                
+                <Box sx={{ display: 'flex', alignItems: 'center', mb: 4 }}>
+                  <Avatar
+                    sx={{
+                      width: 64,
+                      height: 64,
+                      mr: 3,
+                      background: 'linear-gradient(135deg, #FF4444 0%, #FF6666 100%)',
+                    }}
+                  >
+                    <YouTube />
+                  </Avatar>
+                  <Box>
+                    <Typography variant="h6" sx={{ fontWeight: 600 }}>
                 Sample Channel
-              </h5>
-              <p className="text-gray-600 dark:text-gray-400">@samplechannel</p>
-              <span className="px-2 py-1 bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200 rounded text-xs">
-                YouTube
-              </span>
-            </div>
-          </div>
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+                      @samplechannel
+                    </Typography>
+                    <Chip
+                      label="YouTube"
+                      size="small"
+                      sx={{
+                        bgcolor: themeMode === 'dark' ? 'error.dark' : 'error.light',
+                        color: themeMode === 'dark' ? 'error.light' : 'error.dark',
+                        fontSize: '0.75rem',
+                      }}
+                    />
+                  </Box>
+                </Box>
 
-          <div className="space-y-3">
-            <div>
-              <div className="flex justify-between text-sm mb-1">
-                <span className="text-gray-600 dark:text-gray-400">Subscribers</span>
-                <span className="font-semibold text-gray-900 dark:text-white">542K</span>
-              </div>
-              <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-                <div className="bg-blue-600 h-2 rounded-full" style={{width: '75%'}}></div>
-              </div>
-            </div>
-            
-            <div>
-              <div className="flex justify-between text-sm mb-1">
-                <span className="text-gray-600 dark:text-gray-400">Avg. Views</span>
-                <span className="font-semibold text-gray-900 dark:text-white">125K</span>
-              </div>
-              <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-                <div className="bg-green-600 h-2 rounded-full" style={{width: '60%'}}></div>
-              </div>
-            </div>
-            
-            <div>
-              <div className="flex justify-between text-sm mb-1">
-                <span className="text-gray-600 dark:text-gray-400">Engagement Rate</span>
-                <span className="font-semibold text-gray-900 dark:text-white">4.2%</span>
-              </div>
-              <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-                <div className="bg-orange-600 h-2 rounded-full" style={{width: '84%'}}></div>
-              </div>
-            </div>
-          </div>
-        </div>
+                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+                  <Box>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
+                      <Typography variant="body2" color="text.secondary">
+                        Subscribers
+                      </Typography>
+                      <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                        542K
+                      </Typography>
+                    </Box>
+                    <LinearProgress
+                      variant="determinate"
+                      value={75}
+                      sx={{
+                        height: 8,
+                        borderRadius: 4,
+                        bgcolor: themeMode === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)',
+                        '& .MuiLinearProgress-bar': {
+                          borderRadius: 4,
+                          bgcolor: 'primary.main',
+                        }
+                      }}
+                    />
+                  </Box>
+                  
+                  <Box>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
+                      <Typography variant="body2" color="text.secondary">
+                        Avg. Views
+                      </Typography>
+                      <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                        125K
+                      </Typography>
+                    </Box>
+                    <LinearProgress
+                      variant="determinate"
+                      value={60}
+                      sx={{
+                        height: 8,
+                        borderRadius: 4,
+                        bgcolor: themeMode === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)',
+                        '& .MuiLinearProgress-bar': {
+                          borderRadius: 4,
+                          bgcolor: 'success.main',
+                        }
+                      }}
+                    />
+                  </Box>
+                  
+                  <Box>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
+                      <Typography variant="body2" color="text.secondary">
+                        Engagement Rate
+                      </Typography>
+                      <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                        4.2%
+                      </Typography>
+                    </Box>
+                    <LinearProgress
+                      variant="determinate"
+                      value={84}
+                      sx={{
+                        height: 8,
+                        borderRadius: 4,
+                        bgcolor: themeMode === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)',
+                        '& .MuiLinearProgress-bar': {
+                          borderRadius: 4,
+                          bgcolor: 'warning.main',
+                        }
+                      }}
+                    />
+                  </Box>
+                </Box>
+              </CardContent>
+            </Card>
+          </Grid>
 
         {/* Performance Metrics */}
-        <div className="lg:col-span-2 card p-6">
-          <h4 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+          <Grid size={{ xs: 12, lg: 8 }}>
+            <Card
+              elevation={themeMode === 'dark' ? 4 : 2}
+              sx={{
+                height: '100%',
+                background: themeMode === 'dark'
+                  ? 'linear-gradient(145deg, #121432 0%, #1A1F45 100%)'
+                  : 'linear-gradient(145deg, #FFFFFF 0%, #F8FAFF 100%)',
+                border: '1px solid',
+                borderColor: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.15)' : 'rgba(0, 98, 255, 0.08)',
+                borderRadius: 3,
+                transition: 'all 0.3s ease',
+                '&:hover': {
+                  transform: 'translateY(-4px)',
+                  boxShadow: themeMode === 'dark'
+                    ? '0 20px 40px rgba(0, 0, 0, 0.3)'
+                    : '0 20px 40px rgba(0, 98, 255, 0.15)',
+                }
+              }}
+            >
+              <CardContent sx={{ p: 4 }}>
+                <Typography variant="h6" gutterBottom sx={{ fontWeight: 600, mb: 4 }}>
             Performance Metrics
-          </h4>
-          
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-6">
-            <div className="text-center">
-              <div className="text-3xl font-bold text-blue-600 mb-1">2.1M</div>
-              <div className="text-sm text-gray-600 dark:text-gray-400">Total Views</div>
-            </div>
-            <div className="text-center">
-              <div className="text-3xl font-bold text-green-600 mb-1">87K</div>
-              <div className="text-sm text-gray-600 dark:text-gray-400">Total Likes</div>
-            </div>
-            <div className="text-center">
-              <div className="text-3xl font-bold text-purple-600 mb-1">12K</div>
-              <div className="text-sm text-gray-600 dark:text-gray-400">Total Shares</div>
-            </div>
-            <div className="text-center">
-              <div className="text-3xl font-bold text-orange-600 mb-1">+15%</div>
-              <div className="text-sm text-gray-600 dark:text-gray-400">Growth Rate</div>
-            </div>
-          </div>
+                </Typography>
+                
+                <Grid container spacing={3} sx={{ mb: 4 }}>
+                  <Grid size={{ xs: 6, md: 3 }}>
+                    <Paper
+                      elevation={0}
+                      sx={{
+                        p: 3,
+                        textAlign: 'center',
+                        background: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.1)' : 'rgba(0, 98, 255, 0.05)',
+                        border: '1px solid',
+                        borderColor: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.2)' : 'rgba(0, 98, 255, 0.1)',
+                        borderRadius: 2,
+                      }}
+                    >
+                      <Typography variant="h4" sx={{ fontWeight: 'bold', mb: 1, color: 'primary.main' }}>
+                        2.1M
+                      </Typography>
+                      <Typography variant="body2" color="text.secondary">
+                        Total Views
+                      </Typography>
+                    </Paper>
+                  </Grid>
+                  <Grid size={{ xs: 6, md: 3 }}>
+                    <Paper
+                      elevation={0}
+                      sx={{
+                        p: 3,
+                        textAlign: 'center',
+                        background: themeMode === 'dark' ? 'rgba(76, 175, 80, 0.1)' : 'rgba(76, 175, 80, 0.05)',
+                        border: '1px solid',
+                        borderColor: themeMode === 'dark' ? 'rgba(76, 175, 80, 0.2)' : 'rgba(76, 175, 80, 0.1)',
+                        borderRadius: 2,
+                      }}
+                    >
+                      <Typography variant="h4" sx={{ fontWeight: 'bold', mb: 1, color: 'success.main' }}>
+                        87K
+                      </Typography>
+                      <Typography variant="body2" color="text.secondary">
+                        Total Likes
+                      </Typography>
+                    </Paper>
+                  </Grid>
+                  <Grid size={{ xs: 6, md: 3 }}>
+                    <Paper
+                      elevation={0}
+                      sx={{
+                        p: 3,
+                        textAlign: 'center',
+                        background: themeMode === 'dark' ? 'rgba(156, 39, 176, 0.1)' : 'rgba(156, 39, 176, 0.05)',
+                        border: '1px solid',
+                        borderColor: themeMode === 'dark' ? 'rgba(156, 39, 176, 0.2)' : 'rgba(156, 39, 176, 0.1)',
+                        borderRadius: 2,
+                      }}
+                    >
+                      <Typography variant="h4" sx={{ fontWeight: 'bold', mb: 1, color: 'secondary.main' }}>
+                        12K
+                      </Typography>
+                      <Typography variant="body2" color="text.secondary">
+                        Total Shares
+                      </Typography>
+                    </Paper>
+                  </Grid>
+                  <Grid size={{ xs: 6, md: 3 }}>
+                    <Paper
+                      elevation={0}
+                      sx={{
+                        p: 3,
+                        textAlign: 'center',
+                        background: themeMode === 'dark' ? 'rgba(255, 152, 0, 0.1)' : 'rgba(255, 152, 0, 0.05)',
+                        border: '1px solid',
+                        borderColor: themeMode === 'dark' ? 'rgba(255, 152, 0, 0.2)' : 'rgba(255, 152, 0, 0.1)',
+                        borderRadius: 2,
+                      }}
+                    >
+                      <Typography variant="h4" sx={{ fontWeight: 'bold', mb: 1, color: 'warning.main' }}>
+                        +15%
+                      </Typography>
+                      <Typography variant="body2" color="text.secondary">
+                        Growth Rate
+                      </Typography>
+                    </Paper>
+                  </Grid>
+                </Grid>
 
-          <hr className="border-gray-200 dark:border-gray-700 my-4" />
+                <Divider sx={{ my: 4 }} />
 
-          <h5 className="text-md font-semibold text-gray-900 dark:text-white mb-3">
+                <Typography variant="h6" gutterBottom sx={{ fontWeight: 600, mb: 3 }}>
             Audience Demographics
-          </h5>
-          
-          <div className="grid md:grid-cols-2 gap-6">
-            <div>
-              <h6 className="text-sm font-medium text-gray-600 dark:text-gray-400 mb-2">Top Countries</h6>
-              <div className="space-y-2">
-                <div className="flex justify-between items-center">
-                  <span className="text-sm">United States</span>
-                  <div className="flex items-center">
-                    <div className="w-16 bg-gray-200 dark:bg-gray-700 rounded-full h-2 mr-2">
-                      <div className="bg-blue-600 h-2 rounded-full" style={{width: '45%'}}></div>
-                    </div>
-                    <span className="text-sm font-medium">45%</span>
-                  </div>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-sm">United Kingdom</span>
-                  <div className="flex items-center">
-                    <div className="w-16 bg-gray-200 dark:bg-gray-700 rounded-full h-2 mr-2">
-                      <div className="bg-green-600 h-2 rounded-full" style={{width: '22%'}}></div>
-                    </div>
-                    <span className="text-sm font-medium">22%</span>
-                  </div>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-sm">Canada</span>
-                  <div className="flex items-center">
-                    <div className="w-16 bg-gray-200 dark:bg-gray-700 rounded-full h-2 mr-2">
-                      <div className="bg-orange-600 h-2 rounded-full" style={{width: '18%'}}></div>
-                    </div>
-                    <span className="text-sm font-medium">18%</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-            
-            <div>
-              <h6 className="text-sm font-medium text-gray-600 dark:text-gray-400 mb-2">Age Groups</h6>
-              <div className="space-y-2">
-                <div className="flex justify-between items-center">
-                  <span className="text-sm">25-34</span>
-                  <div className="flex items-center">
-                    <div className="w-16 bg-gray-200 dark:bg-gray-700 rounded-full h-2 mr-2">
-                      <div className="bg-blue-600 h-2 rounded-full" style={{width: '38%'}}></div>
-                    </div>
-                    <span className="text-sm font-medium">38%</span>
-                  </div>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-sm">18-24</span>
-                  <div className="flex items-center">
-                    <div className="w-16 bg-gray-200 dark:bg-gray-700 rounded-full h-2 mr-2">
-                      <div className="bg-green-600 h-2 rounded-full" style={{width: '29%'}}></div>
-                    </div>
-                    <span className="text-sm font-medium">29%</span>
-                  </div>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-sm">35-44</span>
-                  <div className="flex items-center">
-                    <div className="w-16 bg-gray-200 dark:bg-gray-700 rounded-full h-2 mr-2">
-                      <div className="bg-orange-600 h-2 rounded-full" style={{width: '21%'}}></div>
-                    </div>
-                    <span className="text-sm font-medium">21%</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+                </Typography>
+                
+                <Grid container spacing={4}>
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 2, fontWeight: 600 }}>
+                      Top Countries
+                    </Typography>
+                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <Typography variant="body2">United States</Typography>
+                        <Box sx={{ display: 'flex', alignItems: 'center', minWidth: 100 }}>
+                          <LinearProgress
+                            variant="determinate"
+                            value={45}
+                            sx={{
+                              flexGrow: 1,
+                              height: 8,
+                              borderRadius: 4,
+                              mr: 2,
+                              bgcolor: themeMode === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)',
+                              '& .MuiLinearProgress-bar': {
+                                borderRadius: 4,
+                                bgcolor: 'primary.main',
+                              }
+                            }}
+                          />
+                          <Typography variant="body2" sx={{ fontWeight: 600, minWidth: 30 }}>
+                            45%
+                          </Typography>
+                        </Box>
+                      </Box>
+                      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <Typography variant="body2">United Kingdom</Typography>
+                        <Box sx={{ display: 'flex', alignItems: 'center', minWidth: 100 }}>
+                          <LinearProgress
+                            variant="determinate"
+                            value={22}
+                            sx={{
+                              flexGrow: 1,
+                              height: 8,
+                              borderRadius: 4,
+                              mr: 2,
+                              bgcolor: themeMode === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)',
+                              '& .MuiLinearProgress-bar': {
+                                borderRadius: 4,
+                                bgcolor: 'success.main',
+                              }
+                            }}
+                          />
+                          <Typography variant="body2" sx={{ fontWeight: 600, minWidth: 30 }}>
+                            22%
+                          </Typography>
+                        </Box>
+                      </Box>
+                      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <Typography variant="body2">Canada</Typography>
+                        <Box sx={{ display: 'flex', alignItems: 'center', minWidth: 100 }}>
+                          <LinearProgress
+                            variant="determinate"
+                            value={18}
+                            sx={{
+                              flexGrow: 1,
+                              height: 8,
+                              borderRadius: 4,
+                              mr: 2,
+                              bgcolor: themeMode === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)',
+                              '& .MuiLinearProgress-bar': {
+                                borderRadius: 4,
+                                bgcolor: 'warning.main',
+                              }
+                            }}
+                          />
+                          <Typography variant="body2" sx={{ fontWeight: 600, minWidth: 30 }}>
+                            18%
+                          </Typography>
+                        </Box>
+                      </Box>
+                    </Box>
+                  </Grid>
+                  
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 2, fontWeight: 600 }}>
+                      Age Groups
+                    </Typography>
+                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <Typography variant="body2">25-34</Typography>
+                        <Box sx={{ display: 'flex', alignItems: 'center', minWidth: 100 }}>
+                          <LinearProgress
+                            variant="determinate"
+                            value={38}
+                            sx={{
+                              flexGrow: 1,
+                              height: 8,
+                              borderRadius: 4,
+                              mr: 2,
+                              bgcolor: themeMode === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)',
+                              '& .MuiLinearProgress-bar': {
+                                borderRadius: 4,
+                                bgcolor: 'primary.main',
+                              }
+                            }}
+                          />
+                          <Typography variant="body2" sx={{ fontWeight: 600, minWidth: 30 }}>
+                            38%
+                          </Typography>
+                        </Box>
+                      </Box>
+                      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <Typography variant="body2">18-24</Typography>
+                        <Box sx={{ display: 'flex', alignItems: 'center', minWidth: 100 }}>
+                          <LinearProgress
+                            variant="determinate"
+                            value={29}
+                            sx={{
+                              flexGrow: 1,
+                              height: 8,
+                              borderRadius: 4,
+                              mr: 2,
+                              bgcolor: themeMode === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)',
+                              '& .MuiLinearProgress-bar': {
+                                borderRadius: 4,
+                                bgcolor: 'success.main',
+                              }
+                            }}
+                          />
+                          <Typography variant="body2" sx={{ fontWeight: 600, minWidth: 30 }}>
+                            29%
+                          </Typography>
+                        </Box>
+                      </Box>
+                      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <Typography variant="body2">35-44</Typography>
+                        <Box sx={{ display: 'flex', alignItems: 'center', minWidth: 100 }}>
+                          <LinearProgress
+                            variant="determinate"
+                            value={21}
+                            sx={{
+                              flexGrow: 1,
+                              height: 8,
+                              borderRadius: 4,
+                              mr: 2,
+                              bgcolor: themeMode === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)',
+                              '& .MuiLinearProgress-bar': {
+                                borderRadius: 4,
+                                bgcolor: 'warning.main',
+                              }
+                            }}
+                          />
+                          <Typography variant="body2" sx={{ fontWeight: 600, minWidth: 30 }}>
+                            21%
+                          </Typography>
+                        </Box>
+                      </Box>
+                    </Box>
+                  </Grid>
+                </Grid>
+              </CardContent>
+            </Card>
+          </Grid>
+        </Grid>
 
       {/* Recent Videos/Posts */}
-      <div>
-        <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+        <Box>
+          <Typography variant="h5" sx={{ fontWeight: 'bold', mb: 4 }}>
           Recent Content Performance
-        </h3>
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
+          </Typography>
+          <Grid container spacing={3}>
           {[1, 2, 3, 4].map((item) => (
-            <div key={item} className="card p-4">
-              <div className="w-full h-24 bg-gradient-to-r from-blue-400 to-purple-500 rounded-lg mb-3"></div>
-              <h5 className="text-sm font-semibold text-gray-900 dark:text-white mb-1">
+              <Grid size={{ xs: 12, md: 6, lg: 3 }} key={item}>
+                <Card
+                  elevation={themeMode === 'dark' ? 4 : 2}
+                  sx={{
+                    height: '100%',
+                    background: themeMode === 'dark'
+                      ? 'linear-gradient(145deg, #121432 0%, #1A1F45 100%)'
+                      : 'linear-gradient(145deg, #FFFFFF 0%, #F8FAFF 100%)',
+                    border: '1px solid',
+                    borderColor: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.15)' : 'rgba(0, 98, 255, 0.08)',
+                    borderRadius: 3,
+                    transition: 'all 0.3s ease',
+                    '&:hover': {
+                      transform: 'translateY(-4px)',
+                      boxShadow: themeMode === 'dark'
+                        ? '0 20px 40px rgba(0, 0, 0, 0.3)'
+                        : '0 20px 40px rgba(0, 98, 255, 0.15)',
+                    }
+                  }}
+                >
+                  <CardContent sx={{ p: 3 }}>
+                    <Paper
+                      elevation={0}
+                      sx={{
+                        width: '100%',
+                        height: 96,
+                        mb: 2,
+                        borderRadius: 2,
+                        background: 'linear-gradient(135deg, #5B8DEF 0%, #9C27B0 100%)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                    >
+                      <PlayArrow sx={{ fontSize: 40, color: 'white' }} />
+                    </Paper>
+                    <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1, lineHeight: 1.3 }}>
                 Video Title {item}
-              </h5>
-              <p className="text-xs text-gray-600 dark:text-gray-400 mb-2">
+                    </Typography>
+                    <Typography variant="caption" color="text.secondary" sx={{ mb: 2, display: 'block' }}>
                 {Math.floor(Math.random() * 500 + 50)}K views • 2 days ago
-              </p>
-              <div className="flex justify-between text-xs">
-                <span className="text-green-600">👍 {Math.floor(Math.random() * 20 + 5)}K</span>
-                <span className="text-blue-600">💬 {Math.floor(Math.random() * 1000 + 100)}</span>
-                <span className="text-purple-600">🔄 {Math.floor(Math.random() * 500 + 50)}</span>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
+                    </Typography>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                        <ThumbUp sx={{ fontSize: 14, color: 'success.main' }} />
+                        <Typography variant="caption" color="success.main" sx={{ fontWeight: 600 }}>
+                          {Math.floor(Math.random() * 20 + 5)}K
+                        </Typography>
+                      </Box>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                        <Chat sx={{ fontSize: 14, color: 'primary.main' }} />
+                        <Typography variant="caption" color="primary.main" sx={{ fontWeight: 600 }}>
+                          {Math.floor(Math.random() * 1000 + 100)}
+                        </Typography>
+                      </Box>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                        <Share sx={{ fontSize: 14, color: 'secondary.main' }} />
+                        <Typography variant="caption" color="secondary.main" sx={{ fontWeight: 600 }}>
+                          {Math.floor(Math.random() * 500 + 50)}
+                        </Typography>
+                      </Box>
+                    </Box>
+                  </CardContent>
+                </Card>
+              </Grid>
+            ))}
+          </Grid>
+        </Box>
+      </Container>
+    </Box>
   );
 };

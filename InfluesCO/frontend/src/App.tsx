@@ -110,6 +110,9 @@ import { BrandRegister } from './pages/BrandRegister';
 import { BrandDashboard } from './pages/BrandDashboard';
 import { AdminDashboard } from './pages/AdminDashboard';
 import { Profile } from './pages/Profile';
+import { SearchInfluencer } from './pages/SearchInfluencer';
+import { AnalyzeChannel } from './pages/AnalyzeChannel';
+import { MyPlan } from './pages/MyPlan';
 import AuthCallback from './pages/AuthCallback';
 
 const lightTheme = createTheme({
@@ -853,6 +856,30 @@ const AppContent: React.FC = () => {
                   element={
                     <ProtectedRoute allowedRoles={['brand']}>
                       <BrandDashboard />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/brand/search-influencer"
+                  element={
+                    <ProtectedRoute allowedRoles={['brand']}>
+                      <SearchInfluencer />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/brand/analyze-channel"
+                  element={
+                    <ProtectedRoute allowedRoles={['brand']}>
+                      <AnalyzeChannel />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/brand/my-plan"
+                  element={
+                    <ProtectedRoute allowedRoles={['brand']}>
+                      <MyPlan />
                     </ProtectedRoute>
                   }
                 />

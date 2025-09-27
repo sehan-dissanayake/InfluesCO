@@ -27,7 +27,11 @@ import {
   AdminPanelSettings,
   Brightness4,
   Brightness7,
-  Email
+  Email,
+  Search,
+  Analytics,
+  Payment,
+  Home
 } from '@mui/icons-material';
 import { useAuth } from '../contexts/AuthContext';
 import { useThemeContext } from '../contexts/ThemeContext';
@@ -60,9 +64,16 @@ export const Navbar: React.FC = () => {
   };
 
   const menuItems = user ? [
-    { text: 'Profile', icon: <Person />, onClick: () => navigate('/profile') },
-    ...(user.role === 'brand' ? [{ text: 'Dashboard', icon: <Dashboard />, onClick: () => navigate('/brand/dashboard') }] : []),
-    ...(user.role === 'admin' ? [{ text: 'Admin Panel', icon: <AdminPanelSettings />, onClick: () => navigate('/admin/dashboard') }] : []),
+    ...(user.role === 'brand' ? [
+      { text: 'Home', icon: <Home />, onClick: () => navigate('/brand/dashboard') },
+      { text: 'Search Influencer', icon: <Search />, onClick: () => navigate('/brand/search-influencer') },
+      { text: 'Analyze Channel', icon: <Analytics />, onClick: () => navigate('/brand/analyze-channel') },
+      { text: 'My Plan', icon: <Payment />, onClick: () => navigate('/brand/my-plan') },
+      { text: 'Profile', icon: <Person />, onClick: () => navigate('/profile') },
+    ] : [
+      { text: 'Profile', icon: <Person />, onClick: () => navigate('/profile') },
+      ...(user.role === 'admin' ? [{ text: 'Admin Panel', icon: <AdminPanelSettings />, onClick: () => navigate('/admin/dashboard') }] : []),
+    ]),
     { text: 'Logout', icon: <ExitToApp />, onClick: handleLogout },
   ] : [
     { text: 'Brand Login', onClick: () => navigate('/brand/login'), icon: <Email /> },
@@ -250,14 +261,66 @@ export const Navbar: React.FC = () => {
 
             {/* Desktop Navigation */}
             {!isMobile && (
-              <Box sx={{
-                flexGrow: 1,
-                display: 'flex',
-                justifyContent: 'flex-end',
-                alignItems: 'center',
-                gap: 3
-              }}>
-                {user ? (
+              <>
+                {/* Brand Navigation Links */}
+                {user?.role === 'brand' ? (
+                  <Box sx={{
+                    flexGrow: 1,
+                    display: 'flex',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    gap: 1
+                  }}>
+                    {[
+                      { text: 'Home', icon: <Home />, path: '/brand/dashboard' },
+                      { text: 'Search Influencer', icon: <Search />, path: '/brand/search-influencer' },
+                      { text: 'Analyze Channel', icon: <Analytics />, path: '/brand/analyze-channel' },
+                      { text: 'My Plan', icon: <Payment />, path: '/brand/my-plan' },
+                      { text: 'Profile', icon: <Person />, path: '/profile' },
+                    ].map((item, index) => (
+                      <Button
+                        key={index}
+                        component={Link}
+                        to={item.path}
+                        startIcon={item.icon}
+                        sx={{
+                          textTransform: 'none',
+                          borderRadius: 2,
+                          px: 2,
+                          py: 1,
+                          mx: 0.5,
+                          fontWeight: 500,
+                          fontSize: '0.875rem',
+                          color: 'text.primary',
+                          transition: 'all 0.3s ease',
+                          background: 'transparent',
+                          border: '1px solid transparent',
+                          '&:hover': {
+                            background: theme === 'dark'
+                              ? 'linear-gradient(135deg, rgba(91, 141, 239, 0.1) 0%, rgba(139, 181, 255, 0.15) 100%)'
+                              : 'linear-gradient(135deg, rgba(0, 98, 255, 0.05) 0%, rgba(91, 141, 239, 0.1) 100%)',
+                            borderColor: theme === 'dark' ? 'rgba(91, 141, 239, 0.3)' : 'rgba(0, 98, 255, 0.2)',
+                            transform: 'translateY(-1px)',
+                            color: 'primary.main',
+                          }
+                        }}
+                      >
+                        {item.text}
+                      </Button>
+                    ))}
+                  </Box>
+                ) : (
+                  <Box sx={{ flexGrow: 1 }} />
+                )}
+                
+                {/* User Actions */}
+                <Box sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 2,
+                  flexShrink: 0
+                }}>
+                  {user ? (
                   <>
                     <Typography
                       variant="body2"
@@ -419,7 +482,8 @@ export const Navbar: React.FC = () => {
                     </Button>
                   </>
                 )}
-              </Box>
+                </Box>
+              </>
             )}
 
             {/* Mobile menu button */}

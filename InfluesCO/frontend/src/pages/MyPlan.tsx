@@ -1,228 +1,381 @@
-import React from 'react';
+import React, { useState } from 'react';
+import {
+  Box,
+  Container,
+  Typography,
+  Card,
+  CardContent,
+  Button,
+  Grid,
+  Paper,
+  List,
+  ListItem,
+  ListItemIcon,
+  ListItemText,
+  Chip,
+  Alert,
+} from '@mui/material';
+import {
+  Check,
+  Star,
+  WorkspacePremium,
+  TrendingUp,
+  Support,
+  Upgrade,
+  Campaign,
+  CardMembership,
+} from '@mui/icons-material';
+import { useThemeContext } from '../contexts/ThemeContext';
+
+const standardFeatures = [
+  'Up to 5 influencer searches/month',
+  'Basic analytics dashboard',
+  'Email support',
+  'Standard search filters',
+  'Basic export options',
+];
+
+const proFeatures = [
+  'Unlimited influencer searches',
+  'Advanced analytics and insights',
+  'Priority customer support',
+  'Advanced filtering and targeting',
+  'Export all data formats',
+  'Campaign management tools',
+  'Competitor analysis',
+  'Custom branding options',
+  'API access',
+];
 
 export const MyPlan: React.FC = () => {
+  const { theme: themeMode } = useThemeContext();
+  const [currentPlan, setCurrentPlan] = useState<'standard' | 'pro'>('standard');
+
+  const handleUpgrade = () => {
+    setCurrentPlan('pro');
+    // TODO: Implement actual upgrade logic
+    console.log('Upgrading to Pro plan...');
+  };
+
+  const handleDowngrade = () => {
+    setCurrentPlan('standard');
+    // TODO: Implement actual downgrade logic
+    console.log('Downgrading to Standard plan...');
+  };
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      {/* Header Section */}
-      <div className="mb-8">
-        <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-2">
-          My Plan
-        </h1>
-        <p className="text-gray-600 dark:text-gray-300 text-lg">
-          Manage your subscription and track your campaign usage
-        </p>
-      </div>
+    <Box sx={{ 
+      minHeight: '100vh',
+      position: 'relative',
+      overflow: 'hidden',
+      '&::before': {
+        content: '""',
+        position: 'absolute',
+        top: '10%',
+        right: '5%',
+        width: '40%',
+        height: '60%',
+        background: themeMode === 'dark'
+          ? 'radial-gradient(circle, rgba(91, 141, 239, 0.08) 0%, rgba(91, 141, 239, 0) 70%)'
+          : 'radial-gradient(circle, rgba(0, 98, 255, 0.04) 0%, rgba(0, 98, 255, 0) 70%)',
+        zIndex: 0,
+        pointerEvents: 'none',
+      }
+    }}>
+      <Container maxWidth="lg" sx={{ py: 8, position: 'relative', zIndex: 1 }}>
+        {/* Header Section */}
+        <Box sx={{ textAlign: 'center', mb: 8, animation: 'fadeIn 0.8s ease-out' }}>
+          <Typography
+            variant="h2"
+            component="h1"
+            gutterBottom
+            sx={{
+              fontWeight: 700,
+              background: themeMode === 'dark'
+                ? 'linear-gradient(45deg, #ffffff 30%, #e3f2fd 90%)'
+                : 'linear-gradient(45deg, #1976d2 30%, #0d47a1 90%)',
+              backgroundClip: 'text',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+              textAlign: 'center',
+              mb: 3,
+            }}
+          >
+            Choose Your Plan
+          </Typography>
+          <Typography
+            variant="h5"
+            color="text.secondary"
+            sx={{
+              mb: 4,
+              maxWidth: '600px',
+              mx: 'auto',
+              lineHeight: 1.6,
+            }}
+          >
+            Select the perfect plan to supercharge your influencer marketing campaigns
+          </Typography>
 
-      <div className="grid lg:grid-cols-3 gap-6">
-        {/* Current Plan - Takes 2 columns */}
-        <div className="lg:col-span-2 space-y-6">
-          <div className="card p-6">
-            <div className="flex justify-between items-start mb-4">
-              <div>
-                <div className="flex items-center mb-2">
-                  <span className="text-yellow-500 mr-2">⭐</span>
-                  <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
-                    Professional Plan
-                  </h2>
-                  <span className="ml-3 px-2 py-1 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 rounded text-sm font-semibold">
-                    Active
-                  </span>
-                </div>
-                <div className="mb-2">
-                  <span className="text-3xl font-bold text-blue-600">$99</span>
-                  <span className="text-gray-600 dark:text-gray-400">/month</span>
-                </div>
-                <p className="text-gray-600 dark:text-gray-400">
-                  Next billing: December 21, 2025
-                </p>
-              </div>
-              <button className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition duration-200">
-                ⬆️ Upgrade Plan
-              </button>
-            </div>
+          {currentPlan && (
+            <Alert 
+              severity="success" 
+              sx={{ 
+                maxWidth: '500px', 
+                mx: 'auto', 
+                mb: 4,
+                '& .MuiAlert-message': {
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 1,
+                }
+              }}
+            >
+              <CardMembership fontSize="small" />
+              You are currently on the <strong>{currentPlan === 'standard' ? 'Standard' : 'Pro'}</strong> plan
+            </Alert>
+          )}
+        </Box>
 
-            <hr className="border-gray-200 dark:border-gray-700 my-4" />
-
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-3">
-              Plan Features
-            </h3>
-            
-            <div className="grid md:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <div className="flex items-center">
-                  <span className="text-green-500 mr-2">✅</span>
-                  <span className="text-gray-700 dark:text-gray-300">Up to 50 influencer searches/month</span>
-                </div>
-                <div className="flex items-center">
-                  <span className="text-green-500 mr-2">✅</span>
-                  <span className="text-gray-700 dark:text-gray-300">Advanced analytics and reports</span>
-                </div>
-                <div className="flex items-center">
-                  <span className="text-green-500 mr-2">✅</span>
-                  <span className="text-gray-700 dark:text-gray-300">Campaign management tools</span>
-                </div>
-              </div>
-              <div className="space-y-2">
-                <div className="flex items-center">
-                  <span className="text-green-500 mr-2">✅</span>
-                  <span className="text-gray-700 dark:text-gray-300">Priority customer support</span>
-                </div>
-                <div className="flex items-center">
-                  <span className="text-green-500 mr-2">✅</span>
-                  <span className="text-gray-700 dark:text-gray-300">Export data and reports</span>
-                </div>
-                <div className="flex items-center">
-                  <span className="text-green-500 mr-2">✅</span>
-                  <span className="text-gray-700 dark:text-gray-300">Custom branding options</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Usage Statistics */}
-          <div className="card p-6">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-              Usage This Month
-            </h3>
-            
-            <div className="grid md:grid-cols-2 gap-6">
-              <div>
-                <div className="flex justify-between text-sm mb-1">
-                  <span className="font-medium text-gray-700 dark:text-gray-300">Influencer Searches</span>
-                  <span className="text-gray-600 dark:text-gray-400">23 / 50</span>
-                </div>
-                <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-                  <div className="bg-blue-600 h-2 rounded-full" style={{width: '46%'}}></div>
-                </div>
-                <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">27 searches remaining</p>
-              </div>
+        {/* Pricing Cards */}
+        <Grid container spacing={4} justifyContent="center" sx={{ mb: 8 }}>
+          {/* Standard Plan */}
+          <Grid size={{ xs: 12, md: 6, lg: 5 }}>
+            <Card
+              sx={{
+                height: '100%',
+                display: 'flex',
+                flexDirection: 'column',
+                position: 'relative',
+                border: currentPlan === 'standard' ? '2px solid' : '1px solid',
+                borderColor: currentPlan === 'standard' ? 'primary.main' : 'divider',
+                borderRadius: 3,
+                transition: 'all 0.3s ease',
+                '&:hover': {
+                  transform: 'translateY(-8px)',
+                  boxShadow: themeMode === 'dark' 
+                    ? '0 20px 40px rgba(0,0,0,0.3)' 
+                    : '0 20px 40px rgba(0,0,0,0.1)',
+                },
+              }}
+            >
+              {currentPlan === 'standard' && (
+                <Chip
+                  label="Current Plan"
+                  color="primary"
+                  size="small"
+                  sx={{
+                    position: 'absolute',
+                    top: 16,
+                    right: 16,
+                    fontWeight: 600,
+                  }}
+                />
+              )}
               
-              <div>
-                <div className="flex justify-between text-sm mb-1">
-                  <span className="font-medium text-gray-700 dark:text-gray-300">Channel Analyses</span>
-                  <span className="text-gray-600 dark:text-gray-400">8 / 25</span>
-                </div>
-                <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-                  <div className="bg-green-600 h-2 rounded-full" style={{width: '32%'}}></div>
-                </div>
-                <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">17 analyses remaining</p>
-              </div>
+              <CardContent sx={{ p: 4, flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
+                <Box sx={{ textAlign: 'center', mb: 4 }}>
+                  <Star sx={{ fontSize: 48, color: 'primary.main', mb: 2 }} />
+                  <Typography variant="h4" component="h2" gutterBottom sx={{ fontWeight: 700 }}>
+                    Standard
+                  </Typography>
+                  <Typography variant="h2" component="div" sx={{ fontWeight: 700, color: 'primary.main' }}>
+                    Free
+                  </Typography>
+                  <Typography color="text.secondary" sx={{ mt: 1 }}>
+                    Perfect for getting started
+                  </Typography>
+                </Box>
 
-              <div>
-                <div className="flex justify-between text-sm mb-1">
-                  <span className="font-medium text-gray-700 dark:text-gray-300">Active Campaigns</span>
-                  <span className="text-gray-600 dark:text-gray-400">3 / 10</span>
-                </div>
-                <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-                  <div className="bg-orange-600 h-2 rounded-full" style={{width: '30%'}}></div>
-                </div>
-                <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">7 campaign slots available</p>
-              </div>
+                <List sx={{ mb: 3, flexGrow: 1 }}>
+                  {standardFeatures.map((feature, index) => (
+                    <ListItem key={index} sx={{ px: 0, py: 0.5 }}>
+                      <ListItemIcon sx={{ minWidth: 36 }}>
+                        <Check sx={{ color: 'success.main', fontSize: 20 }} />
+                      </ListItemIcon>
+                      <ListItemText 
+                        primary={feature}
+                        primaryTypographyProps={{ 
+                          variant: 'body2',
+                          color: 'text.primary'
+                        }}
+                      />
+                    </ListItem>
+                  ))}
+                </List>
 
-              <div>
-                <div className="flex justify-between text-sm mb-1">
-                  <span className="font-medium text-gray-700 dark:text-gray-300">Report Exports</span>
-                  <span className="text-gray-600 dark:text-gray-400">5 / 20</span>
-                </div>
-                <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-                  <div className="bg-purple-600 h-2 rounded-full" style={{width: '25%'}}></div>
-                </div>
-                <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">15 exports remaining</p>
-              </div>
-            </div>
-          </div>
-        </div>
+                <Box sx={{ mt: 'auto' }}>
+                  <Button
+                    fullWidth
+                    variant={currentPlan === 'standard' ? 'contained' : 'outlined'}
+                    disabled={currentPlan === 'standard'}
+                    onClick={handleDowngrade}
+                    sx={{
+                      py: 1.5,
+                      fontWeight: 600,
+                      fontSize: '1rem',
+                      borderRadius: 2,
+                    }}
+                  >
+                    {currentPlan === 'standard' ? 'Current Plan' : 'Downgrade to Standard'}
+                  </Button>
+                </Box>
+              </CardContent>
+            </Card>
+          </Grid>
 
-        {/* Sidebar */}
-        <div className="space-y-6">
-          {/* Quick Stats */}
-          <div className="card p-6">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-              Quick Stats
-            </h3>
+          {/* Pro Plan */}
+          <Grid size={{ xs: 12, md: 6, lg: 5 }}>
+            <Card
+              sx={{
+                height: '100%',
+                display: 'flex',
+                flexDirection: 'column',
+                position: 'relative',
+                border: currentPlan === 'pro' ? '2px solid' : '2px solid',
+                borderColor: currentPlan === 'pro' ? 'primary.main' : 'primary.main',
+                borderRadius: 3,
+                background: themeMode === 'dark' 
+                  ? 'linear-gradient(135deg, rgba(25, 118, 210, 0.05) 0%, rgba(13, 71, 161, 0.05) 100%)'
+                  : 'linear-gradient(135deg, rgba(25, 118, 210, 0.02) 0%, rgba(13, 71, 161, 0.02) 100%)',
+                transition: 'all 0.3s ease',
+                '&:hover': {
+                  transform: 'translateY(-8px)',
+                  boxShadow: themeMode === 'dark' 
+                    ? '0 20px 40px rgba(25, 118, 210, 0.2)' 
+                    : '0 20px 40px rgba(25, 118, 210, 0.15)',
+                },
+              }}
+            >
+              <Chip
+                label={currentPlan === 'pro' ? 'Current Plan' : 'Most Popular'}
+                color="primary"
+                size="small"
+                sx={{
+                  position: 'absolute',
+                  top: 16,
+                  right: 16,
+                  fontWeight: 600,
+                }}
+              />
+              
+              <CardContent sx={{ p: 4, flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
+                <Box sx={{ textAlign: 'center', mb: 4 }}>
+                  <WorkspacePremium sx={{ fontSize: 48, color: 'primary.main', mb: 2 }} />
+                  <Typography variant="h4" component="h2" gutterBottom sx={{ fontWeight: 700 }}>
+                    Pro
+                  </Typography>
+                  <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1 }}>
+                    <Typography variant="h2" component="div" sx={{ fontWeight: 700, color: 'primary.main' }}>
+                      $49
+                    </Typography>
+                    <Typography color="text.secondary">
+                      /month
+                    </Typography>
+                  </Box>
+                  <Typography color="text.secondary" sx={{ mt: 1 }}>
+                    For professional marketers
+                  </Typography>
+                </Box>
+
+                <List sx={{ mb: 3, flexGrow: 1 }}>
+                  {proFeatures.map((feature, index) => (
+                    <ListItem key={index} sx={{ px: 0, py: 0.5 }}>
+                      <ListItemIcon sx={{ minWidth: 36 }}>
+                        <Check sx={{ color: 'success.main', fontSize: 20 }} />
+                      </ListItemIcon>
+                      <ListItemText 
+                        primary={feature}
+                        primaryTypographyProps={{ 
+                          variant: 'body2',
+                          color: 'text.primary'
+                        }}
+                      />
+                    </ListItem>
+                  ))}
+                </List>
+
+                <Box sx={{ mt: 'auto' }}>
+                  <Button
+                    fullWidth
+                    variant="contained"
+                    disabled={currentPlan === 'pro'}
+                    onClick={handleUpgrade}
+                    startIcon={currentPlan !== 'pro' ? <Upgrade /> : undefined}
+                    sx={{
+                      py: 1.5,
+                      fontWeight: 600,
+                      fontSize: '1rem',
+                      borderRadius: 2,
+                      background: currentPlan === 'pro' 
+                        ? undefined
+                        : 'linear-gradient(45deg, #1976d2 30%, #0d47a1 90%)',
+                      '&:hover': currentPlan !== 'pro' ? {
+                        background: 'linear-gradient(45deg, #1565c0 30%, #0d47a1 90%)',
+                      } : undefined,
+                    }}
+                  >
+                    {currentPlan === 'pro' ? 'Current Plan' : 'Upgrade to Pro'}
+                  </Button>
+                </Box>
+              </CardContent>
+            </Card>
+          </Grid>
+        </Grid>
+
+        {/* Features Comparison */}
+        <Paper
+          elevation={0}
+          sx={{
+            p: 4,
+            borderRadius: 3,
+            backgroundColor: themeMode === 'dark' ? 'grey.900' : 'grey.50',
+            border: '1px solid',
+            borderColor: 'divider',
+          }}
+        >
+          <Typography variant="h4" component="h2" gutterBottom sx={{ textAlign: 'center', fontWeight: 700, mb: 4 }}>
+            Why Choose Pro?
+          </Typography>
+          
+          <Grid container spacing={3}>
+            <Grid size={{ xs: 12, md: 4 }}>
+              <Box sx={{ textAlign: 'center' }}>
+                <TrendingUp sx={{ fontSize: 48, color: 'primary.main', mb: 2 }} />
+                <Typography variant="h6" gutterBottom sx={{ fontWeight: 600 }}>
+                  Advanced Analytics
+                </Typography>
+                <Typography color="text.secondary" variant="body2">
+                  Get detailed insights and performance metrics to optimize your influencer campaigns
+                </Typography>
+              </Box>
+            </Grid>
             
-            <div className="text-center mb-4">
-              <div className="text-4xl mb-2">📊</div>
-              <div className="text-3xl font-bold text-blue-600">3</div>
-              <div className="text-sm text-gray-600 dark:text-gray-400">Active Campaigns</div>
-            </div>
-
-            <hr className="border-gray-200 dark:border-gray-700 my-4" />
-
-            <div className="text-center mb-4">
-              <div className="text-4xl mb-2">📈</div>
-              <div className="text-3xl font-bold text-green-600">8</div>
-              <div className="text-sm text-gray-600 dark:text-gray-400">Channels Analyzed</div>
-            </div>
-
-            <hr className="border-gray-200 dark:border-gray-700 my-4" />
-
-            <div className="text-center">
-              <div className="text-4xl mb-2">🔍</div>
-              <div className="text-3xl font-bold text-orange-600">23</div>
-              <div className="text-sm text-gray-600 dark:text-gray-400">Searches This Month</div>
-            </div>
-          </div>
-
-          {/* Billing History */}
-          <div className="card p-6">
-            <div className="flex justify-between items-center mb-4">
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-                Billing History
-              </h3>
-              <span className="text-2xl">💳</span>
-            </div>
+            <Grid size={{ xs: 12, md: 4 }}>
+              <Box sx={{ textAlign: 'center' }}>
+                <Support sx={{ fontSize: 48, color: 'primary.main', mb: 2 }} />
+                <Typography variant="h6" gutterBottom sx={{ fontWeight: 600 }}>
+                  Priority Support
+                </Typography>
+                <Typography color="text.secondary" variant="body2">
+                  Get help when you need it with dedicated support and faster response times
+                </Typography>
+              </Box>
+            </Grid>
             
-            <div className="space-y-3">
-              <div className="flex justify-between items-center">
-                <div>
-                  <div className="font-medium text-gray-900 dark:text-white">Nov 2025</div>
-                  <div className="text-sm text-gray-600 dark:text-gray-400">$99.00 - Professional Plan</div>
-                </div>
-                <span className="px-2 py-1 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 rounded text-xs font-semibold">
-                  Paid
-                </span>
-              </div>
-              <div className="flex justify-between items-center">
-                <div>
-                  <div className="font-medium text-gray-900 dark:text-white">Oct 2025</div>
-                  <div className="text-sm text-gray-600 dark:text-gray-400">$99.00 - Professional Plan</div>
-                </div>
-                <span className="px-2 py-1 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 rounded text-xs font-semibold">
-                  Paid
-                </span>
-              </div>
-              <div className="flex justify-between items-center">
-                <div>
-                  <div className="font-medium text-gray-900 dark:text-white">Sep 2025</div>
-                  <div className="text-sm text-gray-600 dark:text-gray-400">$99.00 - Professional Plan</div>
-                </div>
-                <span className="px-2 py-1 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 rounded text-xs font-semibold">
-                  Paid
-                </span>
-              </div>
-            </div>
-
-            <button className="w-full mt-4 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 font-semibold py-2 px-4 rounded-lg transition duration-200">
-              View All Invoices
-            </button>
-          </div>
-
-          {/* Upgrade Promotion */}
-          <div className="card p-6 bg-gradient-to-r from-blue-500 to-blue-600 text-white">
-            <h3 className="text-lg font-semibold mb-2">
-              Upgrade Available
-            </h3>
-            <p className="text-blue-100 text-sm mb-4">
-              Get unlimited searches and priority support with our Enterprise plan.
-            </p>
-            <button className="w-full bg-white text-blue-600 font-semibold py-2 px-4 rounded-lg hover:bg-gray-100 transition duration-200">
-              ⬆️ Upgrade to Enterprise
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
+            <Grid size={{ xs: 12, md: 4 }}>
+              <Box sx={{ textAlign: 'center' }}>
+                <Campaign sx={{ fontSize: 48, color: 'primary.main', mb: 2 }} />
+                <Typography variant="h6" gutterBottom sx={{ fontWeight: 600 }}>
+                  Campaign Management
+                </Typography>
+                <Typography color="text.secondary" variant="body2">
+                  Manage multiple campaigns, track performance, and collaborate with your team
+                </Typography>
+              </Box>
+            </Grid>
+          </Grid>
+        </Paper>
+      </Container>
+    </Box>
   );
 };

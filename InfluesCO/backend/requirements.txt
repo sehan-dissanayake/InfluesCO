@@ -17,3 +17,7 @@ email-validator==2.1.0
 # Development and Testing
 pytest
 pytest-asyncio
+psycopg[binary]==3.2.9
+psycopg_pool==3.2.4
+sentence-transformers==2.4.0
+torch==2.8.0

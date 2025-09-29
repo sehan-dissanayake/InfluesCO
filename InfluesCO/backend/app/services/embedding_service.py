@@ -2,11 +2,7 @@ import logging
 from typing import List
 import os
 from dotenv import load_dotenv
-# ✅ Import ONLY the client
 from huggingface_hub import AsyncInferenceClient
-
-# ❌ The problematic import for 'FeatureExtractionOutput' is now REMOVED.
-
 logger = logging.getLogger(__name__)
 
 # --- Configuration ---
@@ -33,8 +29,6 @@ class EmbeddingService:
             return [0.0] * 768
 
         try:
-            # ✅ The type hint on the 'result' variable is now REMOVED.
-            # The code logic remains identical and correct.
             result = await self.client.feature_extraction(
                 text=text,
                 model=self.model_name
@@ -45,5 +39,4 @@ class EmbeddingService:
             logger.error(f"Error computing embedding with InferenceClient: {e}")
             raise RuntimeError(f"Embedding computation failed: {str(e)}")
 
-# Instantiate the service for your app to use
 embedding_service = EmbeddingService()

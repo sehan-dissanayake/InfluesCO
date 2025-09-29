@@ -1,51 +1,49 @@
 import logging
 from typing import List
-import asyncio
-from sentence_transformers import SentenceTransformer
+import os
+from dotenv import load_dotenv
+# ✅ Import ONLY the client
+from huggingface_hub import AsyncInferenceClient
 
-from app.config import settings
+# ❌ The problematic import for 'FeatureExtractionOutput' is now REMOVED.
 
 logger = logging.getLogger(__name__)
 
+# --- Configuration ---
+load_dotenv()
+HF_API_TOKEN = os.getenv("HF_API_TOKEN")
+if not HF_API_TOKEN:
+    raise ValueError("HF_API_TOKEN environment variable not set!")
 
 class EmbeddingService:
-    """Local sentence transformer model for computing embeddings."""
-
+    """
+    Service to compute embeddings using the official Hugging Face InferenceClient.
+    """
     def __init__(self):
-        self.model = None
-        self.model_name = settings.hf_model
+        self.model_name = "sentence-transformers/paraphrase-multilingual-mpnet-base-v2"
+        self.client = AsyncInferenceClient(token=HF_API_TOKEN)
         logger.info(f"EmbeddingService initialized with model: {self.model_name}")
 
-    def _load_model(self):
-        """Load the model synchronously (called in thread pool)"""
-        if self.model is None:
-            logger.info(f"Loading model: {self.model_name}")
-            self.model = SentenceTransformer(self.model_name)
-            logger.info("Model loaded successfully")
-
     async def embed(self, text: str) -> List[float]:
-        """Compute embedding for the given text"""
+        """
+        Asynchronously computes an embedding for the given text.
+        """
+        if not text or not text.strip():
+            logger.warning("Embedding requested for empty text. Returning zero vector.")
+            return [0.0] * 768
+
         try:
-            # Load model if not already loaded (in thread pool to avoid blocking)
-            if self.model is None:
-                loop = asyncio.get_event_loop()
-                await loop.run_in_executor(None, self._load_model)
-            
-            # Compute embedding in thread pool
-            loop = asyncio.get_event_loop()
-            embedding = await loop.run_in_executor(
-                None, 
-                lambda: self.model.encode(text, convert_to_tensor=False)
+            # ✅ The type hint on the 'result' variable is now REMOVED.
+            # The code logic remains identical and correct.
+            result = await self.client.feature_extraction(
+                text=text,
+                model=self.model_name
             )
-            
-            return embedding.tolist()
-            
+            return result.tolist()
+
         except Exception as e:
-            logger.error(f"Error computing embedding: {e}")
+            logger.error(f"Error computing embedding with InferenceClient: {e}")
             raise RuntimeError(f"Embedding computation failed: {str(e)}")
 
-
+# Instantiate the service for your app to use
 embedding_service = EmbeddingService()
-
-
-

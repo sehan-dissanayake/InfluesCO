@@ -46,6 +46,7 @@ async def recommend_influencers(payload: RecommendRequest):
     # 1) Embed brand description via HF Inference API
     try:
         emb = await embedding_service.embed(payload.brand_desc)
+        emb = str(emb)
     except Exception:
         raise HTTPException(status_code=502, detail="Failed to compute embedding")
 

@@ -177,6 +177,7 @@ class Subscription(Document):
     # Internal tracking
     user_id: str = Field(..., description="InfluesCO user ID")
     active: bool = Field(default=True, description="Whether subscription is active in our system")
+    cancel_at_period_end: bool = Field(default=False, description="Whether to cancel at end of current billing period")
     
     # Metadata
     custom_1: Optional[str] = None

@@ -591,5 +591,235 @@ async def get_user_subscriptions_debug(
         )
 
 
+# Payment History Endpoints
+@router.get("/history")
+async def get_payment_history(
+    limit: int = 50,
+    offset: int = 0,
+    current_user: User = Depends(get_current_user)
+):
+    """Get user's payment history with pagination"""
+    try:
+        # Get payments for current user, sorted by newest first
+        payments = await Payment.find(
+            {"user_id": str(current_user.id)}
+        ).sort([("_id", -1)]).skip(offset).limit(limit).to_list()
+        
+        # Get total count for pagination
+        total_count = await Payment.find({"user_id": str(current_user.id)}).count()
+        
+        # Format payment data for frontend
+        payment_history = []
+        for payment in payments:
+            payment_data = {
+                "id": str(payment.id),
+                "payment_id": payment.payment_id,
+                "order_id": payment.order_id,
+                "subscription_id": payment.subscription_id,
+                "amount": payment.amount,
+                "currency": payment.currency,
+                "status": payment.status_code if payment.status_code else "unknown",
+                "status_message": payment.status_message,
+                "date": payment.payhere_date,
+                "payment_method": payment.payment_method.dict() if payment.payment_method else None,
+                "verified": payment.verified,
+                "recurring": payment.recurring
+            }
+            payment_history.append(payment_data)
+        
+        return {
+            "payments": payment_history,
+            "total_count": total_count,
+            "limit": limit,
+            "offset": offset,
+            "has_more": (offset + limit) < total_count
+        }
+        
+    except Exception as e:
+        logger.error(f"Error getting payment history: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to get payment history: {str(e)}"
+        )
+
+
+@router.get("/subscription/analytics")
+async def get_subscription_analytics(
+    current_user: User = Depends(get_current_user)
+):
+    """Get subscription analytics and usage data"""
+    try:
+        # Get current active subscription
+        active_subscription = await Subscription.find_one({
+            "user_id": str(current_user.id),
+            "status": SubscriptionStatus.ACTIVE,
+            "active": True
+        })
+        
+        if not active_subscription:
+            return {
+                "has_subscription": False,
+                "plan_type": "standard",
+                "message": "No active subscription found"
+            }
+        
+        # Get payment history for this subscription
+        subscription_payments = await Payment.find({
+            "user_id": str(current_user.id),
+            "subscription_id": active_subscription.subscription_id
+        }).sort([("_id", -1)]).to_list()
+        
+        # Calculate analytics
+        total_paid = sum(payment.amount for payment in subscription_payments if payment.verified)
+        last_payment = subscription_payments[0] if subscription_payments else None
+        
+        # Calculate days since last payment
+        days_since_payment = None
+        if last_payment and last_payment.payhere_date:
+            try:
+                from dateutil.parser import parse
+                last_payment_date = parse(last_payment.payhere_date)
+                days_since_payment = (datetime.utcnow() - last_payment_date.replace(tzinfo=None)).days
+            except:
+                pass
+        
+        # Calculate next billing date (30 days from last payment)
+        next_billing_date = None
+        if active_subscription.next_payment_date:
+            next_billing_date = active_subscription.next_payment_date.isoformat()
+        elif last_payment and last_payment.payhere_date:
+            try:
+                from dateutil.parser import parse
+                last_payment_date = parse(last_payment.payhere_date)
+                next_payment_date = last_payment_date.replace(tzinfo=None) + timedelta(days=30)
+                next_billing_date = next_payment_date.isoformat()
+            except:
+                pass
+        
+        return {
+            "has_subscription": True,
+            "subscription": {
+                "id": active_subscription.subscription_id,
+                "plan_type": active_subscription.plan_type.value if hasattr(active_subscription.plan_type, 'value') else str(active_subscription.plan_type).split('.')[-1],
+                "status": active_subscription.status.value if hasattr(active_subscription.status, 'value') else str(active_subscription.status).split('.')[-1],
+                "amount": active_subscription.amount,
+                "currency": active_subscription.currency,
+                "recurrence": active_subscription.recurrence,
+                "created_date": active_subscription.created_date.isoformat() if active_subscription.created_date else None,
+                "next_billing_date": next_billing_date,
+                "cancel_at_period_end": getattr(active_subscription, 'cancel_at_period_end', False)
+            },
+            "analytics": {
+                "total_payments": len(subscription_payments),
+                "total_amount_paid": total_paid,
+                "installments_paid": active_subscription.installments_paid,
+                "days_since_last_payment": days_since_payment,
+                "subscription_age_days": (datetime.utcnow() - active_subscription.created_date).days if active_subscription.created_date else None
+            },
+            "recent_payments": [
+                {
+                    "payment_id": payment.payment_id,
+                    "amount": payment.amount,
+                    "date": payment.payhere_date,
+                    "status": payment.status_code if payment.status_code else "unknown"
+                }
+                for payment in subscription_payments[:5]  # Last 5 payments
+            ]
+        }
+        
+    except Exception as e:
+        logger.error(f"Error getting subscription analytics: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to get subscription analytics: {str(e)}"
+        )
+
+
+@router.post("/subscription/pause")
+async def pause_subscription(
+    current_user: User = Depends(get_current_user)
+):
+    """Pause current subscription (will not renew at next billing cycle)"""
+    try:
+        # Find active subscription
+        subscription = await Subscription.find_one({
+            "user_id": str(current_user.id),
+            "status": SubscriptionStatus.ACTIVE,
+            "active": True
+        })
+        
+        if not subscription:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="No active subscription found"
+            )
+        
+        # Mark subscription to cancel at period end
+        subscription.cancel_at_period_end = True
+        subscription.last_modified = datetime.utcnow()
+        await subscription.save()
+        
+        logger.info(f"Subscription {subscription.subscription_id} marked for cancellation at period end")
+        
+        return {
+            "status": "success",
+            "message": "Subscription will be cancelled at the end of current billing period",
+            "subscription_id": subscription.subscription_id,
+            "cancel_at_period_end": True
+        }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error pausing subscription: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to pause subscription: {str(e)}"
+        )
+
+
+@router.post("/subscription/resume")
+async def resume_subscription(
+    current_user: User = Depends(get_current_user)
+):
+    """Resume a paused subscription"""
+    try:
+        # Find subscription marked for cancellation
+        subscription = await Subscription.find_one({
+            "user_id": str(current_user.id),
+            "status": SubscriptionStatus.ACTIVE,
+            "active": True
+        })
+        
+        if not subscription:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="No active subscription found"
+            )
+        
+        # Remove cancellation flag
+        subscription.cancel_at_period_end = False
+        subscription.last_modified = datetime.utcnow()
+        await subscription.save()
+        
+        logger.info(f"Subscription {subscription.subscription_id} resumed - cancellation removed")
+        
+        return {
+            "status": "success",
+            "message": "Subscription will continue to renew automatically",
+            "subscription_id": subscription.subscription_id,
+            "cancel_at_period_end": False
+        }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error resuming subscription: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to resume subscription: {str(e)}"
+        )
+
+
 # Export router
 __all__ = ["router"]

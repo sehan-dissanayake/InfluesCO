@@ -5,6 +5,7 @@ import logging
 from app.config import settings
 from psycopg_pool import ConnectionPool
 from app.models.user import User
+from app.models.payment import Payment, Subscription
 
 logger = logging.getLogger(__name__)
 
@@ -24,10 +25,10 @@ class Database:
             await cls.client.admin.command('ping')
             logger.info("Connected to MongoDB successfully")
             
-            # Initialize Beanie with the User model
+            # Initialize Beanie with all document models
             await init_beanie(
                 database=cls.client[settings.database_name],
-                document_models=[User]
+                document_models=[User, Payment, Subscription]
             )
             logger.info("Beanie initialized successfully")
             

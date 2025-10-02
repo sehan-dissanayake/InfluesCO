@@ -47,6 +47,7 @@ async def recommend_influencers(payload: RecommendRequest):
     try:
         emb = await embedding_service.embed(payload.brand_desc)
         emb = str(emb)
+        #print(emb)
     except Exception:
         raise HTTPException(status_code=502, detail="Failed to compute embedding")
 

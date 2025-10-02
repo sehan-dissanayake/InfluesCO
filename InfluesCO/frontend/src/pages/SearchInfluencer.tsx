@@ -86,13 +86,27 @@ export const SearchInfluencer: React.FC = () => {
     setShowRefinement(true);
   };
 
-  const handleRefinedDescription = (refinedDescription: string) => {
+  const handleAutoSearch = async (refinedDescription: string) => {
     setQuery(refinedDescription);
     setShowRefinement(false);
-    // Automatically search with the refined description
-    setTimeout(() => {
-      setQuery(refinedDescription);
-    }, 100);
+    
+    // Automatically trigger search with the refined description
+    setError(null);
+    setLoading(true);
+    setItems([]);
+    
+    try {
+      const res = await api.post('/recommendations/influencers', {
+        brand_desc: refinedDescription.trim(),
+        top_k: 12,
+        strategy: 'smoothed',
+      });
+      setItems(res.data.items || []);
+    } catch (e: any) {
+      setError(e.response?.data?.detail || 'Search failed');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleCancelRefinement = () => {
@@ -617,7 +631,7 @@ export const SearchInfluencer: React.FC = () => {
         <DialogContent sx={{ p: 0, background: 'transparent' }}>
           <ProductDescriptionRefinement
             initialDescription={query}
-            onRefinedDescription={handleRefinedDescription}
+            onAutoSearch={handleAutoSearch}
             onCancel={handleCancelRefinement}
           />
         </DialogContent>

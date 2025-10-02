@@ -65,7 +65,7 @@ export class GroqService {
     console.log('API Key configured:', GROQ_API_KEY ? `${GROQ_API_KEY.substring(0, 10)}...` : 'NO KEY');
     console.log('Model:', MODEL);
 
-    const systemPrompt = `You are a product marketing expert. Based on the raw product description provided, generate 3-5 specific clarifying questions to better understand the product.
+    const systemPrompt = `You are a product marketing expert. Based on the raw product description provided, generate 3-4 specific clarifying questions to better understand the product.
 
 Focus primarily on:
 - Product type and category
@@ -74,7 +74,7 @@ Focus primarily on:
 - Main benefits and problems solved
 - Unique selling points and differentiators
 
-Only ask about audience, tone, or marketing goals if the product description lacks basic product information.
+DO NOT ask about target audience, tone, or marketing goals as these will be handled separately.
 
 CRITICAL: You must respond with ONLY a valid JSON array. Do not include any other text, explanations, or formatting. Just the raw JSON.
 
@@ -92,7 +92,7 @@ Return your response as a JSON array with this exact structure:
   }
 ]
 
-Categories must be one of: "product", "features", "benefits", "audience", "differentiators"
+Categories must be one of: "product", "features", "benefits", "differentiators"
 
 Ensure questions are specific, actionable, and will help create a compelling product description.
 
@@ -198,13 +198,23 @@ REMEMBER: Respond with ONLY the JSON array, nothing else.`;
   }
 
   /**
-   * Generate final refined product description based on raw input and answers
+   * Generate final refined product description based on raw input and answers using specific prompt format
    */
   static async generateRefinedDescription(
     rawInput: string, 
     questionResponses: QuestionResponse[]
   ): Promise<string> {
-    const systemPrompt = `You are a product marketing copywriter expert. Based on the original product description and the clarifying answers provided, create a refined, marketing-friendly product description.
+    const answersText = questionResponses
+      .map(r => `${r.questionId}: ${r.answer}`)
+      .join('\n');
+
+    const systemPrompt = `You are an expert brand strategist and product marketing copywriter expert. 
+A brand has described their product as: "${rawInput}"
+
+Additional clarifying information:
+${answersText}
+
+Expand this into a detailed influencer marketing profile that is marketing-friendly and optimized for influencer matching.
 
 Requirements:
 - 100-150 words exactly
@@ -215,19 +225,27 @@ Requirements:
 - Avoid vague claims like "best" or "number one"
 - Focus on concrete benefits and differentiators
 - Use compelling but honest language
+- Be specific, concise, and focus on influencer-brand matching
 
-Return ONLY the final description as plain text, nothing else.`;
+Include the following:
+1. Product type and category (what exactly is the product).
+2. Key features and unique selling points.
+3. Ideal target audience (age group, demographics, lifestyle).
+4. Geographic focus (assume Sri Lanka unless otherwise mentioned).
+5. Marketing tone/positioning (premium, affordable, fun, family-friendly, youth-focused).
+6. Ideal influencer types (niches, styles, demographics, audience types).
 
-    const answersText = questionResponses
-      .map(r => `Q: ${r.questionId}\nA: ${r.answer}`)
-      .join('\n\n');
+Output format:
+- Product: <product type>
+- Features: <short bullet list>
+- Target Audience: <demographics>
+- Tone/Positioning: <description>
+- Suitable Influencers: <categories/niches>
+- Expanded Summary: <3–5 sentences influencer-matching description>
 
-    const userPrompt = `Original Description: ${rawInput}
+Return ONLY the formatted description following this exact structure.`;
 
-Clarifying Answers:
-${answersText}
-
-Please create the refined product description based on this information.`;
+    const userPrompt = `Please create the detailed influencer marketing profile based on the brand description and additional information provided above.`;
 
     try {
       const response = await this.tryApiCall([
@@ -235,7 +253,7 @@ Please create the refined product description based on this information.`;
         { role: 'user', content: userPrompt }
       ], {
         temperature: 0.6,
-        max_tokens: 300,
+        max_tokens: 500,
       });
 
       const content = response.choices[0]?.message?.content;
@@ -246,12 +264,6 @@ Please create the refined product description based on this information.`;
       // Clean up the response (remove any extra formatting)
       const cleanedDescription = content.trim();
       
-      // Validate word count (approximately)
-      const wordCount = cleanedDescription.split(/\s+/).length;
-      if (wordCount < 80 || wordCount > 180) {
-        console.warn(`Description word count (${wordCount}) is outside target range of 100-150 words`);
-      }
-
       return cleanedDescription;
     } catch (error) {
       console.error('Error generating refined description:', error);

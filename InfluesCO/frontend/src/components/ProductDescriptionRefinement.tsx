@@ -14,15 +14,12 @@ import {
   StepLabel,
   Fade,
   Paper,
-  Divider,
 } from '@mui/material';
 import {
   AutoFixHigh,
   QuestionAnswer,
-  CheckCircle,
   Error,
   Lightbulb,
-  Edit,
 } from '@mui/icons-material';
 import { useThemeContext } from '../contexts/ThemeContext';
 import GroqService from '../services/groq';
@@ -30,24 +27,23 @@ import type { ClarifyingQuestion, QuestionResponse } from '../services/groq';
 
 interface ProductDescriptionRefinementProps {
   initialDescription: string;
-  onRefinedDescription: (description: string) => void;
+  onAutoSearch: (description: string) => void;
   onCancel: () => void;
 }
 
 export const ProductDescriptionRefinement: React.FC<ProductDescriptionRefinementProps> = ({
   initialDescription,
-  onRefinedDescription,
+  onAutoSearch,
   onCancel,
 }) => {
   const { theme: themeMode } = useThemeContext();
-  const [step, setStep] = useState(0); // 0: questions, 1: answers, 2: result
+  const [step, setStep] = useState(0); // 0: questions, 1: answers
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [questions, setQuestions] = useState<ClarifyingQuestion[]>([]);
   const [answers, setAnswers] = useState<Record<string, string>>({});
-  const [refinedDescription, setRefinedDescription] = useState<string>('');
 
-  const steps = ['Generate Questions', 'Provide Answers', 'Refined Description'];
+  const steps = ['Generate Questions', 'Provide Answers'];
 
   const categoryColors = {
     product: '#FF6B6B',
@@ -88,8 +84,19 @@ export const ProductDescriptionRefinement: React.FC<ProductDescriptionRefinement
     try {
       console.log('Calling GroqService.generateClarifyingQuestions...');
       const generatedQuestions = await GroqService.generateClarifyingQuestions(initialDescription);
-      console.log('Questions generated successfully:', generatedQuestions);
-      setQuestions(generatedQuestions);
+      
+      // Always add target audience question as mandatory
+      const targetAudienceQuestion: ClarifyingQuestion = {
+        id: 'target_audience',
+        question: 'Who is your target audience? (Please describe their age group, demographics, lifestyle, interests, and any other relevant characteristics)',
+        category: 'audience'
+      };
+      
+      // Combine AI-generated questions with mandatory target audience question
+      const allQuestions = [targetAudienceQuestion, ...generatedQuestions];
+      
+      console.log('Questions generated successfully:', allQuestions);
+      setQuestions(allQuestions);
       setStep(1);
     } catch (err: any) {
       console.error('Error in generateQuestions:', err);
@@ -114,6 +121,13 @@ export const ProductDescriptionRefinement: React.FC<ProductDescriptionRefinement
         answer: answers[q.id],
       }));
 
+    // Check if target audience question is answered
+    const targetAudienceAnswer = answers['target_audience'];
+    if (!targetAudienceAnswer?.trim()) {
+      setError('Please provide information about your target audience before proceeding.');
+      return;
+    }
+
     if (questionResponses.length === 0) {
       setError('Please provide at least one answer before proceeding.');
       return;
@@ -127,21 +141,13 @@ export const ProductDescriptionRefinement: React.FC<ProductDescriptionRefinement
         initialDescription, 
         questionResponses
       );
-      setRefinedDescription(description);
-      setStep(2);
+      
+      // Automatically send to backend for search instead of showing to user
+      onAutoSearch(description);
     } catch (err: any) {
       setError(err.message || 'Failed to generate refined description');
-    } finally {
       setLoading(false);
     }
-  };
-
-  const handleUseDescription = () => {
-    onRefinedDescription(refinedDescription);
-  };
-
-  const handleEditDescription = () => {
-    setStep(1); // Go back to answers step
   };
 
   const getAnsweredCount = () => {
@@ -304,7 +310,7 @@ export const ProductDescriptionRefinement: React.FC<ProductDescriptionRefinement
                 <Button
                   variant="contained"
                   onClick={generateRefinedDescription}
-                  disabled={loading || getAnsweredCount() === 0}
+                  disabled={loading || getAnsweredCount() === 0 || !answers['target_audience']?.trim()}
                   startIcon={loading ? <CircularProgress size={20} color="inherit" /> : <Lightbulb />}
                   sx={{
                     flex: 1,
@@ -313,93 +319,24 @@ export const ProductDescriptionRefinement: React.FC<ProductDescriptionRefinement
                       : 'linear-gradient(135deg, #0062FF 0%, #6366F1 100%)',
                   }}
                 >
-                  {loading ? 'Generating...' : 'Generate Description'}
+                  {loading ? 'Finding Influencers...' : 'Find Influencers'}
                 </Button>
               </Box>
             </Box>
           </Fade>
         )}
 
-        {/* Step 2: Show Refined Description */}
-        {step === 2 && !loading && (
-          <Fade in={step === 2}>
-            <Box>
-              <Box sx={{ mb: 3 }}>
-                <Typography variant="h6" gutterBottom sx={{ display: 'flex', alignItems: 'center' }}>
-                  <CheckCircle sx={{ mr: 1, color: 'success.main' }} />
-                  Your Refined Description
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  This optimized description will be used for influencer matching
-                </Typography>
-              </Box>
 
-              <Paper
-                elevation={2}
-                sx={{
-                  p: 3,
-                  mb: 4,
-                  borderRadius: 3,
-                  background: themeMode === 'dark'
-                    ? 'linear-gradient(145deg, #1A1F45 0%, #121432 100%)'
-                    : 'linear-gradient(145deg, #F8FAFF 0%, #FFFFFF 100%)',
-                  border: '2px solid',
-                  borderColor: 'success.main',
-                }}
-              >
-                <Typography variant="body1" sx={{ lineHeight: 1.7 }}>
-                  {refinedDescription}
-                </Typography>
-                <Divider sx={{ my: 2 }} />
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <Typography variant="caption" color="text.secondary">
-                    Word count: {refinedDescription.split(/\s+/).length} words
-                  </Typography>
-                  <Chip
-                    label="Optimized for AI matching"
-                    size="small"
-                    color="success"
-                    variant="outlined"
-                  />
-                </Box>
-              </Paper>
-
-              <Box sx={{ display: 'flex', gap: 2 }}>
-                <Button
-                  variant="outlined"
-                  onClick={handleEditDescription}
-                  startIcon={<Edit />}
-                  sx={{ flex: 1 }}
-                >
-                  Edit Answers
-                </Button>
-                <Button
-                  variant="contained"
-                  onClick={handleUseDescription}
-                  startIcon={<CheckCircle />}
-                  sx={{
-                    flex: 1,
-                    background: themeMode === 'dark'
-                      ? 'linear-gradient(135deg, #5B8DEF 0%, #6366F1 100%)'
-                      : 'linear-gradient(135deg, #0062FF 0%, #6366F1 100%)',
-                  }}
-                >
-                  Use This Description
-                </Button>
-              </Box>
-            </Box>
-          </Fade>
-        )}
 
         {/* Loading State for Step 1 to 2 */}
         {step === 1 && loading && (
           <Box sx={{ textAlign: 'center', py: 4 }}>
             <CircularProgress size={40} sx={{ mb: 2 }} />
             <Typography variant="h6" gutterBottom>
-              Creating Your Refined Description...
+              Finding Perfect Influencers...
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              Our AI is crafting a compelling, keyword-rich description based on your answers
+              Our AI is creating an optimized description and searching for the best influencer matches
             </Typography>
           </Box>
         )}

@@ -112,8 +112,10 @@ import { AdminDashboard } from './pages/AdminDashboard';
 import { Profile } from './pages/Profile';
 import { SearchInfluencer } from './pages/SearchInfluencer';
 import { AnalyzeChannel } from './pages/AnalyzeChannel';
-import { MyPlan } from './pages/MyPlan';
+import MyPlan from './pages/MyPlan';
 import AuthCallback from './pages/AuthCallback';
+import PaymentSuccess from './pages/PaymentSuccess';
+import PaymentCancel from './pages/PaymentCancel';
 
 const lightTheme = createTheme({
   palette: {
@@ -851,6 +853,8 @@ const AppContent: React.FC = () => {
                 <Route path="/admin/login" element={<AdminLogin />} />
                 <Route path="/brand/register" element={<BrandRegister />} />
                 <Route path="/auth/callback" element={<AuthCallback />} />
+                <Route path="/payment/success" element={<PaymentSuccess />} />
+                <Route path="/payment/cancel" element={<PaymentCancel />} />
                 <Route
                   path="/brand/dashboard"
                   element={

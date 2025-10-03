@@ -1,381 +1,736 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Box,
-  Container,
-  Typography,
   Card,
   CardContent,
+  Typography,
   Button,
   Grid,
-  Paper,
-  List,
-  ListItem,
-  ListItemIcon,
-  ListItemText,
   Chip,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
   Alert,
+  Tabs,
+  Tab,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Paper,
+  IconButton,
+  Tooltip,
+  LinearProgress,
+  Divider,
+  Switch,
+  FormControlLabel
 } from '@mui/material';
 import {
-  Check,
-  Star,
-  WorkspacePremium,
-  TrendingUp,
-  Support,
-  Upgrade,
-  Campaign,
-  CardMembership,
+  CreditCard,
+  History,
+  Analytics,
+  Download,
+  Refresh,
+  InfoOutlined,
+  CheckCircle,
+  Warning,
+  Error as ErrorIcon
 } from '@mui/icons-material';
-import { useThemeContext } from '../contexts/ThemeContext';
+import { useAuth } from '../contexts/AuthContext';
+import PayHereService from '../services/payhere';
+import { api } from '../services/api';
 
-const standardFeatures = [
-  'Up to 5 influencer searches/month',
-  'Basic analytics dashboard',
-  'Email support',
-  'Standard search filters',
-  'Basic export options',
-];
+interface TabPanelProps {
+  children?: React.ReactNode;
+  index: number;
+  value: number;
+}
 
-const proFeatures = [
-  'Unlimited influencer searches',
-  'Advanced analytics and insights',
-  'Priority customer support',
-  'Advanced filtering and targeting',
-  'Export all data formats',
-  'Campaign management tools',
-  'Competitor analysis',
-  'Custom branding options',
-  'API access',
-];
+function TabPanel(props: TabPanelProps) {
+  const { children, value, index, ...other } = props;
+  return (
+    <div
+      role="tabpanel"
+      hidden={value !== index}
+      id={`subscription-tabpanel-${index}`}
+      aria-labelledby={`subscription-tab-${index}`}
+      {...other}
+    >
+      {value === index && <Box sx={{ p: 3 }}>{children}</Box>}
+    </div>
+  );
+}
 
-export const MyPlan: React.FC = () => {
-  const { theme: themeMode } = useThemeContext();
-  const [currentPlan, setCurrentPlan] = useState<'standard' | 'pro'>('standard');
+interface PaymentHistoryItem {
+  id: string;
+  payment_id: string;
+  order_id: string;
+  subscription_id?: string;
+  amount: number;
+  currency: string;
+  status: string;
+  status_message?: string;
+  date: string;
+  payment_method?: any;
+  verified: boolean;
+  recurring: boolean;
+}
 
-  const handleUpgrade = () => {
-    setCurrentPlan('pro');
-    // TODO: Implement actual upgrade logic
-    console.log('Upgrading to Pro plan...');
+interface SubscriptionAnalytics {
+  has_subscription: boolean;
+  plan_type: string;
+  subscription?: {
+    id: string;
+    plan_type: string;
+    status: string;
+    amount: number;
+    currency: string;
+    recurrence: string;
+    created_date: string;
+    next_billing_date?: string;
+    cancel_at_period_end: boolean;
+  };
+  analytics?: {
+    total_payments: number;
+    total_amount_paid: number;
+    installments_paid: number;
+    days_since_last_payment?: number;
+    subscription_age_days?: number;
+  };
+  recent_payments?: Array<{
+    payment_id: string;
+    amount: number;
+    date: string;
+    status: string;
+  }>;
+}
+
+const MyPlan: React.FC = () => {
+  const { user } = useAuth();
+  const [isUpgrading, setIsUpgrading] = useState(false);
+  const [showUpgradeDialog, setShowUpgradeDialog] = useState(false);
+  const [tabValue, setTabValue] = useState(0);
+  const [paymentHistory, setPaymentHistory] = useState<PaymentHistoryItem[]>([]);
+  const [subscriptionAnalytics, setSubscriptionAnalytics] = useState<SubscriptionAnalytics | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string>('');
+  const [refreshing, setRefreshing] = useState(false);
+
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  const loadData = async () => {
+    setLoading(true);
+    setError('');
+    try {
+      await Promise.all([
+        loadPaymentHistory(),
+        loadSubscriptionAnalytics()
+      ]);
+    } catch (error) {
+      console.error('Failed to load data:', error);
+      setError('Failed to load subscription data');
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleDowngrade = () => {
-    setCurrentPlan('standard');
-    // TODO: Implement actual downgrade logic
-    console.log('Downgrading to Standard plan...');
+  const loadPaymentHistory = async () => {
+    try {
+      const response = await api.get('/payments/history?limit=50');
+      setPaymentHistory(response.data.payments || []);
+    } catch (error) {
+      console.error('Failed to load payment history:', error);
+    }
+  };
+
+  const loadSubscriptionAnalytics = async () => {
+    try {
+      const response = await api.get('/payments/subscription/analytics');
+      console.log('Subscription analytics response:', response.data); // Debug log
+      setSubscriptionAnalytics(response.data);
+      
+      // No need to set currentPlan state since we use getCurrentPlan() helper
+    } catch (error) {
+      console.error('Failed to load subscription analytics:', error);
+      // No need to set currentPlan state since we use getCurrentPlan() helper
+    }
+  };
+
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    await loadData();
+    setRefreshing(false);
+  };
+
+  const handleUpgradeClick = () => {
+    if (getCurrentPlan() === 'pro') {
+      setError('You are already on the Pro plan');
+      return;
+    }
+    setShowUpgradeDialog(true);
+  };
+
+  const handleSubscriptionToggle = async (pause: boolean) => {
+    try {
+      setLoading(true);
+      const endpoint = pause ? '/payments/subscription/pause' : '/payments/subscription/resume';
+      await api.post(endpoint);
+      
+      // Refresh data to get updated status
+      await loadSubscriptionAnalytics();
+      
+      setError('');
+    } catch (error: any) {
+      setError(error.response?.data?.detail || `Failed to ${pause ? 'pause' : 'resume'} subscription`);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleUpgrade = async () => {
+    setIsUpgrading(true);
+    setError('');
+    
+    try {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        throw new Error('Authentication token not found');
+      }
+
+      const customerData = {
+        first_name: user?.full_name?.split(' ')[0] || 'User',
+        last_name: user?.full_name?.split(' ').slice(1).join(' ') || '',
+        email: user?.email || '',
+        phone: '',
+        address: '',
+        city: '',
+        country: 'Sri Lanka'
+      };
+      
+      const subscriptionRequest = {
+        plan_type: 'pro' as const,
+        customer: customerData
+      };
+      
+      const paymentResult = await PayHereService.startPayment(subscriptionRequest, customerData, token);
+      
+      if (paymentResult.success) {
+        setShowUpgradeDialog(false);
+        // Immediately refresh data and then again after a delay
+        await loadData();
+        setTimeout(async () => {
+          await loadData();
+        }, 3000);
+      } else {
+        throw new Error(paymentResult.error || 'Payment failed');
+      }
+      
+    } catch (error: any) {
+      console.error('Payment failed:', error);
+      setError(error.message || 'Payment failed. Please try again.');
+    } finally {
+      setIsUpgrading(false);
+    }
+  };
+
+  const formatDate = (dateString: string) => {
+    if (!dateString) return 'N/A';
+    try {
+      return new Date(dateString).toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    } catch {
+      return dateString;
+    }
+  };
+
+  // Helper function to get current plan with fallback logic
+  const getCurrentPlan = () => {
+    // Check if we have subscription analytics data
+    if (subscriptionAnalytics?.has_subscription && subscriptionAnalytics?.subscription) {
+      console.log('Subscription data:', subscriptionAnalytics.subscription); // Debug log
+      const planType = subscriptionAnalytics.subscription.plan_type.toLowerCase();
+      
+      // Handle both "PaymentPlan.PRO" and "pro" formats
+      if (planType.includes('pro')) {
+        return 'pro';
+      } else if (planType.includes('standard')) {
+        return 'standard';
+      }
+      
+      // Default fallback
+      return 'standard';
+    }
+    console.log('No subscription found, defaulting to standard'); // Debug log
+    return 'standard';
+  };
+
+  const getStatusChip = (status: string, verified?: boolean) => {
+    let color: 'success' | 'warning' | 'error' | 'default' = 'default';
+    let icon: React.ReactElement | undefined = undefined;
+    
+    if (status === '2' || status === 'completed') {
+      color = 'success';
+      icon = <CheckCircle fontSize="small" />;
+    } else if (status === '0' || status === 'pending') {
+      color = 'warning';
+      icon = <Warning fontSize="small" />;
+    } else if (status === '-1' || status === 'failed') {
+      color = 'error';
+      icon = <ErrorIcon fontSize="small" />;
+    }
+    
+    return (
+      <Chip
+        label={status === '2' ? 'Success' : status === '0' ? 'Pending' : status === '-1' ? 'Failed' : status}
+        color={color}
+        variant={verified ? 'filled' : 'outlined'}
+        size="small"
+        icon={icon}
+      />
+    );
+  };
+
+  const exportPaymentHistory = () => {
+    const csvContent = [
+      ['Date', 'Payment ID', 'Amount', 'Status', 'Verified', 'Type'].join(','),
+      ...paymentHistory.map(payment => [
+        formatDate(payment.date),
+        payment.payment_id,
+        `${payment.amount} ${payment.currency}`,
+        payment.status,
+        payment.verified ? 'Yes' : 'No',
+        payment.recurring ? 'Recurring' : 'One-time'
+      ].join(','))
+    ].join('\n');
+    
+    const blob = new Blob([csvContent], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `payment-history-${new Date().toISOString().split('T')[0]}.csv`;
+    a.click();
+    window.URL.revokeObjectURL(url);
   };
 
   return (
-    <Box sx={{ 
-      minHeight: '100vh',
-      position: 'relative',
-      overflow: 'hidden',
-      '&::before': {
-        content: '""',
-        position: 'absolute',
-        top: '10%',
-        right: '5%',
-        width: '40%',
-        height: '60%',
-        background: themeMode === 'dark'
-          ? 'radial-gradient(circle, rgba(91, 141, 239, 0.08) 0%, rgba(91, 141, 239, 0) 70%)'
-          : 'radial-gradient(circle, rgba(0, 98, 255, 0.04) 0%, rgba(0, 98, 255, 0) 70%)',
-        zIndex: 0,
-        pointerEvents: 'none',
-      }
-    }}>
-      <Container maxWidth="lg" sx={{ py: 8, position: 'relative', zIndex: 1 }}>
-        {/* Header Section */}
-        <Box sx={{ textAlign: 'center', mb: 8, animation: 'fadeIn 0.8s ease-out' }}>
-          <Typography
-            variant="h2"
-            component="h1"
-            gutterBottom
-            sx={{
-              fontWeight: 700,
-              background: themeMode === 'dark'
-                ? 'linear-gradient(45deg, #ffffff 30%, #e3f2fd 90%)'
-                : 'linear-gradient(45deg, #1976d2 30%, #0d47a1 90%)',
-              backgroundClip: 'text',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-              textAlign: 'center',
-              mb: 3,
-            }}
-          >
-            Choose Your Plan
-          </Typography>
-          <Typography
-            variant="h5"
-            color="text.secondary"
-            sx={{
-              mb: 4,
-              maxWidth: '600px',
-              mx: 'auto',
-              lineHeight: 1.6,
-            }}
-          >
-            Select the perfect plan to supercharge your influencer marketing campaigns
-          </Typography>
+    <Box sx={{ maxWidth: 1200, mx: 'auto', p: 3 }}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
+        <Typography variant="h4" component="h1" fontWeight="bold">
+          Subscription Management
+        </Typography>
+        <Button
+          startIcon={refreshing ? <LinearProgress /> : <Refresh />}
+          onClick={handleRefresh}
+          disabled={refreshing}
+          variant="outlined"
+        >
+          Refresh
+        </Button>
+      </Box>
 
-          {currentPlan && (
-            <Alert 
-              severity="success" 
-              sx={{ 
-                maxWidth: '500px', 
-                mx: 'auto', 
-                mb: 4,
-                '& .MuiAlert-message': {
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 1,
-                }
-              }}
-            >
-              <CardMembership fontSize="small" />
-              You are currently on the <strong>{currentPlan === 'standard' ? 'Standard' : 'Pro'}</strong> plan
-            </Alert>
-          )}
-        </Box>
+      {error && (
+        <Alert severity="error" sx={{ mb: 3 }} onClose={() => setError('')}>
+          {error}
+        </Alert>
+      )}
 
-        {/* Pricing Cards */}
-        <Grid container spacing={4} justifyContent="center" sx={{ mb: 8 }}>
-          {/* Standard Plan */}
-          <Grid size={{ xs: 12, md: 6, lg: 5 }}>
-            <Card
-              sx={{
-                height: '100%',
-                display: 'flex',
-                flexDirection: 'column',
-                position: 'relative',
-                border: currentPlan === 'standard' ? '2px solid' : '1px solid',
-                borderColor: currentPlan === 'standard' ? 'primary.main' : 'divider',
-                borderRadius: 3,
-                transition: 'all 0.3s ease',
-                '&:hover': {
-                  transform: 'translateY(-8px)',
-                  boxShadow: themeMode === 'dark' 
-                    ? '0 20px 40px rgba(0,0,0,0.3)' 
-                    : '0 20px 40px rgba(0,0,0,0.1)',
-                },
-              }}
-            >
-              {currentPlan === 'standard' && (
-                <Chip
-                  label="Current Plan"
-                  color="primary"
-                  size="small"
-                  sx={{
-                    position: 'absolute',
-                    top: 16,
-                    right: 16,
-                    fontWeight: 600,
-                  }}
-                />
-              )}
-              
-              <CardContent sx={{ p: 4, flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
-                <Box sx={{ textAlign: 'center', mb: 4 }}>
-                  <Star sx={{ fontSize: 48, color: 'primary.main', mb: 2 }} />
-                  <Typography variant="h4" component="h2" gutterBottom sx={{ fontWeight: 700 }}>
-                    Standard
+      <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 3 }}>
+        <Tabs value={tabValue} onChange={(_, newValue) => setTabValue(newValue)}>
+          <Tab label="Current Plan" icon={<CreditCard />} />
+          <Tab label="Payment History" icon={<History />} />
+          <Tab label="Analytics" icon={<Analytics />} />
+        </Tabs>
+      </Box>
+
+      <TabPanel value={tabValue} index={0}>
+        {/* Current Plan Tab */}
+        <Grid container spacing={3}>
+          <Grid size={{ xs: 12, md: 6 }}>
+            <Card sx={{ height: '100%' }}>
+              <CardContent>
+                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
+                  <Typography variant="h6" fontWeight="bold">
+                    Current Plan
                   </Typography>
-                  <Typography variant="h2" component="div" sx={{ fontWeight: 700, color: 'primary.main' }}>
-                    Free
-                  </Typography>
-                  <Typography color="text.secondary" sx={{ mt: 1 }}>
-                    Perfect for getting started
-                  </Typography>
+                  <Chip 
+                    label={getCurrentPlan() === 'pro' ? 'PRO' : 'STANDARD'} 
+                    color={getCurrentPlan() === 'pro' ? 'primary' : 'default'}
+                    variant="filled"
+                  />
                 </Box>
-
-                <List sx={{ mb: 3, flexGrow: 1 }}>
-                  {standardFeatures.map((feature, index) => (
-                    <ListItem key={index} sx={{ px: 0, py: 0.5 }}>
-                      <ListItemIcon sx={{ minWidth: 36 }}>
-                        <Check sx={{ color: 'success.main', fontSize: 20 }} />
-                      </ListItemIcon>
-                      <ListItemText 
-                        primary={feature}
-                        primaryTypographyProps={{ 
-                          variant: 'body2',
-                          color: 'text.primary'
-                        }}
-                      />
-                    </ListItem>
-                  ))}
-                </List>
-
-                <Box sx={{ mt: 'auto' }}>
+                
+                <Typography variant="body1" color="text.secondary" gutterBottom>
+                  {getCurrentPlan() === 'pro' 
+                    ? 'You have full access to all InfluesCO features' 
+                    : 'Limited access with basic features'
+                  }
+                </Typography>
+                
+                <Typography variant="h4" fontWeight="bold" color="primary" sx={{ my: 2 }}>
+                  {getCurrentPlan() === 'pro' ? 'LKR 2,500/month' : 'Free'}
+                </Typography>
+                
+                {getCurrentPlan() === 'standard' && !subscriptionAnalytics?.has_subscription ? (
                   <Button
+                    variant="contained"
+                    color="primary"
                     fullWidth
-                    variant={currentPlan === 'standard' ? 'contained' : 'outlined'}
-                    disabled={currentPlan === 'standard'}
-                    onClick={handleDowngrade}
-                    sx={{
-                      py: 1.5,
-                      fontWeight: 600,
-                      fontSize: '1rem',
-                      borderRadius: 2,
-                    }}
+                    onClick={handleUpgradeClick}
+                    disabled={isUpgrading}
+                    sx={{ mt: 2 }}
                   >
-                    {currentPlan === 'standard' ? 'Current Plan' : 'Downgrade to Standard'}
+                    Upgrade to Pro
                   </Button>
-                </Box>
+                ) : (
+                  subscriptionAnalytics?.subscription && (
+                    <Box sx={{ mt: 2 }}>
+                      <FormControlLabel
+                        control={
+                          <Switch
+                            checked={!subscriptionAnalytics.subscription.cancel_at_period_end}
+                            onChange={(e) => handleSubscriptionToggle(!e.target.checked)}
+                            disabled={loading}
+                          />
+                        }
+                        label={
+                          subscriptionAnalytics.subscription.cancel_at_period_end
+                            ? "Auto-renewal paused"
+                            : "Auto-renewal active"
+                        }
+                      />
+                      {subscriptionAnalytics.subscription.cancel_at_period_end && (
+                        <Alert severity="warning" sx={{ mt: 1 }}>
+                          Your subscription will not renew after the current billing period ends.
+                        </Alert>
+                      )}
+                    </Box>
+                  )
+                )}
               </CardContent>
             </Card>
           </Grid>
-
-          {/* Pro Plan */}
-          <Grid size={{ xs: 12, md: 6, lg: 5 }}>
-            <Card
-              sx={{
-                height: '100%',
-                display: 'flex',
-                flexDirection: 'column',
-                position: 'relative',
-                border: currentPlan === 'pro' ? '2px solid' : '2px solid',
-                borderColor: currentPlan === 'pro' ? 'primary.main' : 'primary.main',
-                borderRadius: 3,
-                background: themeMode === 'dark' 
-                  ? 'linear-gradient(135deg, rgba(25, 118, 210, 0.05) 0%, rgba(13, 71, 161, 0.05) 100%)'
-                  : 'linear-gradient(135deg, rgba(25, 118, 210, 0.02) 0%, rgba(13, 71, 161, 0.02) 100%)',
-                transition: 'all 0.3s ease',
-                '&:hover': {
-                  transform: 'translateY(-8px)',
-                  boxShadow: themeMode === 'dark' 
-                    ? '0 20px 40px rgba(25, 118, 210, 0.2)' 
-                    : '0 20px 40px rgba(25, 118, 210, 0.15)',
-                },
-              }}
-            >
-              <Chip
-                label={currentPlan === 'pro' ? 'Current Plan' : 'Most Popular'}
-                color="primary"
-                size="small"
-                sx={{
-                  position: 'absolute',
-                  top: 16,
-                  right: 16,
-                  fontWeight: 600,
-                }}
-              />
-              
-              <CardContent sx={{ p: 4, flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
-                <Box sx={{ textAlign: 'center', mb: 4 }}>
-                  <WorkspacePremium sx={{ fontSize: 48, color: 'primary.main', mb: 2 }} />
-                  <Typography variant="h4" component="h2" gutterBottom sx={{ fontWeight: 700 }}>
-                    Pro
+          
+          <Grid size={{ xs: 12, md: 6 }}>
+            <Card sx={{ height: '100%' }}>
+              <CardContent>
+                <Typography variant="h6" fontWeight="bold" gutterBottom>
+                  Plan Features
+                </Typography>
+                <Box component="ul" sx={{ pl: 2 }}>
+                  <Typography component="li" variant="body2" gutterBottom>
+                    {getCurrentPlan() === 'pro' ? '✅' : '❌'} Advanced Analytics
                   </Typography>
-                  <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1 }}>
-                    <Typography variant="h2" component="div" sx={{ fontWeight: 700, color: 'primary.main' }}>
-                      $49
-                    </Typography>
-                    <Typography color="text.secondary">
-                      /month
-                    </Typography>
-                  </Box>
-                  <Typography color="text.secondary" sx={{ mt: 1 }}>
-                    For professional marketers
+                  <Typography component="li" variant="body2" gutterBottom>
+                    {getCurrentPlan() === 'pro' ? '✅' : '❌'} Unlimited Searches
                   </Typography>
-                </Box>
-
-                <List sx={{ mb: 3, flexGrow: 1 }}>
-                  {proFeatures.map((feature, index) => (
-                    <ListItem key={index} sx={{ px: 0, py: 0.5 }}>
-                      <ListItemIcon sx={{ minWidth: 36 }}>
-                        <Check sx={{ color: 'success.main', fontSize: 20 }} />
-                      </ListItemIcon>
-                      <ListItemText 
-                        primary={feature}
-                        primaryTypographyProps={{ 
-                          variant: 'body2',
-                          color: 'text.primary'
-                        }}
-                      />
-                    </ListItem>
-                  ))}
-                </List>
-
-                <Box sx={{ mt: 'auto' }}>
-                  <Button
-                    fullWidth
-                    variant="contained"
-                    disabled={currentPlan === 'pro'}
-                    onClick={handleUpgrade}
-                    startIcon={currentPlan !== 'pro' ? <Upgrade /> : undefined}
-                    sx={{
-                      py: 1.5,
-                      fontWeight: 600,
-                      fontSize: '1rem',
-                      borderRadius: 2,
-                      background: currentPlan === 'pro' 
-                        ? undefined
-                        : 'linear-gradient(45deg, #1976d2 30%, #0d47a1 90%)',
-                      '&:hover': currentPlan !== 'pro' ? {
-                        background: 'linear-gradient(45deg, #1565c0 30%, #0d47a1 90%)',
-                      } : undefined,
-                    }}
-                  >
-                    {currentPlan === 'pro' ? 'Current Plan' : 'Upgrade to Pro'}
-                  </Button>
+                  <Typography component="li" variant="body2" gutterBottom>
+                    {getCurrentPlan() === 'pro' ? '✅' : '❌'} Priority Support
+                  </Typography>
+                  <Typography component="li" variant="body2" gutterBottom>
+                    {getCurrentPlan() === 'pro' ? '✅' : '❌'} Export Reports
+                  </Typography>
+                  <Typography component="li" variant="body2" gutterBottom>
+                    ✅ Basic Influencer Search
+                  </Typography>
                 </Box>
               </CardContent>
             </Card>
           </Grid>
         </Grid>
+      </TabPanel>
 
-        {/* Features Comparison */}
-        <Paper
-          elevation={0}
-          sx={{
-            p: 4,
-            borderRadius: 3,
-            backgroundColor: themeMode === 'dark' ? 'grey.900' : 'grey.50',
-            border: '1px solid',
-            borderColor: 'divider',
-          }}
-        >
-          <Typography variant="h4" component="h2" gutterBottom sx={{ textAlign: 'center', fontWeight: 700, mb: 4 }}>
-            Why Choose Pro?
+      <TabPanel value={tabValue} index={1}>
+        {/* Payment History Tab */}
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
+          <Typography variant="h6" fontWeight="bold">
+            Payment History
           </Typography>
-          
+          <Button
+            startIcon={<Download />}
+            onClick={exportPaymentHistory}
+            variant="outlined"
+            disabled={paymentHistory.length === 0}
+          >
+            Export CSV
+          </Button>
+        </Box>
+        
+        <TableContainer component={Paper}>
+          <Table>
+            <TableHead>
+              <TableRow>
+                <TableCell>Date</TableCell>
+                <TableCell>Payment ID</TableCell>
+                <TableCell>Amount</TableCell>
+                <TableCell>Status</TableCell>
+                <TableCell>Type</TableCell>
+                <TableCell align="center">Actions</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {paymentHistory.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={6} align="center">
+                    <Typography color="text.secondary">
+                      No payment history found
+                    </Typography>
+                  </TableCell>
+                </TableRow>
+              ) : (
+                paymentHistory.map((payment) => (
+                  <TableRow key={payment.id}>
+                    <TableCell>{formatDate(payment.date)}</TableCell>
+                    <TableCell>
+                      <Typography variant="body2" fontFamily="monospace">
+                        {payment.payment_id}
+                      </Typography>
+                    </TableCell>
+                    <TableCell>
+                      <Typography fontWeight="bold">
+                        {payment.currency} {payment.amount.toFixed(2)}
+                      </Typography>
+                    </TableCell>
+                    <TableCell>
+                      {getStatusChip(payment.status, payment.verified)}
+                    </TableCell>
+                    <TableCell>
+                      <Chip
+                        label={payment.recurring ? 'Recurring' : 'One-time'}
+                        variant="outlined"
+                        size="small"
+                        color={payment.recurring ? 'primary' : 'default'}
+                      />
+                    </TableCell>
+                    <TableCell align="center">
+                      <Tooltip title="Payment Details">
+                        <IconButton size="small">
+                          <InfoOutlined />
+                        </IconButton>
+                      </Tooltip>
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </TableContainer>
+      </TabPanel>
+
+      <TabPanel value={tabValue} index={2}>
+        {/* Analytics Tab */}
+        {subscriptionAnalytics?.has_subscription ? (
           <Grid container spacing={3}>
-            <Grid size={{ xs: 12, md: 4 }}>
-              <Box sx={{ textAlign: 'center' }}>
-                <TrendingUp sx={{ fontSize: 48, color: 'primary.main', mb: 2 }} />
-                <Typography variant="h6" gutterBottom sx={{ fontWeight: 600 }}>
-                  Advanced Analytics
-                </Typography>
-                <Typography color="text.secondary" variant="body2">
-                  Get detailed insights and performance metrics to optimize your influencer campaigns
-                </Typography>
-              </Box>
+            <Grid size={{ xs: 12, md: 6 }}>
+              <Card>
+                <CardContent>
+                  <Typography variant="h6" fontWeight="bold" gutterBottom>
+                    Subscription Overview
+                  </Typography>
+                  <Divider sx={{ mb: 2 }} />
+                  
+                  <Box sx={{ mb: 2 }}>
+                    <Typography variant="body2" color="text.secondary">
+                      Plan Type
+                    </Typography>
+                    <Typography variant="h6" color="primary">
+                      {subscriptionAnalytics.subscription?.plan_type.toUpperCase()}
+                    </Typography>
+                  </Box>
+                  
+                  <Box sx={{ mb: 2 }}>
+                    <Typography variant="body2" color="text.secondary">
+                      Monthly Amount
+                    </Typography>
+                    <Typography variant="h6">
+                      {subscriptionAnalytics.subscription?.currency} {subscriptionAnalytics.subscription?.amount}
+                    </Typography>
+                  </Box>
+                  
+                  <Box sx={{ mb: 2 }}>
+                    <Typography variant="body2" color="text.secondary">
+                      Next Billing Date
+                    </Typography>
+                    <Typography variant="body1">
+                      {subscriptionAnalytics.subscription?.next_billing_date 
+                        ? formatDate(subscriptionAnalytics.subscription.next_billing_date)
+                        : 'N/A'
+                      }
+                    </Typography>
+                  </Box>
+                  
+                  <Box sx={{ mb: 2 }}>
+                    <Typography variant="body2" color="text.secondary">
+                      Status
+                    </Typography>
+                    <Chip
+                      label={subscriptionAnalytics.subscription?.status.toUpperCase()}
+                      color={subscriptionAnalytics.subscription?.status === 'active' ? 'success' : 'default'}
+                      variant="filled"
+                    />
+                  </Box>
+                </CardContent>
+              </Card>
             </Grid>
             
-            <Grid size={{ xs: 12, md: 4 }}>
-              <Box sx={{ textAlign: 'center' }}>
-                <Support sx={{ fontSize: 48, color: 'primary.main', mb: 2 }} />
-                <Typography variant="h6" gutterBottom sx={{ fontWeight: 600 }}>
-                  Priority Support
-                </Typography>
-                <Typography color="text.secondary" variant="body2">
-                  Get help when you need it with dedicated support and faster response times
-                </Typography>
-              </Box>
+            <Grid size={{ xs: 12, md: 6 }}>
+              <Card>
+                <CardContent>
+                  <Typography variant="h6" fontWeight="bold" gutterBottom>
+                    Usage Statistics
+                  </Typography>
+                  <Divider sx={{ mb: 2 }} />
+                  
+                  <Box sx={{ mb: 2 }}>
+                    <Typography variant="body2" color="text.secondary">
+                      Total Payments Made
+                    </Typography>
+                    <Typography variant="h6" color="primary">
+                      {subscriptionAnalytics.analytics?.total_payments || 0}
+                    </Typography>
+                  </Box>
+                  
+                  <Box sx={{ mb: 2 }}>
+                    <Typography variant="body2" color="text.secondary">
+                      Total Amount Paid
+                    </Typography>
+                    <Typography variant="h6">
+                      LKR {subscriptionAnalytics.analytics?.total_amount_paid?.toFixed(2) || '0.00'}
+                    </Typography>
+                  </Box>
+                  
+                  <Box sx={{ mb: 2 }}>
+                    <Typography variant="body2" color="text.secondary">
+                      Subscription Age
+                    </Typography>
+                    <Typography variant="body1">
+                      {subscriptionAnalytics.analytics?.subscription_age_days 
+                        ? `${subscriptionAnalytics.analytics.subscription_age_days} days`
+                        : 'N/A'
+                      }
+                    </Typography>
+                  </Box>
+                  
+                  {subscriptionAnalytics.analytics?.days_since_last_payment !== null && subscriptionAnalytics.analytics?.days_since_last_payment !== undefined && (
+                    <Box sx={{ mb: 2 }}>
+                      <Typography variant="body2" color="text.secondary">
+                        Days Since Last Payment
+                      </Typography>
+                      <Typography variant="body1">
+                        {subscriptionAnalytics.analytics.days_since_last_payment} days
+                      </Typography>
+                    </Box>
+                  )}
+                </CardContent>
+              </Card>
             </Grid>
             
-            <Grid size={{ xs: 12, md: 4 }}>
-              <Box sx={{ textAlign: 'center' }}>
-                <Campaign sx={{ fontSize: 48, color: 'primary.main', mb: 2 }} />
-                <Typography variant="h6" gutterBottom sx={{ fontWeight: 600 }}>
-                  Campaign Management
-                </Typography>
-                <Typography color="text.secondary" variant="body2">
-                  Manage multiple campaigns, track performance, and collaborate with your team
-                </Typography>
-              </Box>
+            <Grid size={{ xs: 12 }}>
+              <Card>
+                <CardContent>
+                  <Typography variant="h6" fontWeight="bold" gutterBottom>
+                    Recent Payments
+                  </Typography>
+                  <Divider sx={{ mb: 2 }} />
+                  
+                  {subscriptionAnalytics.recent_payments && subscriptionAnalytics.recent_payments.length > 0 ? (
+                    <TableContainer>
+                      <Table size="small">
+                        <TableHead>
+                          <TableRow>
+                            <TableCell>Payment ID</TableCell>
+                            <TableCell>Date</TableCell>
+                            <TableCell>Amount</TableCell>
+                            <TableCell>Status</TableCell>
+                          </TableRow>
+                        </TableHead>
+                        <TableBody>
+                          {subscriptionAnalytics.recent_payments.map((payment, index) => (
+                            <TableRow key={index}>
+                              <TableCell>
+                                <Typography variant="body2" fontFamily="monospace">
+                                  {payment.payment_id}
+                                </Typography>
+                              </TableCell>
+                              <TableCell>{formatDate(payment.date)}</TableCell>
+                              <TableCell>LKR {payment.amount}</TableCell>
+                              <TableCell>{getStatusChip(payment.status)}</TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    </TableContainer>
+                  ) : (
+                    <Typography color="text.secondary">
+                      No recent payments found
+                    </Typography>
+                  )}
+                </CardContent>
+              </Card>
             </Grid>
           </Grid>
-        </Paper>
-      </Container>
+        ) : (
+          <Alert severity="info">
+            <Typography variant="h6">No Active Subscription</Typography>
+            <Typography>
+              You don't have an active subscription. Upgrade to Pro to access premium features.
+            </Typography>
+            <Button
+              variant="contained"
+              color="primary"
+              onClick={handleUpgradeClick}
+              sx={{ mt: 2 }}
+            >
+              Upgrade to Pro
+            </Button>
+          </Alert>
+        )}
+      </TabPanel>
+
+      {/* Upgrade Dialog */}
+      <Dialog open={showUpgradeDialog} onClose={() => setShowUpgradeDialog(false)} maxWidth="sm" fullWidth>
+        <DialogTitle>Upgrade to Pro Plan</DialogTitle>
+        <DialogContent>
+          <Typography variant="body1" gutterBottom>
+            Upgrade to Pro plan for LKR 2,500 per month and get access to:
+          </Typography>
+          <Box component="ul" sx={{ mt: 2 }}>
+            <Typography component="li">Advanced Analytics</Typography>
+            <Typography component="li">Unlimited Searches</Typography>
+            <Typography component="li">Priority Support</Typography>
+            <Typography component="li">Export Reports</Typography>
+          </Box>
+          
+          {error && (
+            <Alert severity="error" sx={{ mt: 2 }}>
+              {error}
+            </Alert>
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setShowUpgradeDialog(false)}>
+            Cancel
+          </Button>
+          <Button
+            onClick={handleUpgrade}
+            variant="contained"
+            disabled={isUpgrading}
+          >
+            {isUpgrading ? 'Processing...' : 'Upgrade Now'}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 };
+
+export default MyPlan;

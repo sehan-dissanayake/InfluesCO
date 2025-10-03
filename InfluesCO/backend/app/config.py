@@ -30,6 +30,35 @@ class Settings(BaseSettings):
     hf_api_token: str | None = None
     hf_model: str = "sentence-transformers/paraphrase-multilingual-mpnet-base-v2"
     
+    # PayHere Payment Configuration
+    payhere_merchant_id: str | None = None
+    payhere_merchant_secret: str | None = None
+    payhere_sandbox_mode: bool = True
+    payhere_sandbox_url: str = "https://sandbox.payhere.lk/pay/checkout"
+    payhere_live_url: str = "https://www.payhere.lk/pay/checkout"
+    payhere_currency: str = "LKR"
+    
+    # PayHere Subscription Manager API
+    payhere_app_id: str | None = None
+    payhere_app_secret: str | None = None
+    payhere_sandbox_api_url: str = "https://sandbox.payhere.lk/merchant/v1"
+    payhere_live_api_url: str = "https://www.payhere.lk/merchant/v1"
+    
+    # Payment notification URLs
+    payhere_notify_url: str = "http://localhost:8000/payments/webhook"
+    payhere_return_url: str = "http://localhost:5173/payment/success"
+    payhere_cancel_url: str = "http://localhost:5173/payment/cancel"
+    
+    @property
+    def payhere_checkout_url(self) -> str:
+        """Get PayHere checkout URL based on sandbox mode"""
+        return self.payhere_sandbox_url if self.payhere_sandbox_mode else self.payhere_live_url
+    
+    @property
+    def payhere_api_base_url(self) -> str:
+        """Get PayHere API base URL based on sandbox mode"""
+        return self.payhere_sandbox_api_url if self.payhere_sandbox_mode else self.payhere_live_api_url
+    
     @property
     def allowed_origins_list(self) -> List[str]:
         return [origin.strip() for origin in self.allowed_origins.split(",")]

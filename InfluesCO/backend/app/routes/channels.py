@@ -11,13 +11,6 @@ logger = logging.getLogger(__name__)
 
 @router.get("/{channel_id}/analysis", response_model=ChannelAnalysisResponse)
 async def get_channel_analysis(channel_id: str):
-    """
-    Get complete channel analysis data including:
-    - Basic channel details (name, description, stats, tier)
-    - Growth predictions for next 2 months
-    - Topic categories for word cloud
-    - Branding keywords
-    """
     try:
         logger.info(f"Getting channel analysis for: {channel_id}")
         analysis_data = await ChannelService.get_channel_analysis(channel_id)
@@ -37,14 +30,6 @@ async def get_lookalike_channels(
     cluster_id: int, 
     exclude_channel_id: Optional[str] = Query(None, description="Channel ID to exclude from results")
 ):
-    """
-    Get lookalike channels by cluster ID.
-    Returns basic details of all channels in the same cluster.
-    
-    Args:
-        cluster_id: The cluster ID to find similar channels
-        exclude_channel_id: Optional channel ID to exclude from results (usually the original channel)
-    """
     try:
         logger.info(f"Getting lookalike channels for cluster: {cluster_id}")
         if exclude_channel_id:
@@ -62,13 +47,8 @@ async def get_lookalike_channels(
         )
 
 
-# Additional endpoint for testing - get basic channel info only
 @router.get("/{channel_id}/basic")
 async def get_channel_basic_info(channel_id: str):
-    """
-    Get basic channel information for testing purposes.
-    Returns raw channel data from MongoDB.
-    """
     from app.models.channel import Channel, ChannelSummary
     
     try:

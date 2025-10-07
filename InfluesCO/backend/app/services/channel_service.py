@@ -16,7 +16,6 @@ class ChannelService:
     
     @staticmethod
     def calculate_tier(subscriber_count: int) -> InfluencerTier:
-        """Calculate influencer tier based on subscriber count"""
         if subscriber_count >= 1_000_000:
             return InfluencerTier.MEGA_INFLUENCER
         elif subscriber_count >= 500_000:
@@ -30,7 +29,6 @@ class ChannelService:
     
     @staticmethod
     def extract_topic_categories(channel_data: Channel) -> List[TopicCategory]:
-        """Extract and format topic categories from channel data"""
         topic_categories = []
         
         if (channel_data.data.channel_info.topicDetails and 
@@ -48,7 +46,6 @@ class ChannelService:
     
     @staticmethod
     def extract_branding_keywords(channel_data: Channel) -> List[str]:
-        """Extract branding keywords from channel data"""
         keywords = []
         
         if (channel_data.data.channel_info.brandingSettings and 
@@ -63,7 +60,6 @@ class ChannelService:
     
     @staticmethod
     def extract_thumbnail_pictures(channel_data: Channel) -> List[str]:
-        """Extract thumbnail picture URLs"""
         thumbnails = channel_data.data.channel_info.snippet.thumbnails
         return [
             thumbnails.default.url,
@@ -73,7 +69,6 @@ class ChannelService:
     
     @staticmethod
     async def get_channel_analysis(channel_id: str) -> ChannelAnalysisResponse:
-        """Get complete channel analysis data"""
         try:
             # Get channel data
             channel_data = await Channel.find_one(Channel.id == channel_id)
@@ -147,7 +142,6 @@ class ChannelService:
     
     @staticmethod
     async def get_lookalike_channels(cluster_id: int, exclude_channel_id: Optional[str] = None) -> LookalikeChannelsResponse:
-        """Get lookalike channels by cluster ID"""
         try:
             # Find all channel summaries with the same cluster_id
             query = ChannelSummary.cluster_id == cluster_id

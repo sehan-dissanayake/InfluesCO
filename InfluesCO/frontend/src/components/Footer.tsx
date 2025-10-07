@@ -261,7 +261,7 @@ export const Footer: React.FC = () => {
                   },
                 }}
               >
-                Admin Portal
+                Admin
               </Link>
             </Box>
           </Box>

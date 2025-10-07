@@ -3,13 +3,16 @@ from beanie import init_beanie
 import logging
 
 from app.config import settings
+from psycopg_pool import ConnectionPool
 from app.models.user import User
+from app.models.payment import Payment, Subscription
 
 logger = logging.getLogger(__name__)
 
 
 class Database:
     client: AsyncIOMotorClient = None
+    pg_pool: ConnectionPool | None = None
     
     @classmethod
     async def connect_db(cls):
@@ -22,13 +25,21 @@ class Database:
             await cls.client.admin.command('ping')
             logger.info("Connected to MongoDB successfully")
             
-            # Initialize Beanie with the User model
+            # Initialize Beanie with all document models
             await init_beanie(
                 database=cls.client[settings.database_name],
-                document_models=[User]
+                document_models=[User, Payment, Subscription]
             )
             logger.info("Beanie initialized successfully")
             
+            # Initialize Postgres pool if DSN provided
+            postgres_dsn = settings.effective_postgres_dsn
+            if postgres_dsn:
+                cls.pg_pool = ConnectionPool(postgres_dsn, max_size=5)
+                logger.info("Postgres connection pool initialized")
+            else:
+                logger.warning("POSTGRES_DSN not set; Postgres features disabled")
+
         except Exception as e:
             logger.error(f"Failed to connect to MongoDB: {e}")
             raise e
@@ -39,6 +50,9 @@ class Database:
         if cls.client:
             cls.client.close()
             logger.info("MongoDB connection closed")
+        if cls.pg_pool:
+            cls.pg_pool.close()
+            logger.info("Postgres connection pool closed")
 
 
 # Database instance

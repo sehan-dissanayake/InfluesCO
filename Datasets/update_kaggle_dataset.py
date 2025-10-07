@@ -4,7 +4,9 @@ from sqlalchemy import create_engine, text
 import subprocess
 from datetime import datetime
 import tempfile
+import shutil
 
+# Environment variables
 KAGGLE_DATASET_ID = os.getenv("KAGGLE_DATASET_ID")  
 DATABASE_URL = os.getenv("NEON_API_KEY")
 
@@ -39,7 +41,6 @@ if engine is not None:
         # Export updated channel_metrics from the database
         table_name = "channel_metrics"
         output_csv = os.path.join(tmpdir, f"{table_name}.csv")
-
         print(f"Updating '{table_name}' from database...")
 
         try:
@@ -49,6 +50,17 @@ if engine is not None:
         except Exception as e:
             print(f"Error exporting table: {e}")
             raise
+
+        # Ensure dataset-metadata.json is in the temp folder
+        base_path = os.path.dirname(__file__)
+        src_metadata = os.path.join(base_path, "dataset-metadata.json")
+        dst_metadata = os.path.join(tmpdir, "dataset-metadata.json")
+
+        if os.path.exists(src_metadata):
+            shutil.copy(src_metadata, dst_metadata)
+            print(f"Copied metadata file to {dst_metadata}")
+        else:
+            raise FileNotFoundError(f"{src_metadata} not found. Kaggle upload requires dataset-metadata.json.")
 
         # Upload updated dataset back to Kaggle
         timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")

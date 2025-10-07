@@ -6,6 +6,7 @@ from app.config import settings
 from psycopg_pool import ConnectionPool
 from app.models.user import User
 from app.models.payment import Payment, Subscription
+from app.models.channel import Channel, ChannelSummary, ChannelPrediction
 
 logger = logging.getLogger(__name__)
 
@@ -28,7 +29,7 @@ class Database:
             # Initialize Beanie with all document models
             await init_beanie(
                 database=cls.client[settings.database_name],
-                document_models=[User, Payment, Subscription]
+                document_models=[User, Payment, Subscription, Channel, ChannelSummary, ChannelPrediction]
             )
             logger.info("Beanie initialized successfully")
             

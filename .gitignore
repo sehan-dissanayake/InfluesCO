@@ -1,4 +1,4 @@
 Chatbot/.env
 Chatbot/__pycache__/
 Datasets/*.csv
-Time-Series/.env
+.env

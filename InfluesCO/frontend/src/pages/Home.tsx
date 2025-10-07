@@ -1,861 +1,500 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Box,
-  Container,
-  Typography,
-  Button,
-  Card,
-  CardContent,
-  Chip,
-  Avatar,
-  Paper,
-  useTheme,
-} from '@mui/material';
-import {
-  GpsFixed,
-  Analytics,
-  Public,
+  Target,
+  BarChart3,
+  Globe,
   TrendingUp,
-  Insights,
-  Speed,
-  Support,
-  KeyboardArrowRight,
-  Verified,
-  ThumbUp,
-} from '@mui/icons-material';
+  Lightbulb,
+  Zap,
+  HeadphonesIcon,
+  ChevronRight,
+  CheckCircle2,
+  ThumbsUp,
+} from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useThemeContext } from '../contexts/ThemeContext';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
 
 const features = [
   {
-    icon: <GpsFixed />,
+    icon: Target,
     title: 'Smart Matching',
     description: 'Our advanced algorithms analyze content, engagement, and audience demographics to find influencers that truly align with your brand values and target market.',
   },
   {
-    icon: <Analytics />,
+    icon: BarChart3,
     title: 'Data-Driven Insights',
     description: 'Get comprehensive analytics on engagement rates, audience overlap, content performance, and ROI predictions to make informed marketing decisions.',
   },
   {
-    icon: <Public />,
+    icon: Globe,
     title: 'Sri Lankan Focus',
     description: 'Specialized database of Sri Lankan YouTube creators with deep local market insights, cultural understanding, and regional engagement patterns.',
   },
 ];
 
 const stats = [
-  { value: '10K+', label: 'Active Influencers', icon: <TrendingUp /> },
-  { value: '500+', label: 'Successful Campaigns', icon: <Insights /> },
-  { value: '95%', label: 'Client Satisfaction', icon: <Speed /> },
-  { value: '24/7', label: 'Support Available', icon: <Support /> },
+  { value: '10K+', label: 'Active Influencers', icon: TrendingUp },
+  { value: '500+', label: 'Successful Campaigns', icon: Lightbulb },
+  { value: '95%', label: 'Client Satisfaction', icon: Zap },
+  { value: '24/7', label: 'Support Available', icon: HeadphonesIcon },
 ];
 
 export const Home: React.FC = () => {
   const { user } = useAuth();
-  const theme = useTheme();
   const { theme: themeMode } = useThemeContext();
 
   if (user) {
     return (
-      <Container maxWidth="lg" sx={{ py: 8 }}>
-        <Box
-          sx={{
-            textAlign: 'center',
-            mb: 6,
-            position: 'relative',
-            '&::after': {
-              content: '""',
-              position: 'absolute',
-              top: '0%',
-              right: '10%',
-              width: '50%',
-              height: '100%',
+      <div className="container mx-auto px-4 py-8 max-w-7xl">
+        <div className="text-center mb-6 relative">
+          {/* Background decoration */}
+          <div 
+            className="absolute top-0 right-[10%] w-1/2 h-full pointer-events-none z-0"
+            style={{
               background: themeMode === 'dark'
                 ? 'radial-gradient(circle, rgba(91, 141, 239, 0.1) 0%, rgba(91, 141, 239, 0) 70%)'
                 : 'radial-gradient(circle, rgba(0, 98, 255, 0.05) 0%, rgba(0, 98, 255, 0) 70%)',
-              zIndex: 0,
-              pointerEvents: 'none',
-            }
-          }}
-        >
-          <Typography
-            variant="h2"
-            component="h1"
-            gutterBottom
-            sx={{
-              fontWeight: 'bold',
-              animation: 'fadeIn 0.8s ease-out',
-              position: 'relative',
-              zIndex: 1,
             }}
-          >
+          />
+          
+          <h1 className="text-4xl md:text-5xl font-bold mb-3 animate-[fadeIn_0.8s_ease-out] relative z-10">
             Welcome back to{' '}
-            <Typography
-              component="span"
-              variant="h2"
-              sx={{
-                fontWeight: 'bold',
-                background: themeMode === 'dark'
-                  ? 'linear-gradient(90deg, #5B8DEF 0%, #8DB5FF 100%)'
-                  : 'linear-gradient(90deg, #0062FF 0%, #5B8DEF 100%)',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
+            <span 
+              className="bg-gradient-to-r from-[#5B8DEF] to-[#8DB5FF] dark:from-[#5B8DEF] dark:to-[#8DB5FF] bg-clip-text text-transparent"
+              style={{
                 textShadow: themeMode === 'dark'
                   ? '0 0 30px rgba(91, 141, 239, 0.3)'
                   : '0 0 30px rgba(0, 98, 255, 0.1)',
               }}
             >
               InfluesCO
-            </Typography>
+            </span>
             !
-          </Typography>
-          <Typography
-            variant="h5"
-            color="text.secondary"
-            sx={{
-              maxWidth: 700,
-              mx: 'auto',
-              mb: 6,
-              animation: 'fadeIn 0.8s ease-out 0.2s both',
-              position: 'relative',
-              zIndex: 1,
-              lineHeight: 1.6,
-            }}
-          >
-            Your data-driven platform for finding ideal YouTube influencers in Sri Lanka
-          </Typography>
+          </h1>
           
-          <Paper
-            elevation={4}
-            sx={{
-              p: 5,
-              maxWidth: 450,
-              mx: 'auto',
-              borderRadius: 4,
+          <p className="text-xl text-muted-foreground max-w-2xl mx-auto mb-6 animate-[fadeIn_0.8s_ease-out_0.2s_both] relative z-10 leading-relaxed">
+            Your data-driven platform for finding ideal YouTube influencers in Sri Lanka
+          </p>
+          
+          <div 
+            className="p-8 max-w-md mx-auto rounded-2xl text-center relative overflow-hidden animate-[scaleIn_0.5s_ease-out_0.4s_both] z-10"
+            style={{
               background: themeMode === 'dark'
                 ? 'linear-gradient(135deg, rgba(91, 141, 239, 0.9) 0%, rgba(99, 102, 241, 0.8) 100%)'
                 : 'linear-gradient(135deg, #0062FF 0%, #6366F1 100%)',
-              color: 'white',
-              textAlign: 'center',
-              position: 'relative',
-              overflow: 'hidden',
               boxShadow: themeMode === 'dark'
                 ? '0 10px 40px rgba(91, 141, 239, 0.3)'
                 : '0 10px 40px rgba(0, 98, 255, 0.2)',
-              animation: 'scaleIn 0.5s ease-out 0.4s both',
-              '&::before': {
-                content: '""',
-                position: 'absolute',
-                top: 0,
-                left: 0,
-                right: 0,
-                height: '100%',
-                background: 'linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.1) 50%, rgba(255,255,255,0) 100%)',
-                transform: 'translateX(-100%)',
-                animation: 'shimmer 3s infinite',
-              }
             }}
           >
-            <Avatar
-              sx={{
-                background: 'rgba(255, 255, 255, 0.9)',
-                color: 'primary.dark',
-                mx: 'auto',
-                mb: 3,
-                width: 80,
-                height: 80,
-                boxShadow: '0 0 0 8px rgba(255, 255, 255, 0.1)',
-                transition: 'all 0.3s ease',
-                '&:hover': {
-                  transform: 'scale(1.05)',
-                  boxShadow: '0 0 0 12px rgba(255, 255, 255, 0.15)',
-                }
+            {/* Shimmer effect */}
+            <div 
+              className="absolute top-0 left-0 right-0 h-full animate-[shimmer_3s_infinite]"
+              style={{
+                background: 'linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.1) 50%, rgba(255,255,255,0) 100%)',
+                transform: 'translateX(-100%)',
               }}
-            >
-              {user.full_name.charAt(0).toUpperCase()}
-            </Avatar>
-            <Typography variant="h6" gutterBottom>
-              {user.full_name}
-            </Typography>
-            <Box sx={{ mb: 3 }}>
-              <Chip
-                label={user.role.toUpperCase()}
-                sx={{
-                  bgcolor: 'rgba(255,255,255,0.2)',
-                  color: 'white',
-                  fontWeight: 'bold',
-                  py: 1,
-                  px: 1.5,
-                  borderRadius: 3,
-                  border: '1px solid rgba(255, 255, 255, 0.3)',
-                  transition: 'all 0.3s ease',
-                  '&:hover': {
-                    bgcolor: 'rgba(255,255,255,0.3)',
-                  }
+            />
+            
+            <Avatar className="w-20 h-20 mx-auto mb-3 transition-all duration-300 hover:scale-105">
+              <AvatarFallback 
+                className="text-2xl font-bold"
+                style={{
+                  background: 'rgba(255, 255, 255, 0.9)',
+                  color: themeMode === 'dark' ? '#2A5DC5' : '#0045CB',
                 }}
-              />
-            </Box>
-            <Box sx={{ position: 'relative', zIndex: 1 }}>
+              >
+                {user.full_name.charAt(0).toUpperCase()}
+              </AvatarFallback>
+            </Avatar>
+            
+            <h2 className="text-xl font-semibold mb-3 text-white">
+              {user.full_name}
+            </h2>
+            
+            <div className="mb-3">
+              <Badge 
+                className="py-1 px-3 rounded-full border border-white/30 font-bold text-white"
+                style={{
+                  backgroundColor: 'rgba(255,255,255,0.2)',
+                }}
+              >
+                {user.role.toUpperCase()}
+              </Badge>
+            </div>
+            
+            <div className="relative z-10">
               {user.role === 'brand' && (
                 <Button
-                  component={Link}
-                  to="/brand/dashboard"
-                  variant="contained"
-                  size="large"
-                  sx={{
-                    bgcolor: 'white',
-                    color: 'primary.main',
-                    textTransform: 'none',
-                    px: 4,
-                    py: 1.5,
-                    borderRadius: 3,
-                    fontWeight: 600,
-                    boxShadow: '0 4px 10px rgba(0, 0, 0, 0.1)',
-                    transition: 'all 0.3s ease',
-                    '&:hover': {
-                      bgcolor: 'grey.100',
-                      transform: 'translateY(-3px)',
-                      boxShadow: '0 8px 20px rgba(0, 0, 0, 0.15)',
-                    }
-                  }}
+                  asChild
+                  size="lg"
+                  className="bg-white text-blue-600 hover:bg-gray-100 px-6 py-3 rounded-xl font-semibold shadow-lg transition-all duration-300 hover:-translate-y-1"
                 >
-                  Go to Dashboard
+                  <Link to="/brand/dashboard">
+                    Go to Dashboard
+                  </Link>
                 </Button>
               )}
               {user.role === 'admin' && (
                 <Button
-                  component={Link}
-                  to="/admin/dashboard"
-                  variant="contained"
-                  size="large"
-                  sx={{
-                    bgcolor: 'white',
-                    color: 'primary.main',
-                    textTransform: 'none',
-                    px: 4,
-                    py: 1.5,
-                    borderRadius: 3,
-                    fontWeight: 600,
-                    boxShadow: '0 4px 10px rgba(0, 0, 0, 0.1)',
-                    transition: 'all 0.3s ease',
-                    '&:hover': {
-                      bgcolor: 'grey.100',
-                      transform: 'translateY(-3px)',
-                      boxShadow: '0 8px 20px rgba(0, 0, 0, 0.15)',
-                    }
-                  }}
+                  asChild
+                  size="lg"
+                  className="bg-white text-blue-600 hover:bg-gray-100 px-6 py-3 rounded-xl font-semibold shadow-lg transition-all duration-300 hover:-translate-y-1"
                 >
-                  Go to Admin Panel
+                  <Link to="/admin/dashboard">
+                    Go to Admin Panel
+                  </Link>
                 </Button>
               )}
-            </Box>
-          </Paper>
-        </Box>
-      </Container>
+            </div>
+          </div>
+        </div>
+      </div>
     );
   }
 
   return (
-    <Box sx={{ overflow: 'hidden', position: 'relative' }}>
+    <div className="overflow-hidden relative">
       {/* Background Decorations */}
-      <Box sx={{
-        position: 'absolute',
-        top: 0,
-        right: 0,
-        width: '50%',
-        height: '100%',
-        background: themeMode === 'dark'
-          ? 'radial-gradient(circle at 70% 20%, rgba(91, 141, 239, 0.1) 0%, rgba(91, 141, 239, 0) 50%)'
-          : 'radial-gradient(circle at 70% 20%, rgba(0, 98, 255, 0.05) 0%, rgba(0, 98, 255, 0) 50%)',
-        zIndex: 0,
-        pointerEvents: 'none',
-      }} />
+      <div 
+        className="absolute top-0 right-0 w-1/2 h-full pointer-events-none z-0"
+        style={{
+          background: themeMode === 'dark'
+            ? 'radial-gradient(circle at 70% 20%, rgba(91, 141, 239, 0.1) 0%, rgba(91, 141, 239, 0) 50%)'
+            : 'radial-gradient(circle at 70% 20%, rgba(0, 98, 255, 0.05) 0%, rgba(0, 98, 255, 0) 50%)',
+        }}
+      />
       
-      <Box sx={{
-        position: 'absolute',
-        bottom: '10%',
-        left: '5%',
-        width: '40%',
-        height: '60%',
-        background: themeMode === 'dark'
-          ? 'radial-gradient(circle at 30% 70%, rgba(99, 102, 241, 0.08) 0%, rgba(99, 102, 241, 0) 50%)'
-          : 'radial-gradient(circle at 30% 70%, rgba(99, 102, 241, 0.04) 0%, rgba(99, 102, 241, 0) 50%)',
-        zIndex: 0,
-        pointerEvents: 'none',
-      }} />
+      <div 
+        className="absolute bottom-[10%] left-[5%] w-2/5 h-3/5 pointer-events-none z-0"
+        style={{
+          background: themeMode === 'dark'
+            ? 'radial-gradient(circle at 30% 70%, rgba(99, 102, 241, 0.08) 0%, rgba(99, 102, 241, 0) 50%)'
+            : 'radial-gradient(circle at 30% 70%, rgba(99, 102, 241, 0.04) 0%, rgba(99, 102, 241, 0) 50%)',
+        }}
+      />
 
       {/* Hero Section */}
-      <Container maxWidth="lg" sx={{ py: { xs: 8, md: 12 }, position: 'relative', zIndex: 1 }}>
-        <Box sx={{
-          textAlign: 'center',
-          mb: { xs: 8, md: 12 },
-          animation: 'fadeIn 0.8s ease-out',
-        }}>
-          <Typography
-            variant="h1"
-            component="h1"
-            gutterBottom
-            sx={{
-              fontWeight: 'bold',
-              fontSize: { xs: '2.5rem', md: '4.5rem' },
-              lineHeight: 1.1,
-              mb: 3,
-              maxWidth: '900px',
-              mx: 'auto',
-              position: 'relative',
-            }}
-          >
+      <div className="container mx-auto px-4 py-12 md:py-16 relative z-10 max-w-7xl">
+        <div className="text-center mb-12 md:mb-16 animate-[fadeIn_0.8s_ease-out]">
+          <h1 className="text-4xl md:text-7xl font-bold leading-tight mb-6 max-w-5xl mx-auto">
             Find Perfect YouTube Influencers{' '}
-            <Typography
-              component="span"
-              variant="h1"
-              sx={{
-                fontSize: 'inherit',
-                fontWeight: 'inherit',
-                position: 'relative',
-                background: themeMode === 'dark'
-                  ? 'linear-gradient(90deg, #5B8DEF 0%, #8DB5FF 100%)'
-                  : 'linear-gradient(90deg, #0062FF 0%, #5B8DEF 100%)',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-                display: 'inline-block',
+            <span 
+              className="relative inline-block bg-gradient-to-r from-[#0062FF] to-[#5B8DEF] dark:from-[#5B8DEF] dark:to-[#8DB5FF] bg-clip-text text-transparent"
+              style={{
                 textShadow: themeMode === 'dark'
                   ? '0 0 30px rgba(91, 141, 239, 0.3)'
                   : '0 0 30px rgba(0, 98, 255, 0.1)',
-                '&::after': {
-                  content: '""',
-                  position: 'absolute',
-                  bottom: 0,
-                  left: '5%',
-                  width: '90%',
-                  height: '4px',
-                  background: themeMode === 'dark'
-                    ? 'linear-gradient(90deg, rgba(91, 141, 239, 0) 0%, rgba(91, 141, 239, 0.8) 50%, rgba(91, 141, 239, 0) 100%)'
-                    : 'linear-gradient(90deg, rgba(0, 98, 255, 0) 0%, rgba(0, 98, 255, 0.5) 50%, rgba(0, 98, 255, 0) 100%)',
-                  borderRadius: '2px',
-                }
               }}
             >
               in Sri Lanka
-            </Typography>
-          </Typography>
+              <div 
+                className="absolute bottom-0 left-[5%] w-[90%] h-1 rounded-sm"
+                style={{
+                  background: themeMode === 'dark'
+                    ? 'linear-gradient(90deg, rgba(91, 141, 239, 0) 0%, rgba(91, 141, 239, 0.8) 50%, rgba(91, 141, 239, 0) 100%)'
+                    : 'linear-gradient(90deg, rgba(0, 98, 255, 0) 0%, rgba(0, 98, 255, 0.5) 50%, rgba(0, 98, 255, 0) 100%)',
+                }}
+              />
+            </span>
+          </h1>
           
-          <Typography
-            variant="h5"
-            color="text.secondary"
-            sx={{
-              maxWidth: 800,
-              mx: 'auto',
-              mb: 8,
-              lineHeight: 1.8,
-              animation: 'fadeIn 0.8s ease-out 0.2s both',
-              fontSize: { xs: '1.1rem', md: '1.25rem' },
-            }}
-          >
+          <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto mb-8 leading-relaxed animate-[fadeIn_0.8s_ease-out_0.2s_both]">
             InfluesCO is a data-driven platform designed to help marketers in Sri Lanka
-            find the <Box component="span" sx={{ fontWeight: 'bold', color: themeMode === 'dark' ? 'primary.light' : 'primary.main' }}>ideal YouTube influencers</Box> for their brand campaigns.
-            Move beyond simple popularity metrics to find the <Box component="span" sx={{ fontWeight: 'bold', color: themeMode === 'dark' ? 'secondary.light' : 'secondary.main' }}>perfect fit</Box>.
-          </Typography>
+            find the <span className={`font-bold ${themeMode === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}>ideal YouTube influencers</span> for their brand campaigns.
+            Move beyond simple popularity metrics to find the <span className={`font-bold ${themeMode === 'dark' ? 'text-purple-400' : 'text-purple-600'}`}>perfect fit</span>.
+          </p>
 
-          <Box sx={{
-            display: 'flex',
-            gap: 3,
-            justifyContent: 'center',
-            flexWrap: 'wrap',
-            animation: 'fadeIn 0.8s ease-out 0.4s both',
-          }}>
+          <div className="flex gap-4 justify-center flex-wrap animate-[fadeIn_0.8s_ease-out_0.4s_both]">
             <Button
-              component={Link}
-              to="/brand/register"
-              variant="contained"
-              size="large"
-              endIcon={<KeyboardArrowRight />}
-              sx={{
-                textTransform: 'none',
-                px: 5,
-                py: 1.8,
-                fontSize: '1.1rem',
-                borderRadius: 3,
-                fontWeight: 600,
+              asChild
+              size="lg"
+              className="px-8 py-6 text-lg rounded-xl font-semibold transition-all duration-300 hover:-translate-y-1"
+              style={{
                 background: themeMode === 'dark'
                   ? 'linear-gradient(135deg, #5B8DEF 0%, #6366F1 100%)'
                   : 'linear-gradient(135deg, #0062FF 0%, #6366F1 100%)',
                 boxShadow: themeMode === 'dark'
                   ? '0 10px 25px rgba(91, 141, 239, 0.3)'
                   : '0 10px 25px rgba(0, 98, 255, 0.2)',
-                transition: 'all 0.3s ease',
-                '&:hover': {
-                  transform: 'translateY(-3px)',
-                  boxShadow: themeMode === 'dark'
-                    ? '0 15px 35px rgba(91, 141, 239, 0.4)'
-                    : '0 15px 35px rgba(0, 98, 255, 0.3)',
-                }
               }}
             >
-              Get Started Free
+              <Link to="/brand/register" className="flex items-center gap-2">
+                Get Started Free
+                <ChevronRight className="w-5 h-5" />
+              </Link>
             </Button>
+            
             <Button
-              component={Link}
-              to="/brand/login"
-              variant="outlined"
-              size="large"
-              sx={{
-                textTransform: 'none',
-                px: 5,
-                py: 1.8,
-                fontSize: '1.1rem',
-                borderRadius: 3,
-                fontWeight: 600,
-                borderWidth: '2px',
+              asChild
+              variant="outline"
+              size="lg"
+              className="px-8 py-6 text-lg rounded-xl font-semibold border-2 transition-all duration-300 hover:-translate-y-1"
+              style={{
                 borderColor: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.5)' : 'rgba(0, 98, 255, 0.5)',
-                color: themeMode === 'dark' ? 'primary.light' : 'primary.main',
-                transition: 'all 0.3s ease',
-                '&:hover': {
-                  transform: 'translateY(-3px)',
-                  borderWidth: '2px',
-                  borderColor: themeMode === 'dark' ? 'primary.light' : 'primary.main',
-                  backgroundColor: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.1)' : 'rgba(0, 98, 255, 0.05)',
-                }
+                color: themeMode === 'dark' ? '#8DB5FF' : '#0062FF',
               }}
             >
-              Sign In
+              <Link to="/brand/login">
+                Sign In
+              </Link>
             </Button>
-          </Box>
+          </div>
 
-          <Typography
-            variant="body2"
-            color="text.secondary"
-            sx={{
-              mt: 4,
-              animation: 'fadeIn 0.8s ease-out 0.6s both',
-              fontSize: '0.95rem',
-            }}
-          >
+          <p className="text-sm text-muted-foreground mt-4 animate-[fadeIn_0.8s_ease-out_0.6s_both]">
             Already an admin?{' '}
-            <Link to="/admin/login" style={{ color: theme.palette.primary.main }}>
+            <Link to="/admin/login" className={themeMode === 'dark' ? 'text-blue-400 hover:underline' : 'text-blue-600 hover:underline'}>
               Admin Login
             </Link>
-          </Typography>
-        </Box>
+          </p>
+        </div>
 
         {/* Features Section */}
-        <Box
-          sx={{
-            position: 'relative',
-            py: 4,
-            '&::before': {
-              content: '""',
-              position: 'absolute',
-              top: 0,
-              left: '50%',
-              transform: 'translateX(-50%)',
-              width: '100px',
-              height: '3px',
+        <div className="relative py-8">
+          <div 
+            className="absolute top-0 left-1/2 -translate-x-1/2 w-24 h-1 rounded-full"
+            style={{
               background: themeMode === 'dark'
                 ? 'linear-gradient(90deg, rgba(91, 141, 239, 0), rgba(91, 141, 239, 0.8), rgba(91, 141, 239, 0))'
                 : 'linear-gradient(90deg, rgba(0, 98, 255, 0), rgba(0, 98, 255, 0.5), rgba(0, 98, 255, 0))',
-              borderRadius: '3px',
-            }
-          }}
-        >
-          <Typography
-            variant="h3"
-            align="center"
-            gutterBottom
-            sx={{
-              fontWeight: 'bold',
-              mb: 7,
-              animation: 'fadeIn 0.8s ease-out',
             }}
-          >
-            How InfluesCO
-            <Box
-              component="span"
-              sx={{
-                ml: 1,
-                background: themeMode === 'dark'
-                  ? 'linear-gradient(90deg, #5B8DEF 0%, #8DB5FF 100%)'
-                  : 'linear-gradient(90deg, #0062FF 0%, #5B8DEF 100%)',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-              }}
-            >
-              Works
-            </Box>
-          </Typography>
+          />
           
-          <Box sx={{
-            display: 'grid',
-            gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' },
-            gap: { xs: 5, md: 6 },
-            mb: { xs: 10, md: 12 },
-          }}>
-          {features.map((feature, index) => (
-            <Card 
-              key={index}
-              elevation={0}
-              sx={{
-                height: '100%',
-                background: themeMode === 'dark' ? 'rgba(28, 33, 70, 0.7)' : 'rgba(255, 255, 255, 0.9)',
-                border: '1px solid',
-                borderColor: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.2)' : 'rgba(0, 98, 255, 0.1)',
-                borderRadius: 4,
-                transition: 'all 0.3s ease-in-out',
-                animation: `fadeIn 0.8s ease-out ${0.2 + index * 0.2}s both`,
-                backdropFilter: 'blur(10px)',
-                boxShadow: themeMode === 'dark'
-                  ? '0 10px 30px rgba(0, 0, 0, 0.2)'
-                  : '0 10px 30px rgba(0, 98, 255, 0.1)',
-                overflow: 'hidden',
-                position: 'relative',
-                '&:hover': {
-                  transform: 'translateY(-8px)',
-                  boxShadow: themeMode === 'dark'
-                    ? '0 20px 40px rgba(0, 0, 0, 0.3)'
-                    : '0 20px 40px rgba(0, 98, 255, 0.15)',
-                  borderColor: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.4)' : 'rgba(0, 98, 255, 0.2)',
-                  '& .MuiAvatar-root': {
-                    transform: 'scale(1.1)',
+          <h2 className="text-3xl md:text-4xl font-bold text-center mb-12 animate-[fadeIn_0.8s_ease-out]">
+            How InfluesCO
+            <span className="ml-2 bg-gradient-to-r from-[#0062FF] to-[#5B8DEF] dark:from-[#5B8DEF] dark:to-[#8DB5FF] bg-clip-text text-transparent">
+              Works
+            </span>
+          </h2>
+          
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 mb-12 md:mb-16">
+            {features.map((feature, index) => {
+              const Icon = feature.icon;
+              return (
+                <Card 
+                  key={index}
+                  className="h-full transition-all duration-300 hover:-translate-y-2 overflow-hidden border backdrop-blur-sm"
+                  style={{
+                    background: themeMode === 'dark' ? 'rgba(28, 33, 70, 0.7)' : 'rgba(255, 255, 255, 0.9)',
+                    borderColor: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.2)' : 'rgba(0, 98, 255, 0.1)',
                     boxShadow: themeMode === 'dark'
-                      ? '0 0 0 8px rgba(91, 141, 239, 0.2)'
-                      : '0 0 0 8px rgba(0, 98, 255, 0.1)',
-                  }
-                },
-                '&::after': {
-                  content: '""',
-                  position: 'absolute',
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  height: '100%',
-                  background: 'linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.1) 50%, rgba(255,255,255,0) 100%)',
-                  transform: 'translateX(-100%)',
-                  animation: `shimmer 3s infinite ${index * 1}s`,
-                }
-              }}
-            >
-              <CardContent sx={{ p: 4, textAlign: 'center', height: '100%', display: 'flex', flexDirection: 'column' }}>
-                <Avatar
-                  sx={{
-                    background: themeMode === 'dark'
-                      ? 'linear-gradient(135deg, #5B8DEF 0%, #6366F1 100%)'
-                      : 'linear-gradient(135deg, #0062FF 0%, #6366F1 100%)',
-                    width: 80,
-                    height: 80,
-                    mx: 'auto',
-                    mb: 3,
-                    boxShadow: themeMode === 'dark'
-                      ? '0 0 0 6px rgba(91, 141, 239, 0.15)'
-                      : '0 0 0 6px rgba(0, 98, 255, 0.08)',
-                    transition: 'all 0.3s ease',
-                  }}
-                  className="MuiAvatar-root"
-                >
-                  {feature.icon}
-                </Avatar>
-                <Typography
-                  variant="h4"
-                  component="h3"
-                  gutterBottom
-                  sx={{
-                    fontWeight: 'bold',
-                    mb: 2,
-                    color: themeMode === 'dark' ? 'white' : 'text.primary',
+                      ? '0 10px 30px rgba(0, 0, 0, 0.2)'
+                      : '0 10px 30px rgba(0, 98, 255, 0.1)',
+                    animation: `fadeIn 0.8s ease-out ${0.2 + index * 0.2}s both`,
                   }}
                 >
-                  {feature.title}
-                </Typography>
-                <Typography
-                  variant="body1"
-                  sx={{
-                    color: themeMode === 'dark' ? 'grey.300' : 'text.secondary',
-                    lineHeight: 1.8,
-                    flexGrow: 1,
-                    mb: 3,
-                  }}
-                >
-                  {feature.description}
-                </Typography>
-                <Box sx={{ mt: 'auto' }}>
-                  <Button
-                    variant="text"
-                    color="primary"
-                    endIcon={<KeyboardArrowRight />}
-                    sx={{
-                      textTransform: 'none',
-                      fontWeight: 600,
-                      transition: 'all 0.2s ease',
-                      '&:hover': {
-                        background: 'transparent',
-                        transform: 'translateX(5px)',
-                      }
+                  {/* Shimmer effect */}
+                  <div 
+                    className="absolute top-0 left-0 right-0 h-full pointer-events-none"
+                    style={{
+                      background: 'linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.1) 50%, rgba(255,255,255,0) 100%)',
+                      transform: 'translateX(-100%)',
+                      animation: `shimmer 3s infinite ${index * 1}s`,
                     }}
-                  >
-                    Learn more
-                  </Button>
-                </Box>
-              </CardContent>
-            </Card>
-          ))}
-        </Box>
-
-        </Box>
+                  />
+                  
+                  <CardContent className="p-6 text-center h-full flex flex-col">
+                    <div 
+                      className="w-20 h-20 mx-auto mb-4 rounded-full flex items-center justify-center transition-all duration-300 hover:scale-110"
+                      style={{
+                        background: themeMode === 'dark'
+                          ? 'linear-gradient(135deg, #5B8DEF 0%, #6366F1 100%)'
+                          : 'linear-gradient(135deg, #0062FF 0%, #6366F1 100%)',
+                        boxShadow: themeMode === 'dark'
+                          ? '0 0 0 6px rgba(91, 141, 239, 0.15)'
+                          : '0 0 0 6px rgba(0, 98, 255, 0.08)',
+                      }}
+                    >
+                      <Icon className="w-10 h-10 text-white" />
+                    </div>
+                    
+                    <h3 className="text-2xl font-bold mb-3">
+                      {feature.title}
+                    </h3>
+                    
+                    <p className="text-muted-foreground leading-relaxed flex-grow mb-4">
+                      {feature.description}
+                    </p>
+                    
+                    <Button 
+                      variant="ghost" 
+                      className="mt-auto w-fit mx-auto transition-all duration-200 hover:translate-x-1"
+                    >
+                      Learn more
+                      <ChevronRight className="w-4 h-4 ml-1" />
+                    </Button>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+        </div>
 
         {/* Stats Section */}
-        <Paper
-          elevation={0}
-          sx={{
-            py: 8,
-            px: { xs: 4, md: 6 },
+        <div 
+          className="py-12 px-6 md:px-8 rounded-3xl border relative overflow-hidden backdrop-blur-sm animate-[fadeIn_0.8s_ease-out] mb-12 md:mb-16"
+          style={{
             background: themeMode === 'dark'
               ? 'linear-gradient(135deg, rgba(91, 141, 239, 0.15) 0%, rgba(99, 102, 241, 0.1) 100%)'
               : 'linear-gradient(135deg, rgba(0, 98, 255, 0.05) 0%, rgba(99, 102, 241, 0.05) 100%)',
-            color: themeMode === 'dark' ? 'white' : 'text.primary',
-            borderRadius: 6,
-            border: '1px solid',
             borderColor: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.2)' : 'rgba(0, 98, 255, 0.1)',
-            position: 'relative',
-            overflow: 'hidden',
-            animation: 'fadeIn 0.8s ease-out',
-            backdropFilter: 'blur(10px)',
-            mb: { xs: 10, md: 12 },
-            '&::before': {
-              content: '""',
-              position: 'absolute',
-              top: 0,
-              left: 0,
-              right: 0,
-              height: '100%',
+          }}
+        >
+          {/* Shimmer effect */}
+          <div 
+            className="absolute top-0 left-0 right-0 h-full pointer-events-none"
+            style={{
               background: 'linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.05) 50%, rgba(255,255,255,0) 100%)',
               transform: 'translateX(-100%)',
               animation: 'shimmer 5s infinite',
-            }
-          }}
-        >
-          <Typography
-            variant="h3"
-            align="center"
-            gutterBottom
-            sx={{
-              fontWeight: 'bold',
-              mb: 6,
-              background: themeMode === 'dark'
-                ? 'linear-gradient(90deg, #FFFFFF 0%, #A9B5E0 100%)'
-                : 'linear-gradient(90deg, #15173F 0%, #5D6785 100%)',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
             }}
-          >
+          />
+          
+          <h2 className="text-3xl md:text-4xl font-bold text-center mb-8 bg-gradient-to-r from-foreground to-muted-foreground bg-clip-text text-transparent">
             Trusted by Industry Leaders
-          </Typography>
-          <Box sx={{
-            display: 'grid',
-            gridTemplateColumns: { xs: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' },
-            gap: { xs: 5, md: 6 }
-          }}>
-            {stats.map((stat, index) => (
-              <Box
-                key={index}
-                sx={{
-                  textAlign: 'center',
-                  animation: `fadeIn 0.8s ease-out ${0.2 + index * 0.15}s both`,
-                }}
-              >
-                <Avatar
-                  sx={{
-                    bgcolor: themeMode === 'dark' ? 'rgba(255,255,255,0.1)' : 'rgba(0, 98, 255, 0.08)',
-                    color: themeMode === 'dark' ? 'primary.light' : 'primary.main',
-                    width: 70,
-                    height: 70,
-                    mx: 'auto',
-                    mb: 3,
-                    boxShadow: themeMode === 'dark'
-                      ? '0 0 0 6px rgba(255, 255, 255, 0.05)'
-                      : '0 0 0 6px rgba(0, 98, 255, 0.03)',
-                    transition: 'all 0.3s ease',
-                    '&:hover': {
-                      transform: 'scale(1.1) translateY(-5px)',
-                      bgcolor: themeMode === 'dark' ? 'rgba(255,255,255,0.15)' : 'rgba(0, 98, 255, 0.12)',
-                    }
+          </h2>
+          
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8">
+            {stats.map((stat, index) => {
+              const Icon = stat.icon;
+              return (
+                <div
+                  key={index}
+                  className="text-center"
+                  style={{
+                    animation: `fadeIn 0.8s ease-out ${0.2 + index * 0.15}s both`,
                   }}
                 >
-                  {stat.icon}
-                </Avatar>
-                <Typography
-                  variant="h2"
-                  component="div"
-                  sx={{
-                    fontWeight: 'bold',
-                    mb: 1,
-                    color: themeMode === 'dark' ? 'primary.light' : 'primary.main',
-                    fontSize: { xs: '2.5rem', md: '3.5rem' },
-                  }}
-                >
-                  {stat.value}
-                </Typography>
-                <Typography
-                  variant="h6"
-                  sx={{
-                    color: themeMode === 'dark' ? 'grey.300' : 'text.secondary',
-                    fontWeight: 500,
-                  }}
-                >
-                  {stat.label}
-                </Typography>
-              </Box>
-            ))}
-          </Box>
-        </Paper>
+                  <div 
+                    className="w-16 h-16 md:w-20 md:h-20 mx-auto mb-4 rounded-2xl flex items-center justify-center transition-all duration-300 hover:scale-110 hover:-translate-y-1"
+                    style={{
+                      backgroundColor: themeMode === 'dark' ? 'rgba(255,255,255,0.1)' : 'rgba(0, 98, 255, 0.08)',
+                      color: themeMode === 'dark' ? '#8DB5FF' : '#0062FF',
+                      boxShadow: themeMode === 'dark'
+                        ? '0 0 0 6px rgba(255, 255, 255, 0.05)'
+                        : '0 0 0 6px rgba(0, 98, 255, 0.03)',
+                    }}
+                  >
+                    <Icon className="w-8 h-8 md:w-10 md:h-10" />
+                  </div>
+                  
+                  <div 
+                    className="text-4xl md:text-5xl font-bold mb-2"
+                    style={{
+                      color: themeMode === 'dark' ? '#8DB5FF' : '#0062FF',
+                    }}
+                  >
+                    {stat.value}
+                  </div>
+                  
+                  <div className="text-base md:text-lg font-medium text-muted-foreground">
+                    {stat.label}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
 
         {/* CTA Section */}
-        <Box sx={{ textAlign: 'center', mt: { xs: 8, md: 10 }, animation: 'fadeIn 0.8s ease-out' }}>
-          <Paper
-            elevation={themeMode === 'dark' ? 4 : 2}
-            sx={{
-              p: { xs: 5, md: 8 },
-              borderRadius: 6,
+        <div className="text-center mt-10 md:mt-12 animate-[fadeIn_0.8s_ease-out]">
+          <div 
+            className="p-8 md:p-12 rounded-3xl border relative overflow-hidden"
+            style={{
               background: themeMode === 'dark'
                 ? 'linear-gradient(145deg, #121432 0%, #1A1F45 100%)'
                 : 'linear-gradient(145deg, #FFFFFF 0%, #F8FAFF 100%)',
-              border: '1px solid',
               borderColor: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.15)' : 'rgba(0, 98, 255, 0.08)',
-              position: 'relative',
-              overflow: 'hidden',
               boxShadow: themeMode === 'dark'
                 ? '0 20px 40px rgba(0, 0, 0, 0.2)'
                 : '0 20px 40px rgba(0, 98, 255, 0.1)',
             }}
           >
-            <Box
-              sx={{
-                position: 'absolute',
-                top: 0,
-                right: 0,
-                width: '300px',
-                height: '300px',
+            <div 
+              className="absolute top-0 right-0 w-72 h-72 pointer-events-none z-0"
+              style={{
                 background: themeMode === 'dark'
                   ? 'radial-gradient(circle, rgba(91, 141, 239, 0.08) 0%, rgba(91, 141, 239, 0) 70%)'
                   : 'radial-gradient(circle, rgba(0, 98, 255, 0.04) 0%, rgba(0, 98, 255, 0) 70%)',
-                zIndex: 0,
-                pointerEvents: 'none',
               }}
             />
             
-            <Box sx={{ position: 'relative', zIndex: 1 }}>
-              <ThumbUp
-                sx={{
-                  fontSize: 80,
-                  color: themeMode === 'dark' ? 'primary.light' : 'primary.main',
-                  mb: 3,
-                  opacity: 0.9,
+            <div className="relative z-10">
+              <ThumbsUp 
+                className="w-16 h-16 md:w-20 md:h-20 mx-auto mb-4 opacity-90"
+                style={{
+                  color: themeMode === 'dark' ? '#8DB5FF' : '#0062FF',
                   filter: themeMode === 'dark'
                     ? 'drop-shadow(0 0 10px rgba(91, 141, 239, 0.5))'
                     : 'drop-shadow(0 0 15px rgba(0, 98, 255, 0.2))',
                 }}
               />
-              <Typography
-                variant="h3"
-                gutterBottom
-                sx={{
-                  fontWeight: 'bold',
-                  mb: 2
-                }}
-              >
+              
+              <h2 className="text-3xl md:text-4xl font-bold mb-3">
                 Ready to Transform Your Marketing?
-              </Typography>
-              <Typography
-                variant="h6"
-                color="text.secondary"
-                sx={{
-                  mb: 5,
-                  maxWidth: 700,
-                  mx: 'auto',
-                  lineHeight: 1.7,
-                }}
-              >
+              </h2>
+              
+              <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-2xl mx-auto leading-relaxed">
                 Join hundreds of successful brands who have discovered their
-                <Box
-                  component="span"
-                  sx={{
-                    fontWeight: 'bold',
-                    color: themeMode === 'dark' ? 'primary.light' : 'primary.main',
-                    mx: 1,
+                <span 
+                  className="font-bold mx-1"
+                  style={{
+                    color: themeMode === 'dark' ? '#8DB5FF' : '#0062FF',
                   }}
                 >
                   perfect influencer matches
-                </Box>
+                </span>
                 through our platform.
-              </Typography>
+              </p>
               
-              <Box sx={{ display: 'flex', justifyContent: 'center', gap: 2, flexWrap: 'wrap' }}>
+              <div className="flex justify-center gap-3 flex-wrap">
                 <Button
-                  component={Link}
-                  to="/brand/register"
-                  variant="contained"
-                  size="large"
-                  endIcon={<Verified />}
-                  sx={{
-                    textTransform: 'none',
-                    px: 6,
-                    py: 2,
-                    fontSize: '1.2rem',
-                    borderRadius: 3,
-                    fontWeight: 600,
-                    boxShadow: themeMode === 'dark'
-                      ? '0 10px 25px rgba(91, 141, 239, 0.3)'
-                      : '0 10px 25px rgba(0, 98, 255, 0.2)',
+                  asChild
+                  size="lg"
+                  className="px-8 py-6 text-lg md:text-xl rounded-xl font-semibold transition-all duration-300 hover:-translate-y-1"
+                  style={{
                     background: themeMode === 'dark'
                       ? 'linear-gradient(135deg, #5B8DEF 0%, #6366F1 100%)'
                       : 'linear-gradient(135deg, #0062FF 0%, #6366F1 100%)',
-                    transition: 'all 0.3s ease',
-                    '&:hover': {
-                      transform: 'translateY(-3px)',
-                      boxShadow: themeMode === 'dark'
-                        ? '0 15px 35px rgba(91, 141, 239, 0.4)'
-                        : '0 15px 35px rgba(0, 98, 255, 0.3)',
-                    }
+                    boxShadow: themeMode === 'dark'
+                      ? '0 10px 25px rgba(91, 141, 239, 0.3)'
+                      : '0 10px 25px rgba(0, 98, 255, 0.2)',
                   }}
                 >
-                  Start Your Free Trial
+                  <Link to="/brand/register" className="flex items-center gap-2">
+                    Start Your Free Trial
+                    <CheckCircle2 className="w-5 h-5" />
+                  </Link>
                 </Button>
                 
                 <Button
-                  component={Link}
-                  to="/brand/login"
-                  variant="outlined"
-                  size="large"
-                  sx={{
-                    textTransform: 'none',
-                    px: 6,
-                    py: 2,
-                    fontSize: '1.2rem',
-                    borderRadius: 3,
-                    fontWeight: 600,
-                    borderWidth: '2px',
+                  asChild
+                  variant="outline"
+                  size="lg"
+                  className="px-8 py-6 text-lg md:text-xl rounded-xl font-semibold border-2 transition-all duration-300 hover:-translate-y-1"
+                  style={{
                     borderColor: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.4)' : 'rgba(0, 98, 255, 0.3)',
-                    color: themeMode === 'dark' ? 'primary.light' : 'primary.main',
-                    transition: 'all 0.3s ease',
-                    '&:hover': {
-                      transform: 'translateY(-3px)',
-                      borderWidth: '2px',
-                      borderColor: themeMode === 'dark' ? 'primary.light' : 'primary.main',
-                      backgroundColor: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.1)' : 'rgba(0, 98, 255, 0.05)',
-                    }
+                    color: themeMode === 'dark' ? '#8DB5FF' : '#0062FF',
                   }}
                 >
-                  Learn More
+                  <Link to="/brand/login">
+                    Learn More
+                  </Link>
                 </Button>
-              </Box>
+              </div>
               
-              <Typography variant="body2" sx={{ mt: 4, color: themeMode === 'dark' ? 'grey.400' : 'text.secondary' }}>
+              <p className="text-sm text-muted-foreground mt-6">
                 No credit card required • Free 14-day trial • Cancel anytime
-              </Typography>
-            </Box>
-          </Paper>
-        </Box>
-      </Container>
-    </Box>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 };

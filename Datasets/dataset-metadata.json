@@ -1,0 +1,24 @@
+{
+  "id": "dinethrandula/youtube-channel-dataset",
+  "title": "Sri Lankan YouTube Channel Dataset",
+  "licenses": [
+    {
+      "name": "MIT"
+    }
+  ],
+  "description": "This dataset provides a comprehensive snapshot of Sri Lankan YouTube channels as of 2025, including raw metadata, preprocessed channel data, and time series growth metrics.",
+  "resources": [
+    {
+      "path": "channel_metrics.csv",
+      "description": "Time series metrics for each Sri Lankan YouTube channel."
+    },
+    {
+      "path": "channels.csv",
+      "description": "Raw metadata about each channel, including title, description, and subscriber stats."
+    },
+    {
+      "path": "preprocessed_channel_data.csv",
+      "description": "Preprocessed channel-level data including embeddings and processed text features."
+    }
+  ]
+}

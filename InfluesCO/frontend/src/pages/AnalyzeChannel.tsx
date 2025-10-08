@@ -48,6 +48,19 @@ export const AnalyzeChannel: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [downloadDialogOpen, setDownloadDialogOpen] = useState(false);
 
+  // Helper function to filter out current channel from lookalike results
+  const filterCurrentChannelFromLookalikes = (
+    lookalikeResponse: LookalikeChannelsResponse, 
+    currentChannelId: string
+  ): LookalikeChannelsResponse => {
+    return {
+      ...lookalikeResponse,
+      channels: lookalikeResponse.channels.filter(
+        channel => channel.channel_id !== currentChannelId
+      )
+    };
+  };
+
   const analyzeChannel = async (channelInfo: BasicChannelInfo) => {
     try {
       setSelectedChannel(channelInfo);
@@ -63,7 +76,10 @@ export const AnalyzeChannel: React.FC = () => {
           channelInfo.cluster_id
         );
         console.log('Lookalike data received:', lookalike);
-        setLookalikeData(lookalike);
+        
+        // Filter out current channel from lookalike results
+        const filteredLookalike = filterCurrentChannelFromLookalikes(lookalike, channelInfo.channel_id);
+        setLookalikeData(filteredLookalike);
       } else {
         console.log('No cluster_id available for lookalike channels');
       }
@@ -110,7 +126,10 @@ export const AnalyzeChannel: React.FC = () => {
             analysis.basic_details.cluster_id
           );
           console.log('Lookalike data received:', lookalike);
-          setLookalikeData(lookalike);
+          
+          // Filter out current channel from lookalike results
+          const filteredLookalike = filterCurrentChannelFromLookalikes(lookalike, analysis.basic_details.channel_id);
+          setLookalikeData(filteredLookalike);
         } else {
           console.log('No cluster_id available for lookalike channels');
         }

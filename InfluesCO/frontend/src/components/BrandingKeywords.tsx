@@ -1,6 +1,6 @@
 import React from 'react';
-import { Box, Typography, Chip } from '@mui/material';
-import { Tag } from '@mui/icons-material';
+import { Tag } from 'lucide-react';
+import { Badge } from './ui/badge';
 
 interface BrandingKeywordsProps {
   keywords: string[];
@@ -9,58 +9,46 @@ interface BrandingKeywordsProps {
 
 export const BrandingKeywords: React.FC<BrandingKeywordsProps> = ({ keywords, themeMode }) => {
   return (
-    <Box sx={{ 
-      p: 3, 
-      border: '1px solid',
-      borderColor: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.15)' : 'rgba(0, 98, 255, 0.08)',
-      borderRadius: 2,
-      background: themeMode === 'dark'
-        ? 'linear-gradient(145deg, #121432 0%, #1A1F45 100%)'
-        : 'linear-gradient(145deg, #FFFFFF 0%, #F8FAFF 100%)',
-    }}>
-      <Box sx={{ display: 'flex', alignItems: 'center', mb: 3 }}>
-        <Tag sx={{ mr: 1, color: 'primary.main' }} />
-        <Typography variant="h6" sx={{ fontWeight: 600 }}>
+    <div 
+      className="p-6 rounded-2xl border"
+      style={{
+        borderColor: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.15)' : 'rgba(0, 98, 255, 0.08)',
+        background: themeMode === 'dark'
+          ? 'linear-gradient(145deg, #121432 0%, #1A1F45 100%)'
+          : 'linear-gradient(145deg, #FFFFFF 0%, #F8FAFF 100%)',
+      }}
+    >
+      <div className="flex items-center mb-4">
+        <Tag className="w-5 h-5 mr-2 text-blue-600 dark:text-blue-400" />
+        <h3 className="text-xl font-semibold">
           Branding Keywords
-        </Typography>
-      </Box>
+        </h3>
+      </div>
       
       {keywords.length > 0 ? (
-        <Box sx={{ 
-          display: 'flex', 
-          flexWrap: 'wrap', 
-          gap: 1,
-        }}>
+        <div className="flex flex-wrap gap-2">
           {keywords.map((keyword, index) => (
-            <Chip
+            <Badge
               key={index}
-              label={keyword}
-              variant="outlined"
-              size="small"
-              sx={{
-                fontSize: '0.8rem',
-                fontWeight: 500,
-                borderColor: 'primary.main',
-                color: 'primary.main',
+              variant="outline"
+              className="text-sm font-medium transition-all hover:-translate-y-0.5"
+              style={{
+                borderColor: themeMode === 'dark' ? '#5B8DEF' : '#0062FF',
+                color: themeMode === 'dark' ? '#5B8DEF' : '#0062FF',
                 backgroundColor: themeMode === 'dark' 
                   ? 'rgba(91, 141, 239, 0.1)' 
                   : 'rgba(0, 98, 255, 0.05)',
-                transition: 'all 0.2s ease',
-                '&:hover': {
-                  backgroundColor: themeMode === 'dark' 
-                    ? 'rgba(91, 141, 239, 0.2)' 
-                    : 'rgba(0, 98, 255, 0.1)',
-                  transform: 'translateY(-1px)',
-                },
               }}
-            />
+            >
+              {keyword}
+            </Badge>
           ))}
-        </Box>
+        </div>
       ) : (
-        <Typography variant="body2" color="text.secondary">
+        <p className="text-sm text-gray-600 dark:text-gray-400">
           No branding keywords available
-        </Typography>
+        </p>
       )}
-    </Box>
+    </div>
   );
 };

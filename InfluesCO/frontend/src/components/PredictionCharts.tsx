@@ -1,16 +1,13 @@
-import React from 'react';
-import { Box, Typography, Card, CardContent, Grid, Paper, useTheme } from '@mui/material';
-import { TrendingUp, TrendingDown, Timeline } from '@mui/icons-material';
+﻿import React from 'react';
+import { TrendingUp, TrendingDown, Activity } from 'lucide-react';
+import { Card, CardContent } from './ui/card';
 import type { ChannelPredictions } from '../services/channelService';
 import { channelService } from '../services/channelService';
 import {
-  LineChart,
-  Line,
   XAxis,
   YAxis,
   CartesianGrid,
   Tooltip,
-  Legend,
   ResponsiveContainer,
   Area,
   AreaChart,
@@ -29,7 +26,6 @@ export const PredictionCharts: React.FC<PredictionChartsProps> = ({
   currentViews, 
   themeMode 
 }) => {
-  const muiTheme = useTheme();
   const firstPrediction = predictions.subscriber_growth[0];
   const lastPrediction = predictions.subscriber_growth[predictions.subscriber_growth.length - 1];
   
@@ -39,14 +35,12 @@ export const PredictionCharts: React.FC<PredictionChartsProps> = ({
   const subscriberGrowthPercent = ((subscriberGrowth / currentSubscribers) * 100);
   const viewGrowthPercent = ((viewGrowth / currentViews) * 100);
 
-  // Prepare chart data - combine subscriber and view data
   const chartData = predictions.subscriber_growth.map((item, index) => ({
     date: new Date(item.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
     subscribers: item.predicted_subscriber_count,
     views: predictions.view_count_growth[index]?.predicted_view_count || 0,
   }));
 
-  // Add current values as the first data point
   const fullChartData = [
     {
       date: 'Today',
@@ -56,31 +50,29 @@ export const PredictionCharts: React.FC<PredictionChartsProps> = ({
     ...chartData,
   ];
 
-  // Custom tooltip
   const CustomTooltip = ({ active, payload, label }: any) => {
     if (active && payload && payload.length) {
       return (
-        <Paper
-          sx={{
-            p: 2,
-            bgcolor: themeMode === 'dark' ? 'rgba(18, 20, 50, 0.95)' : 'rgba(255, 255, 255, 0.95)',
-            border: '1px solid',
+        <div
+          className="p-3 rounded-lg border"
+          style={{
+            backgroundColor: themeMode === 'dark' ? 'rgba(18, 20, 50, 0.95)' : 'rgba(255, 255, 255, 0.95)',
             borderColor: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.3)' : 'rgba(0, 98, 255, 0.2)',
           }}
         >
-          <Typography variant="body2" sx={{ fontWeight: 600, mb: 1 }}>
+          <p className="font-semibold mb-2 text-sm">
             {label}
-          </Typography>
+          </p>
           {payload.map((entry: any, index: number) => (
-            <Typography
+            <p
               key={index}
-              variant="caption"
-              sx={{ display: 'block', color: entry.color }}
+              className="text-xs"
+              style={{ color: entry.color }}
             >
               {entry.name}: {channelService.formatNumber(entry.value)}
-            </Typography>
+            </p>
           ))}
-        </Paper>
+        </div>
       );
     }
     return null;
@@ -95,143 +87,129 @@ export const PredictionCharts: React.FC<PredictionChartsProps> = ({
 
   return (
     <Card
-      elevation={themeMode === 'dark' ? 4 : 2}
-      sx={{
+      className="rounded-2xl transition-all hover:-translate-y-1"
+      style={{
         background: themeMode === 'dark'
           ? 'linear-gradient(145deg, #121432 0%, #1A1F45 100%)'
           : 'linear-gradient(145deg, #FFFFFF 0%, #F8FAFF 100%)',
-        border: '1px solid',
-        borderColor: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.15)' : 'rgba(0, 98, 255, 0.08)',
-        borderRadius: 3,
-        transition: 'all 0.3s ease',
-        '&:hover': {
-          transform: 'translateY(-4px)',
-          boxShadow: themeMode === 'dark'
-            ? '0 20px 40px rgba(0, 0, 0, 0.3)'
-            : '0 20px 40px rgba(0, 98, 255, 0.15)',
-        }
+        border: themeMode === 'dark' 
+          ? '1px solid rgba(91, 141, 239, 0.15)' 
+          : '1px solid rgba(0, 98, 255, 0.08)',
+        boxShadow: themeMode === 'dark'
+          ? '0 8px 24px rgba(0, 0, 0, 0.2)'
+          : '0 8px 24px rgba(0, 98, 255, 0.1)',
       }}
     >
-      <CardContent sx={{ p: 4 }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', mb: 3 }}>
-          <Timeline sx={{ mr: 1, color: 'primary.main' }} />
-          <Typography variant="h6" sx={{ fontWeight: 600 }}>
+      <CardContent className="p-6">
+        <div className="flex items-center mb-4">
+          <Activity className="w-5 h-5 mr-2 text-blue-600 dark:text-blue-400" />
+          <h3 className="text-xl font-semibold">
             Growth Predictions ({predictions.forecast_period_days} Days)
-          </Typography>
-        </Box>
+          </h3>
+        </div>
         
-        <Typography variant="body2" color="text.secondary" sx={{ mb: 4 }}>
+        <p className="text-sm text-gray-600 dark:text-gray-400 mb-6">
           Predictions generated using {predictions.model_type} model on {new Date(predictions.generated_at).toLocaleDateString()}
-        </Typography>
+        </p>
 
-        {/* Summary Statistics */}
-        <Grid container spacing={3} sx={{ mb: 4 }}>
-          <Grid item xs={12} md={6}>
-            <Paper
-              sx={{
-                p: 3,
-                bgcolor: themeMode === 'dark' ? 'rgba(74, 222, 128, 0.1)' : 'rgba(22, 163, 58, 0.05)',
-                border: '1px solid',
-                borderColor: themeMode === 'dark' ? 'rgba(74, 222, 128, 0.2)' : 'rgba(22, 163, 58, 0.1)',
-                borderRadius: 2,
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+          <div
+            className="p-4 rounded-xl border"
+            style={{
+              backgroundColor: themeMode === 'dark' ? 'rgba(74, 222, 128, 0.1)' : 'rgba(22, 163, 58, 0.05)',
+              borderColor: themeMode === 'dark' ? 'rgba(74, 222, 128, 0.2)' : 'rgba(22, 163, 58, 0.1)',
+            }}
+          >
+            <div className="flex items-center justify-between mb-3">
+              <p className="text-sm text-gray-600 dark:text-gray-400">
+                Subscriber Growth
+              </p>
+              {subscriberGrowth >= 0 ? (
+                <TrendingUp className="w-5 h-5 text-green-600 dark:text-green-400" />
+              ) : (
+                <TrendingDown className="w-5 h-5 text-red-600 dark:text-red-400" />
+              )}
+            </div>
+            <p 
+              className="text-3xl font-bold mb-1"
+              style={{ 
+                color: subscriberGrowth >= 0 
+                  ? (themeMode === 'dark' ? '#4ade80' : '#16a34a')
+                  : (themeMode === 'dark' ? '#f87171' : '#dc2626')
               }}
             >
-              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
-                <Typography variant="subtitle2" color="text.secondary">
-                  Subscriber Growth
-                </Typography>
-                {subscriberGrowth >= 0 ? (
-                  <TrendingUp sx={{ color: 'success.main' }} />
-                ) : (
-                  <TrendingDown sx={{ color: 'error.main' }} />
-                )}
-              </Box>
-              <Typography 
-                variant="h4" 
-                sx={{ 
-                  fontWeight: 'bold', 
-                  color: subscriberGrowth >= 0 ? 'success.main' : 'error.main',
-                  mb: 1
-                }}
-              >
-                {subscriberGrowth >= 0 ? '+' : ''}{channelService.formatNumber(subscriberGrowth)}
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                {subscriberGrowthPercent >= 0 ? '+' : ''}{subscriberGrowthPercent.toFixed(2)}% from current
-              </Typography>
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 2, pt: 2, borderTop: '1px solid', borderColor: 'divider' }}>
-                <Box>
-                  <Typography variant="caption" color="text.secondary">Current</Typography>
-                  <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                    {channelService.formatNumber(currentSubscribers)}
-                  </Typography>
-                </Box>
-                <Box sx={{ textAlign: 'right' }}>
-                  <Typography variant="caption" color="text.secondary">Projected</Typography>
-                  <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                    {channelService.formatNumber(lastPrediction.predicted_subscriber_count)}
-                  </Typography>
-                </Box>
-              </Box>
-            </Paper>
-          </Grid>
+              {subscriberGrowth >= 0 ? '+' : ''}{channelService.formatNumber(subscriberGrowth)}
+            </p>
+            <p className="text-sm text-gray-600 dark:text-gray-400">
+              {subscriberGrowthPercent >= 0 ? '+' : ''}{subscriberGrowthPercent.toFixed(2)}% from current
+            </p>
+            <div className="flex justify-between mt-3 pt-3 border-t border-gray-200 dark:border-gray-700">
+              <div>
+                <p className="text-xs text-gray-600 dark:text-gray-400">Current</p>
+                <p className="text-sm font-semibold">
+                  {channelService.formatNumber(currentSubscribers)}
+                </p>
+              </div>
+              <div className="text-right">
+                <p className="text-xs text-gray-600 dark:text-gray-400">Projected</p>
+                <p className="text-sm font-semibold">
+                  {channelService.formatNumber(lastPrediction.predicted_subscriber_count)}
+                </p>
+              </div>
+            </div>
+          </div>
 
-          <Grid item xs={12} md={6}>
-            <Paper
-              sx={{
-                p: 3,
-                bgcolor: themeMode === 'dark' ? 'rgba(96, 165, 250, 0.1)' : 'rgba(37, 99, 235, 0.05)',
-                border: '1px solid',
-                borderColor: themeMode === 'dark' ? 'rgba(96, 165, 250, 0.2)' : 'rgba(37, 99, 235, 0.1)',
-                borderRadius: 2,
+          <div
+            className="p-4 rounded-xl border"
+            style={{
+              backgroundColor: themeMode === 'dark' ? 'rgba(96, 165, 250, 0.1)' : 'rgba(37, 99, 235, 0.05)',
+              borderColor: themeMode === 'dark' ? 'rgba(96, 165, 250, 0.2)' : 'rgba(37, 99, 235, 0.1)',
+            }}
+          >
+            <div className="flex items-center justify-between mb-3">
+              <p className="text-sm text-gray-600 dark:text-gray-400">
+                View Count Growth
+              </p>
+              {viewGrowth >= 0 ? (
+                <TrendingUp className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+              ) : (
+                <TrendingDown className="w-5 h-5 text-red-600 dark:text-red-400" />
+              )}
+            </div>
+            <p 
+              className="text-3xl font-bold mb-1"
+              style={{ 
+                color: viewGrowth >= 0 
+                  ? (themeMode === 'dark' ? '#60a5fa' : '#2563eb')
+                  : (themeMode === 'dark' ? '#f87171' : '#dc2626')
               }}
             >
-              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
-                <Typography variant="subtitle2" color="text.secondary">
-                  View Count Growth
-                </Typography>
-                {viewGrowth >= 0 ? (
-                  <TrendingUp sx={{ color: 'primary.main' }} />
-                ) : (
-                  <TrendingDown sx={{ color: 'error.main' }} />
-                )}
-              </Box>
-              <Typography 
-                variant="h4" 
-                sx={{ 
-                  fontWeight: 'bold', 
-                  color: viewGrowth >= 0 ? 'primary.main' : 'error.main',
-                  mb: 1
-                }}
-              >
-                {viewGrowth >= 0 ? '+' : ''}{channelService.formatNumber(viewGrowth)}
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                {viewGrowthPercent >= 0 ? '+' : ''}{viewGrowthPercent.toFixed(2)}% from current
-              </Typography>
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 2, pt: 2, borderTop: '1px solid', borderColor: 'divider' }}>
-                <Box>
-                  <Typography variant="caption" color="text.secondary">Current</Typography>
-                  <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                    {channelService.formatNumber(currentViews)}
-                  </Typography>
-                </Box>
-                <Box sx={{ textAlign: 'right' }}>
-                  <Typography variant="caption" color="text.secondary">Projected</Typography>
-                  <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                    {channelService.formatNumber(lastPrediction.predicted_view_count)}
-                  </Typography>
-                </Box>
-              </Box>
-            </Paper>
-          </Grid>
-        </Grid>
+              {viewGrowth >= 0 ? '+' : ''}{channelService.formatNumber(viewGrowth)}
+            </p>
+            <p className="text-sm text-gray-600 dark:text-gray-400">
+              {viewGrowthPercent >= 0 ? '+' : ''}{viewGrowthPercent.toFixed(2)}% from current
+            </p>
+            <div className="flex justify-between mt-3 pt-3 border-t border-gray-200 dark:border-gray-700">
+              <div>
+                <p className="text-xs text-gray-600 dark:text-gray-400">Current</p>
+                <p className="text-sm font-semibold">
+                  {channelService.formatNumber(currentViews)}
+                </p>
+              </div>
+              <div className="text-right">
+                <p className="text-xs text-gray-600 dark:text-gray-400">Projected</p>
+                <p className="text-sm font-semibold">
+                  {channelService.formatNumber(lastPrediction.predicted_view_count)}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
 
-        {/* Subscriber Growth Chart */}
-        <Box sx={{ mb: 4 }}>
-          <Typography variant="h6" sx={{ fontWeight: 600, mb: 2 }}>
+        <div className="mb-6">
+          <h4 className="text-lg font-semibold mb-3">
             Subscriber Forecast
-          </Typography>
+          </h4>
           <ResponsiveContainer width="100%" height={300}>
             <AreaChart data={fullChartData}>
               <defs>
@@ -249,7 +227,7 @@ export const PredictionCharts: React.FC<PredictionChartsProps> = ({
               <YAxis 
                 stroke={chartColors.text}
                 style={{ fontSize: '12px' }}
-                tickFormatter={(value) => channelService.formatNumber(value)}
+                tickFormatter={(value: number) => channelService.formatNumber(value)}
                 domain={['dataMin - (dataMax - dataMin) * 0.1', 'dataMax + (dataMax - dataMin) * 0.1']}
               />
               <Tooltip content={<CustomTooltip />} />
@@ -264,13 +242,12 @@ export const PredictionCharts: React.FC<PredictionChartsProps> = ({
               />
             </AreaChart>
           </ResponsiveContainer>
-        </Box>
+        </div>
 
-        {/* View Count Growth Chart */}
-        <Box>
-          <Typography variant="h6" sx={{ fontWeight: 600, mb: 2 }}>
+        <div>
+          <h4 className="text-lg font-semibold mb-3">
             View Count Forecast
-          </Typography>
+          </h4>
           <ResponsiveContainer width="100%" height={300}>
             <AreaChart data={fullChartData}>
               <defs>
@@ -288,7 +265,7 @@ export const PredictionCharts: React.FC<PredictionChartsProps> = ({
               <YAxis 
                 stroke={chartColors.text}
                 style={{ fontSize: '12px' }}
-                tickFormatter={(value) => channelService.formatNumber(value)}
+                tickFormatter={(value: number) => channelService.formatNumber(value)}
                 domain={['dataMin - (dataMax - dataMin) * 0.1', 'dataMax + (dataMax - dataMin) * 0.1']}
               />
               <Tooltip content={<CustomTooltip />} />
@@ -303,7 +280,7 @@ export const PredictionCharts: React.FC<PredictionChartsProps> = ({
               />
             </AreaChart>
           </ResponsiveContainer>
-        </Box>
+        </div>
       </CardContent>
     </Card>
   );

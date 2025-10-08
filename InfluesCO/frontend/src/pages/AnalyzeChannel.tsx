@@ -1,29 +1,23 @@
 import React, { useState } from 'react';
-import {
-  Box,
-  Container,
-  Typography,
-  TextField,
-  Button,
-  Card,
-  CardContent,
-  Paper,
-  CircularProgress,
-  Alert,
-  Autocomplete,
-  IconButton,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-} from '@mui/material';
-import {
-  Analytics,
-  Download,
-  Close,
-  PictureAsPdf,
-} from '@mui/icons-material';
+import { 
+  BarChart3, 
+  Download, 
+  X, 
+  FileText, 
+  Loader2 
+} from 'lucide-react';
 import { useThemeContext } from '../contexts/ThemeContext';
+import { Button } from '../components/ui/button';
+import { Input } from '../components/ui/input';
+import { Card, CardContent } from '../components/ui/card';
+import { Alert, AlertDescription } from '../components/ui/alert';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '../components/ui/dialog';
 import { channelService } from '../services/channelService';
 import type { 
   ChannelAnalysisResponse, 
@@ -180,239 +174,183 @@ export const AnalyzeChannel: React.FC = () => {
   };
 
   return (
-    <Box sx={{ 
-      minHeight: '100vh',
-      position: 'relative',
-      overflow: 'hidden',
-      '&::before': {
-        content: '""',
-        position: 'absolute',
-        top: '10%',
-        right: '5%',
-        width: '40%',
-        height: '60%',
-        background: themeMode === 'dark'
-          ? 'radial-gradient(circle, rgba(91, 141, 239, 0.08) 0%, rgba(91, 141, 239, 0) 70%)'
-          : 'radial-gradient(circle, rgba(0, 98, 255, 0.04) 0%, rgba(0, 98, 255, 0) 70%)',
-        zIndex: 0,
-        pointerEvents: 'none',
-      }
-    }}>
-      <Container maxWidth="lg" sx={{ py: 8, position: 'relative', zIndex: 1 }}>
+    <div className="min-h-screen relative overflow-hidden">
+      {/* Background gradient */}
+      <div 
+        className="absolute top-[10%] right-[5%] w-[40%] h-[60%] pointer-events-none z-0"
+        style={{
+          background: themeMode === 'dark'
+            ? 'radial-gradient(circle, rgba(91, 141, 239, 0.08) 0%, rgba(91, 141, 239, 0) 70%)'
+            : 'radial-gradient(circle, rgba(0, 98, 255, 0.04) 0%, rgba(0, 98, 255, 0) 70%)',
+        }}
+      />
+
+      <div className="container mx-auto px-4 py-8 relative z-10 max-w-7xl">
         {/* Header Section */}
-        <Box sx={{ mb: 6, animation: 'fadeIn 0.8s ease-out' }}>
-          <Typography
-            variant="h2"
-            component="h1"
-            gutterBottom
-            sx={{
-              fontWeight: 'bold',
-              fontSize: { xs: '2.5rem', md: '3.5rem' },
-              mb: 3,
-            }}
-          >
+        <div className="mb-6 animate-fadeIn">
+          <h1 className="text-4xl md:text-5xl font-bold mb-3">
             Channel Analysis
-          </Typography>
-          <Typography
-            variant="h6"
-            color="text.secondary"
-            sx={{
-              maxWidth: 600,
-              lineHeight: 1.6,
-              animation: 'fadeIn 0.8s ease-out 0.2s both',
-            }}
-          >
+          </h1>
+          <p className="text-lg text-gray-600 dark:text-gray-400 max-w-2xl leading-relaxed">
             Get deep insights into YouTube channel performance, growth predictions, and discover similar channels
-          </Typography>
-        </Box>
+          </p>
+        </div>
 
         {/* Search Section */}
-        <Paper
-          elevation={themeMode === 'dark' ? 6 : 4}
-          sx={{
-            p: { xs: 4, md: 6 },
-            mb: 6,
-            borderRadius: 4,
+        <div
+          className="p-6 md:p-8 mb-6 rounded-3xl shadow-2xl animate-scaleIn"
+          style={{
             background: themeMode === 'dark'
               ? 'linear-gradient(145deg, #121432 0%, #1A1F45 100%)'
               : 'linear-gradient(145deg, #FFFFFF 0%, #F8FAFF 100%)',
-            border: '1px solid',
-            borderColor: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.15)' : 'rgba(0, 98, 255, 0.08)',
+            border: themeMode === 'dark' 
+              ? '1px solid rgba(91, 141, 239, 0.15)' 
+              : '1px solid rgba(0, 98, 255, 0.08)',
             boxShadow: themeMode === 'dark'
               ? '0 20px 40px rgba(0, 0, 0, 0.2)'
               : '0 20px 40px rgba(0, 98, 255, 0.1)',
-            animation: 'scaleIn 0.5s ease-out',
           }}
         >
-          <Typography variant="h5" gutterBottom sx={{ fontWeight: 600, mb: 4 }}>
+          <h2 className="text-2xl font-semibold mb-4">
             Enter Channel Name & Analyze
-          </Typography>
+          </h2>
           
-          <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, gap: 2, mb: 4 }}>
-            <Box sx={{ flex: 1 }}>
+          <div className="flex flex-col md:flex-row gap-4 mb-4">
+            <div className="flex-1">
               {searchResults.length > 1 ? (
-                <Autocomplete
-                  options={searchResults}
-                  getOptionLabel={(option) => `${option.title} (${channelService.formatNumber(parseInt(option.subscriber_count))} subscribers)`}
-                  value={selectedChannel}
-                  onChange={(_, newValue) => setSelectedChannel(newValue)}
-                  renderInput={(params) => (
-                    <TextField
-                      {...params}
-                      placeholder="Select a channel from search results"
-                      fullWidth
-                    />
-                  )}
-                />
+                <select
+                  className="w-full px-4 py-3 border rounded-xl bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  value={selectedChannel?.channel_id || ''}
+                  onChange={(e) => {
+                    const channel = searchResults.find(r => r.channel_id === e.target.value);
+                    setSelectedChannel(channel || null);
+                  }}
+                >
+                  <option value="">Select a channel from search results</option>
+                  {searchResults.map((option) => (
+                    <option key={option.channel_id} value={option.channel_id}>
+                      {option.title} ({channelService.formatNumber(parseInt(option.subscriber_count))} subscribers)
+                    </option>
+                  ))}
+                </select>
               ) : (
-                <TextField
-                  fullWidth
+                <Input
+                  type="text"
                   placeholder="Enter channel name (e.g., 'Sirasa TV') or YouTube URL and click Analyze"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   onKeyPress={(e) => e.key === 'Enter' && handleAnalyzeChannel()}
-                  sx={{
-                    '& .MuiOutlinedInput-root': {
-                      borderRadius: 2,
-                      transition: 'all 0.3s ease',
-                      '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-                        borderColor: themeMode === 'dark' ? 'primary.light' : 'primary.main',
-                        borderWidth: '2px',
-                      },
-                    }
-                  }}
+                  className="w-full px-4 py-3 text-base"
                 />
               )}
-            </Box>
-            <Box>
+            </div>
+            <div>
               <Button
-                variant="contained"
-                size="large"
+                size="lg"
                 onClick={selectedChannel && searchResults.length > 1 ? () => handleChannelSelect(selectedChannel) : handleAnalyzeChannel}
-                startIcon={<Analytics />}
                 disabled={loading}
-                sx={{
-                  py: 2,
-                  px: 4,
-                  textTransform: 'none',
-                  fontSize: '1.1rem',
-                  fontWeight: 600,
-                  borderRadius: 2,
+                className="py-3 px-6 text-lg font-semibold"
+                style={{
                   background: themeMode === 'dark'
                     ? 'linear-gradient(135deg, #5B8DEF 0%, #6366F1 100%)'
                     : 'linear-gradient(135deg, #0062FF 0%, #6366F1 100%)',
                   boxShadow: themeMode === 'dark'
                     ? '0 8px 20px rgba(91, 141, 239, 0.3)'
                     : '0 8px 20px rgba(0, 98, 255, 0.2)',
-                  transition: 'all 0.3s ease',
-                  '&:hover': {
-                    transform: 'translateY(-2px)',
-                    boxShadow: themeMode === 'dark'
-                      ? '0 12px 28px rgba(91, 141, 239, 0.4)'
-                      : '0 12px 28px rgba(0, 98, 255, 0.3)',
-                  }
                 }}
               >
                 {loading ? (
-                  <CircularProgress size={20} color="inherit" />
+                  <Loader2 className="w-5 h-5 animate-spin" />
                 ) : (
-                  'Analyze Channel'
+                  <>
+                    <BarChart3 className="w-5 h-5 mr-2" />
+                    Analyze Channel
+                  </>
                 )}
               </Button>
-            </Box>
-          </Box>
+            </div>
+          </div>
 
           {/* Search Results */}
           {searchResults.length > 1 && (
-            <Box sx={{ mb: 3 }}>
-              <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 2 }}>
+            <div className="mb-3">
+              <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
                 Found {searchResults.length} channels. Select one to analyze:
-              </Typography>
-              <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' }, gap: 2 }}>
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                 {searchResults.map((result) => (
                   <Card 
                     key={result.channel_id}
-                    sx={{ 
-                      cursor: 'pointer',
-                      transition: 'all 0.2s ease',
-                      '&:hover': {
-                        transform: 'translateY(-2px)',
-                        boxShadow: 2,
-                      }
-                    }}
+                    className="cursor-pointer transition-all hover:-translate-y-1 hover:shadow-lg"
                     onClick={() => handleChannelSelect(result)}
                   >
-                    <CardContent sx={{ p: 2 }}>
-                      <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
+                    <CardContent className="p-4">
+                      <p className="font-semibold text-sm mb-1">
                         {result.title}
-                      </Typography>
-                      <Typography variant="caption" color="text.secondary">
+                      </p>
+                      <p className="text-xs text-gray-600 dark:text-gray-400">
                         {channelService.formatNumber(parseInt(result.subscriber_count))} subscribers
-                      </Typography>
+                      </p>
                     </CardContent>
                   </Card>
                 ))}
-              </Box>
-            </Box>
+              </div>
+            </div>
           )}
 
-          <Typography variant="body2" color="text.secondary" sx={{ fontStyle: 'italic' }}>
+          <p className="text-sm text-gray-600 dark:text-gray-400 italic">
             Try searching for: "Sirasa TV", "TV Derana", "Lakai Sikai", "IRAJ", or "Sinhala Tech Show"
-          </Typography>
-        </Paper>
+          </p>
+        </div>
 
         {/* Error Message */}
         {error && (
-          <Alert severity="error" sx={{ mb: 4 }} onClose={() => setError(null)}>
-            {error}
+          <Alert variant="destructive" className="mb-4">
+            <AlertDescription>{error}</AlertDescription>
           </Alert>
         )}
 
         {/* Loading State */}
         {loading && (
-          <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
-            <Box sx={{ textAlign: 'center' }}>
-              <CircularProgress size={60} sx={{ mb: 2 }} />
-              <Typography variant="h6" color="text.secondary">
+          <div className="flex justify-center py-8">
+            <div className="text-center">
+              <Loader2 className="w-14 h-14 animate-spin mx-auto mb-2 text-blue-600" />
+              <p className="text-lg text-gray-600 dark:text-gray-400">
                 Analyzing channel data...
-              </Typography>
-            </Box>
-          </Box>
+              </p>
+            </div>
+          </div>
         )}
 
         {/* Analysis Results */}
         {analysisData && !loading && (
-          <Box sx={{ animation: 'fadeIn 0.5s ease-out' }}>
+          <div className="animate-fadeIn">
             {/* Header with Download Button */}
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4 }}>
-              <Typography variant="h4" sx={{ fontWeight: 'bold' }}>
+            <div className="flex justify-between items-center mb-4">
+              <h2 className="text-3xl font-bold">
                 Analysis Report
-              </Typography>
+              </h2>
               <Button
-                variant="outlined"
-                startIcon={<Download />}
+                variant="outline"
                 onClick={handleDownloadReport}
-                sx={{
-                  borderRadius: 2,
-                  textTransform: 'none',
-                  fontWeight: 600,
-                }}
+                className="font-semibold"
               >
+                <Download className="w-4 h-4 mr-2" />
                 Download Report
               </Button>
-            </Box>
+            </div>
 
             {/* Analysis Content in Flexible Layout */}
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <div className="flex flex-col gap-6">
               {/* Basic Info and Predictions Row */}
-              <Box sx={{ display: 'flex', flexDirection: { xs: 'column', lg: 'row' }, gap: 4 }}>
-                <Box sx={{ flex: { xs: 1, lg: 1 } }}>
+              <div className="flex flex-col lg:flex-row gap-6">
+                <div className="flex-1 lg:w-1/3">
                   <ChannelBasicInfo 
                     channelData={analysisData.basic_details} 
                     themeMode={themeMode}
                   />
-                </Box>
-                <Box sx={{ flex: { xs: 1, lg: 2 } }}>
+                </div>
+                <div className="flex-1 lg:w-2/3">
                   {analysisData.predictions ? (
                     <PredictionCharts
                       predictions={analysisData.predictions}
@@ -422,102 +360,99 @@ export const AnalyzeChannel: React.FC = () => {
                     />
                   ) : (
                     <Card
-                      elevation={themeMode === 'dark' ? 4 : 2}
-                      sx={{
+                      className="rounded-2xl"
+                      style={{
                         background: themeMode === 'dark'
                           ? 'linear-gradient(145deg, #121432 0%, #1A1F45 100%)'
                           : 'linear-gradient(145deg, #FFFFFF 0%, #F8FAFF 100%)',
-                        border: '1px solid',
-                        borderColor: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.15)' : 'rgba(0, 98, 255, 0.08)',
-                        borderRadius: 3,
+                        border: themeMode === 'dark' 
+                          ? '1px solid rgba(91, 141, 239, 0.15)' 
+                          : '1px solid rgba(0, 98, 255, 0.08)',
                       }}
                     >
-                      <CardContent sx={{ p: 4, textAlign: 'center' }}>
-                        <Typography variant="h6" color="text.secondary">
+                      <CardContent className="p-8 text-center">
+                        <p className="text-lg text-gray-600 dark:text-gray-400">
                           No prediction data available for this channel
-                        </Typography>
+                        </p>
                       </CardContent>
                     </Card>
                   )}
-                </Box>
-              </Box>
+                </div>
+              </div>
 
               {/* Topics and Keywords Row */}
-              <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, gap: 4 }}>
-                <Box sx={{ flex: 1 }}>
+              <div className="flex flex-col md:flex-row gap-6">
+                <div className="flex-1">
                   <TopicWordCloud 
                     topics={analysisData.topic_categories} 
                     themeMode={themeMode}
                   />
-                </Box>
-                <Box sx={{ flex: 1 }}>
+                </div>
+                <div className="flex-1">
                   <BrandingKeywords 
                     keywords={analysisData.branding_keywords} 
                     themeMode={themeMode}
                   />
-                </Box>
-              </Box>
+                </div>
+              </div>
 
               {/* Lookalike Channels */}
               {lookalikeData && (
-                <Box>
+                <div>
                   <LookalikeChannels 
                     lookalikeData={lookalikeData} 
                     themeMode={themeMode}
                     onChannelClick={handleLookalikeChannelClick}
                   />
-                </Box>
+                </div>
               )}
-            </Box>
-          </Box>
+            </div>
+          </div>
         )}
 
         {/* Download Dialog */}
         <Dialog
           open={downloadDialogOpen}
-          onClose={() => setDownloadDialogOpen(false)}
-          maxWidth="sm"
-          fullWidth
+          onOpenChange={setDownloadDialogOpen}
         >
-          <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            Download Analysis Report
-            <IconButton onClick={() => setDownloadDialogOpen(false)}>
-              <Close />
-            </IconButton>
-          </DialogTitle>
-          <DialogContent>
-            <Typography variant="body1" sx={{ mb: 3 }}>
-              Choose the format for your channel analysis report:
-            </Typography>
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle className="flex justify-between items-center">
+                Download Analysis Report
+                <button 
+                  onClick={() => setDownloadDialogOpen(false)}
+                  className="hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full p-1"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </DialogTitle>
+            </DialogHeader>
+            <div className="py-4">
+              <p className="mb-4">
+                Choose the format for your channel analysis report:
+              </p>
               <Button
-                variant="outlined"
-                startIcon={<PictureAsPdf />}
+                variant="outline"
                 onClick={generatePDFReport}
-                sx={{
-                  justifyContent: 'flex-start',
-                  p: 2,
-                  textTransform: 'none',
-                }}
+                className="w-full justify-start p-4 h-auto"
               >
-                <Box>
-                  <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
-                    PDF Report
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary">
+                <FileText className="w-5 h-5 mr-3" />
+                <div className="text-left">
+                  <p className="font-semibold">PDF Report</p>
+                  <p className="text-sm text-gray-600 dark:text-gray-400">
                     Complete analysis with charts and insights
-                  </Typography>
-                </Box>
+                  </p>
+                </div>
               </Button>
-            </Box>
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setDownloadDialogOpen(false)}>
+                Cancel
+              </Button>
+            </DialogFooter>
           </DialogContent>
-          <DialogActions>
-            <Button onClick={() => setDownloadDialogOpen(false)}>
-              Cancel
-            </Button>
-          </DialogActions>
         </Dialog>
-      </Container>
-    </Box>
+      </div>
+    </div>
   );
 };

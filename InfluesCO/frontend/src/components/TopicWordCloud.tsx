@@ -1,5 +1,5 @@
 import React from 'react';
-import { Box, Typography, Chip } from '@mui/material';
+import { Badge } from './ui/badge';
 
 interface TopicWordCloudProps {
   topics: Array<{ name: string; url: string }>;
@@ -21,66 +21,50 @@ export const TopicWordCloud: React.FC<TopicWordCloudProps> = ({ topics, themeMod
   };
 
   return (
-    <Box sx={{ 
-      p: 3, 
-      border: '1px solid',
-      borderColor: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.15)' : 'rgba(0, 98, 255, 0.08)',
-      borderRadius: 2,
-      background: themeMode === 'dark'
-        ? 'linear-gradient(145deg, #121432 0%, #1A1F45 100%)'
-        : 'linear-gradient(145deg, #FFFFFF 0%, #F8FAFF 100%)',
-    }}>
-      <Typography variant="h6" gutterBottom sx={{ fontWeight: 600, mb: 3 }}>
+    <div 
+      className="p-6 rounded-2xl border"
+      style={{
+        borderColor: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.15)' : 'rgba(0, 98, 255, 0.08)',
+        background: themeMode === 'dark'
+          ? 'linear-gradient(145deg, #121432 0%, #1A1F45 100%)'
+          : 'linear-gradient(145deg, #FFFFFF 0%, #F8FAFF 100%)',
+      }}
+    >
+      <h3 className="text-xl font-semibold mb-4">
         Topic Categories
-      </Typography>
+      </h3>
       
       {topics.length > 0 ? (
-        <Box sx={{ 
-          display: 'flex', 
-          flexWrap: 'wrap', 
-          gap: 2, 
-          justifyContent: 'center',
-          alignItems: 'center',
-          minHeight: 120,
-        }}>
+        <div className="flex flex-wrap gap-3 justify-center items-center min-h-[120px]">
           {topics.map((topic, index) => (
-            <Chip
+            <a
               key={index}
-              label={topic.name}
-              component="a"
               href={topic.url}
               target="_blank"
               rel="noopener noreferrer"
-              clickable
-              sx={{
-                fontSize: getRandomSize(),
-                fontWeight: 600,
-                bgcolor: getRandomColor(),
-                color: 'white',
-                padding: '8px 16px',
-                transition: 'all 0.3s ease',
-                '&:hover': {
-                  transform: 'scale(1.1)',
-                  boxShadow: '0 4px 12px rgba(0, 0, 0, 0.2)',
-                },
-                textDecoration: 'none',
-              }}
-            />
+              className="no-underline"
+            >
+              <Badge
+                className="font-semibold px-4 py-2 transition-all hover:scale-110 cursor-pointer"
+                style={{
+                  fontSize: getRandomSize(),
+                  backgroundColor: getRandomColor(),
+                  color: 'white',
+                  boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
+                }}
+              >
+                {topic.name}
+              </Badge>
+            </a>
           ))}
-        </Box>
+        </div>
       ) : (
-        <Box sx={{ 
-          display: 'flex', 
-          justifyContent: 'center', 
-          alignItems: 'center', 
-          minHeight: 120,
-          color: 'text.secondary'
-        }}>
-          <Typography variant="body2">
+        <div className="flex justify-center items-center min-h-[120px]">
+          <p className="text-sm text-gray-600 dark:text-gray-400">
             No topic categories available
-          </Typography>
-        </Box>
+          </p>
+        </div>
       )}
-    </Box>
+    </div>
   );
 };

@@ -1,7 +1,7 @@
 name:  Daily Channel Metrics Update
 
 on:
-  # Schedule to run every day at 21:30 UTC (around 3:00 AM in Sri Lanka)
+  # Schedule to run every day at 21:30 UTC - around 3:00 AM in Sri Lanka
   schedule:
     - cron: '30 21 * * *'
   
@@ -11,7 +11,6 @@ jobs:
   run-daily-updates:
     runs-on: ubuntu-latest
 
-    # Set the working directory to the 'pipelines' folder for all steps
     defaults:
       run:
         working-directory: ./pipelines 
@@ -29,7 +28,6 @@ jobs:
         run: pip install -r requirements.txt
       
       - name: 4. Run the daily update script
-        # Provide the secrets to the script as environment variables
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
           MONGO_CONNECTION_STRING: ${{ secrets.MONGO_CONNECTION_STRING }}

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
   Menu as MenuIcon,
   LayoutDashboard,
@@ -36,8 +36,33 @@ export const Navbar: React.FC = () => {
   const { user, logout } = useAuth();
   const { theme, toggleTheme } = useThemeContext();
   const navigate = useNavigate();
+  const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  
+  const isHomePage = location.pathname === '/';
+
+  // Handle scroll for navbar visibility on home page
+  useEffect(() => {
+    if (!isHomePage) {
+      setScrollProgress(1);
+      return;
+    }
+
+    const handleScroll = () => {
+      const heroHeight = window.innerHeight;
+      const scrollY = window.scrollY;
+      
+      // Calculate progress: 0 at top, 1 when fully scrolled past hero
+      const progress = Math.min(scrollY / heroHeight, 1);
+      setScrollProgress(progress);
+    };
+
+    handleScroll(); // Initial check
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [isHomePage]);
 
   // Handle responsive breakpoints
   useEffect(() => {
@@ -77,8 +102,11 @@ export const Navbar: React.FC = () => {
   return (
     <>
       <nav 
-        className="sticky top-0 z-50 transition-all duration-300"
+        className={`${isHomePage ? 'fixed' : 'sticky'} top-0 left-0 right-0 z-50 transition-all duration-300`}
         style={{
+          opacity: isHomePage ? scrollProgress : 1,
+          transform: isHomePage ? `translateY(${scrollProgress < 0.1 ? '-100%' : '0'})` : 'none',
+          pointerEvents: isHomePage && scrollProgress < 0.1 ? 'none' : 'auto',
           background: theme === 'dark'
             ? 'linear-gradient(135deg, rgba(15,15,30,0.95) 0%, rgba(25,25,45,0.9) 100%)'
             : 'linear-gradient(135deg, rgba(255,255,255,0.98) 0%, rgba(248,251,255,0.95) 100%)',

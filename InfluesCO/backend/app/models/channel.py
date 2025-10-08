@@ -1,5 +1,5 @@
 from beanie import Document
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 from typing import Optional, List, Dict, Any
 from datetime import datetime
 from enum import Enum
@@ -44,13 +44,13 @@ class Statistics(BaseModel):
 
 
 class TopicDetails(BaseModel):
-    topicIds: List[str]
-    topicCategories: List[str]
+    topicIds: Optional[List[str]] = None
+    topicCategories: Optional[List[str]] = None
 
 
 class BrandingChannel(BaseModel):
     title: str
-    description: str
+    description: Optional[str] = None
     keywords: Optional[str] = None
     unsubscribedTrailer: Optional[str] = None
     country: Optional[str] = None
@@ -109,11 +109,15 @@ class PredictionData(BaseModel):
 
 
 class ModelParams(BaseModel):
+    model_config = ConfigDict(protected_namespaces=())
+    
     order: List[int]
     seasonal_order: List[int]
 
 
 class ChannelPrediction(Document):
+    model_config = ConfigDict(protected_namespaces=())
+    
     channel_id: str
     forecast_period_days: int
     generated_at: str
@@ -140,6 +144,8 @@ class ChannelBasicDetails(BaseModel):
 
 
 class ChannelPredictions(BaseModel):
+    model_config = ConfigDict(protected_namespaces=())
+    
     subscriber_growth: List[PredictionData]
     view_count_growth: List[PredictionData]
     forecast_period_days: int

@@ -1,52 +1,28 @@
 import React, { useState } from 'react';
 import {
-  Box,
-  Container,
-  Typography,
-  Card,
-  CardContent,
-  Button,
-  Grid,
-  Avatar,
-  Chip,
-  List,
-  ListItem,
-  ListItemIcon,
-  ListItemText,
-  LinearProgress,
-  Paper,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  IconButton,
-  Menu,
-  MenuItem,
-  Alert,
-  Divider,
-} from '@mui/material';
-import {
-  People,
-  Campaign,
-  Analytics,
+  Users,
+  Megaphone,
+  BarChart3,
   Settings,
   CheckCircle,
   TrendingUp,
-  Storage,
-  Security,
-  Api,
-  MoreVert,
+  Database,
+  Shield,
+  Server,
+  MoreVertical,
   Edit,
-  Delete,
-  Visibility,
-  PersonAdd,
-  VideoCall,
-  Assessment,
-} from '@mui/icons-material';
+  Trash2,
+  Eye,
+  UserPlus,
+  Video,
+  Activity,
+} from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useThemeContext } from '../contexts/ThemeContext';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 
 interface MetricCardProps {
   title: string;
@@ -57,48 +33,48 @@ interface MetricCardProps {
   trend?: number;
 }
 
-const MetricCard: React.FC<MetricCardProps> = ({ title, value, subtitle, icon, color, trend }) => (
-  <Card
-    sx={{
-      height: '100%',
-      borderRadius: 3,
-      border: '1px solid',
-      borderColor: 'divider',
-      transition: 'all 0.3s ease',
-      '&:hover': {
-        transform: 'translateY(-4px)',
-        boxShadow: '0 12px 24px rgba(0,0,0,0.1)',
-      },
-    }}
-  >
-    <CardContent sx={{ p: 3 }}>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2 }}>
-        <Box>
-          <Typography variant="h6" color="text.secondary" gutterBottom>
-            {title}
-          </Typography>
-          <Typography variant="h3" component="div" sx={{ fontWeight: 700, color: `${color}.main`, mb: 1 }}>
-            {value}
-          </Typography>
-          {trend && (
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-              <TrendingUp sx={{ fontSize: 16, color: trend > 0 ? 'success.main' : 'error.main' }} />
-              <Typography variant="body2" color={trend > 0 ? 'success.main' : 'error.main'}>
-                {trend > 0 ? '+' : ''}{trend}% from last month
-              </Typography>
-            </Box>
-          )}
-        </Box>
-        <Box sx={{ color: `${color}.main` }}>
-          {icon}
-        </Box>
-      </Box>
-      <Typography variant="body2" color="text.secondary">
-        {subtitle}
-      </Typography>
-    </CardContent>
-  </Card>
-);
+const MetricCard: React.FC<MetricCardProps> = ({ title, value, subtitle, icon, color, trend }) => {
+  const colorClasses = {
+    primary: 'text-blue-600',
+    success: 'text-green-600',
+    warning: 'text-orange-600',
+    error: 'text-red-600',
+    info: 'text-cyan-600',
+  };
+
+  return (
+    <Card
+      className="h-full rounded-3xl border transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl"
+    >
+      <CardContent className="p-6">
+        <div className="flex justify-between items-start mb-4">
+          <div>
+            <p className="text-base text-gray-600 dark:text-gray-400 mb-2">
+              {title}
+            </p>
+            <h3 className={`text-4xl font-bold mb-2 ${colorClasses[color]}`}>
+              {value}
+            </h3>
+            {trend && (
+              <div className="flex items-center gap-2">
+                <TrendingUp className={`w-4 h-4 ${trend > 0 ? 'text-green-600' : 'text-red-600'}`} />
+                <span className={`text-sm ${trend > 0 ? 'text-green-600' : 'text-red-600'}`}>
+                  {trend > 0 ? '+' : ''}{trend}% from last month
+                </span>
+              </div>
+            )}
+          </div>
+          <div className={colorClasses[color]}>
+            {icon}
+          </div>
+        </div>
+        <p className="text-sm text-gray-600 dark:text-gray-400">
+          {subtitle}
+        </p>
+      </CardContent>
+    </Card>
+  );
+};
 
 interface RecentActivityItem {
   id: string;
@@ -117,7 +93,7 @@ const recentActivities: RecentActivityItem[] = [
     title: 'New Brand Registration',
     description: 'TechCorp LLC registered as a new brand',
     timestamp: '2 hours ago',
-    icon: <PersonAdd />,
+    icon: <UserPlus className="w-5 h-5" />,
     status: 'success',
   },
   {
@@ -126,7 +102,7 @@ const recentActivities: RecentActivityItem[] = [
     title: 'Database Backup Completed',
     description: 'Scheduled backup completed successfully',
     timestamp: '4 hours ago',
-    icon: <Storage />,
+    icon: <Database className="w-5 h-5" />,
     status: 'success',
   },
   {
@@ -135,7 +111,7 @@ const recentActivities: RecentActivityItem[] = [
     title: 'Campaign Analytics Updated',
     description: 'Monthly campaign performance metrics refreshed',
     timestamp: '6 hours ago',
-    icon: <Assessment />,
+    icon: <Activity className="w-5 h-5" />,
     status: 'info',
   },
 ];
@@ -168,447 +144,371 @@ export const AdminDashboard: React.FC = () => {
   };
 
   return (
-    <Box sx={{ 
-      minHeight: '100vh',
-      position: 'relative',
-      overflow: 'hidden',
-      '&::before': {
-        content: '""',
-        position: 'absolute',
-        top: '10%',
-        right: '5%',
-        width: '40%',
-        height: '60%',
-        background: themeMode === 'dark'
-          ? 'radial-gradient(circle, rgba(91, 141, 239, 0.08) 0%, rgba(91, 141, 239, 0) 70%)'
-          : 'radial-gradient(circle, rgba(0, 98, 255, 0.04) 0%, rgba(0, 98, 255, 0) 70%)',
-        zIndex: 0,
-        pointerEvents: 'none',
-      }
-    }}>
-      <Container maxWidth="xl" sx={{ py: 8, position: 'relative', zIndex: 1 }}>
+    <div className="min-h-screen relative overflow-hidden">
+      {/* Background gradient */}
+      <div 
+        className="absolute top-[10%] right-[5%] w-[40%] h-[60%] pointer-events-none z-0"
+        style={{
+          background: themeMode === 'dark'
+            ? 'radial-gradient(circle, rgba(91, 141, 239, 0.08) 0%, rgba(91, 141, 239, 0) 70%)'
+            : 'radial-gradient(circle, rgba(0, 98, 255, 0.04) 0%, rgba(0, 98, 255, 0) 70%)',
+        }}
+      />
+
+      <div className="container max-w-7xl mx-auto px-4 py-16 relative z-10">
         {/* Header Section */}
-        <Box sx={{ mb: 6, animation: 'fadeIn 0.8s ease-out' }}>
-          <Typography
-            variant="h2"
-            component="h1"
-            gutterBottom
-            sx={{
-              fontWeight: 700,
+        <div className="mb-12 animate-fadeIn">
+          <h1 
+            className="text-5xl font-bold mb-4"
+            style={{
               background: themeMode === 'dark'
                 ? 'linear-gradient(45deg, #ffffff 30%, #e3f2fd 90%)'
                 : 'linear-gradient(45deg, #1976d2 30%, #0d47a1 90%)',
               backgroundClip: 'text',
               WebkitBackgroundClip: 'text',
               WebkitTextFillColor: 'transparent',
-              mb: 2,
             }}
           >
             Admin Dashboard
-          </Typography>
-          <Typography
-            variant="h6"
-            color="text.secondary"
-            sx={{ mb: 2 }}
-          >
+          </h1>
+          <p className="text-xl text-gray-600 dark:text-gray-400 mb-4">
             Welcome back, {user?.full_name}! Here's what's happening with your platform.
-          </Typography>
+          </p>
           
-          <Alert severity="success" sx={{ maxWidth: '600px' }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-              <CheckCircle fontSize="small" />
-              <Typography variant="body2">
+          <Alert className="max-w-[600px] bg-green-50 border-green-200">
+            <div className="flex items-center gap-2">
+              <CheckCircle className="w-4 h-4 text-green-600" />
+              <AlertDescription className="text-green-800">
                 All systems are operational. Platform is running smoothly.
-              </Typography>
-            </Box>
+              </AlertDescription>
+            </div>
           </Alert>
-        </Box>
+        </div>
 
         {/* Metrics Cards */}
-        <Grid container spacing={3} sx={{ mb: 6 }}>
-          <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
-            <MetricCard
-              title="Total Brands"
-              value={247}
-              subtitle="Registered brand accounts"
-              icon={<People sx={{ fontSize: 40 }} />}
-              color="primary"
-              trend={12}
-            />
-          </Grid>
-          <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
-            <MetricCard
-              title="Influencers"
-              value="12.5K"
-              subtitle="YouTube creators in database"
-              icon={<VideoCall sx={{ fontSize: 40 }} />}
-              color="success"
-              trend={8}
-            />
-          </Grid>
-          <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
-            <MetricCard
-              title="Active Campaigns"
-              value={89}
-              subtitle="Currently running campaigns"
-              icon={<Campaign sx={{ fontSize: 40 }} />}
-              color="info"
-              trend={-3}
-            />
-          </Grid>
-          <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
-            <MetricCard
-              title="Revenue"
-              value="$24.5K"
-              subtitle="Monthly recurring revenue"
-              icon={<TrendingUp sx={{ fontSize: 40 }} />}
-              color="warning"
-              trend={15}
-            />
-          </Grid>
-        </Grid>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+          <MetricCard
+            title="Total Brands"
+            value={247}
+            subtitle="Registered brand accounts"
+            icon={<Users className="w-10 h-10" />}
+            color="primary"
+            trend={12}
+          />
+          <MetricCard
+            title="Influencers"
+            value="12.5K"
+            subtitle="YouTube creators in database"
+            icon={<Video className="w-10 h-10" />}
+            color="success"
+            trend={8}
+          />
+          <MetricCard
+            title="Active Campaigns"
+            value={89}
+            subtitle="Currently running campaigns"
+            icon={<Megaphone className="w-10 h-10" />}
+            color="info"
+            trend={-3}
+          />
+          <MetricCard
+            title="Revenue"
+            value="$24.5K"
+            subtitle="Monthly recurring revenue"
+            icon={<TrendingUp className="w-10 h-10" />}
+            color="warning"
+            trend={15}
+          />
+        </div>
 
-        <Grid container spacing={3}>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Admin Actions */}
-          <Grid size={{ xs: 12, lg: 4 }}>
-            <Card
-              sx={{
-                height: 'fit-content',
-                borderRadius: 3,
-                border: '1px solid',
-                borderColor: 'divider',
-              }}
-            >
-              <CardContent sx={{ p: 4 }}>
-                <Typography variant="h5" gutterBottom sx={{ fontWeight: 600, mb: 3 }}>
+          <div className="lg:col-span-4">
+            <Card className="rounded-3xl border">
+              <CardContent className="p-8">
+                <h2 className="text-2xl font-semibold mb-6">
                   Quick Actions
-                </Typography>
-                <List disablePadding>
-                  <ListItem disablePadding sx={{ mb: 1 }}>
-                    <Button
-                      fullWidth
-                      variant="outlined"
-                      startIcon={<People />}
-                      sx={{
-                        justifyContent: 'flex-start',
-                        p: 2,
-                        borderRadius: 2,
-                        textAlign: 'left',
-                      }}
-                    >
-                      <Box>
-                        <Typography variant="body1" sx={{ fontWeight: 600 }}>
-                          Manage Users
-                        </Typography>
-                        <Typography variant="body2" color="text.secondary">
-                          View and manage brand accounts
-                        </Typography>
-                      </Box>
-                    </Button>
-                  </ListItem>
-                  <ListItem disablePadding sx={{ mb: 1 }}>
-                    <Button
-                      fullWidth
-                      variant="outlined"
-                      startIcon={<VideoCall />}
-                      sx={{
-                        justifyContent: 'flex-start',
-                        p: 2,
-                        borderRadius: 2,
-                        textAlign: 'left',
-                      }}
-                    >
-                      <Box>
-                        <Typography variant="body1" sx={{ fontWeight: 600 }}>
-                          Manage Influencers
-                        </Typography>
-                        <Typography variant="body2" color="text.secondary">
-                          Add and update creator profiles
-                        </Typography>
-                      </Box>
-                    </Button>
-                  </ListItem>
-                  <ListItem disablePadding sx={{ mb: 1 }}>
-                    <Button
-                      fullWidth
-                      variant="outlined"
-                      startIcon={<Analytics />}
-                      sx={{
-                        justifyContent: 'flex-start',
-                        p: 2,
-                        borderRadius: 2,
-                        textAlign: 'left',
-                      }}
-                    >
-                      <Box>
-                        <Typography variant="body1" sx={{ fontWeight: 600 }}>
-                          Analytics
-                        </Typography>
-                        <Typography variant="body2" color="text.secondary">
-                          Platform usage and metrics
-                        </Typography>
-                      </Box>
-                    </Button>
-                  </ListItem>
-                  <ListItem disablePadding>
-                    <Button
-                      fullWidth
-                      variant="outlined"
-                      startIcon={<Settings />}
-                      sx={{
-                        justifyContent: 'flex-start',
-                        p: 2,
-                        borderRadius: 2,
-                        textAlign: 'left',
-                      }}
-                    >
-                      <Box>
-                        <Typography variant="body1" sx={{ fontWeight: 600 }}>
-                          System Settings
-                        </Typography>
-                        <Typography variant="body2" color="text.secondary">
-                          Configure platform settings
-                        </Typography>
-                      </Box>
-                    </Button>
-                  </ListItem>
-                </List>
+                </h2>
+                <div className="space-y-3">
+                  <Button
+                    variant="outline"
+                    className="w-full justify-start h-auto p-4 rounded-xl"
+                  >
+                    <Users className="w-5 h-5 mr-3 flex-shrink-0" />
+                    <div className="text-left">
+                      <p className="font-semibold text-base">
+                        Manage Users
+                      </p>
+                      <p className="text-sm text-gray-600 dark:text-gray-400 font-normal">
+                        View and manage brand accounts
+                      </p>
+                    </div>
+                  </Button>
+                  
+                  <Button
+                    variant="outline"
+                    className="w-full justify-start h-auto p-4 rounded-xl"
+                  >
+                    <Video className="w-5 h-5 mr-3 flex-shrink-0" />
+                    <div className="text-left">
+                      <p className="font-semibold text-base">
+                        Manage Influencers
+                      </p>
+                      <p className="text-sm text-gray-600 dark:text-gray-400 font-normal">
+                        Add and update creator profiles
+                      </p>
+                    </div>
+                  </Button>
+                  
+                  <Button
+                    variant="outline"
+                    className="w-full justify-start h-auto p-4 rounded-xl"
+                  >
+                    <BarChart3 className="w-5 h-5 mr-3 flex-shrink-0" />
+                    <div className="text-left">
+                      <p className="font-semibold text-base">
+                        Analytics
+                      </p>
+                      <p className="text-sm text-gray-600 dark:text-gray-400 font-normal">
+                        Platform usage and metrics
+                      </p>
+                    </div>
+                  </Button>
+                  
+                  <Button
+                    variant="outline"
+                    className="w-full justify-start h-auto p-4 rounded-xl"
+                  >
+                    <Settings className="w-5 h-5 mr-3 flex-shrink-0" />
+                    <div className="text-left">
+                      <p className="font-semibold text-base">
+                        System Settings
+                      </p>
+                      <p className="text-sm text-gray-600 dark:text-gray-400 font-normal">
+                        Configure platform settings
+                      </p>
+                    </div>
+                  </Button>
+                </div>
               </CardContent>
             </Card>
-          </Grid>
+          </div>
 
           {/* Recent Activity */}
-          <Grid size={{ xs: 12, lg: 8 }}>
-            <Card
-              sx={{
-                height: 'fit-content',
-                borderRadius: 3,
-                border: '1px solid',
-                borderColor: 'divider',
-              }}
-            >
-              <CardContent sx={{ p: 4 }}>
-                <Typography variant="h5" gutterBottom sx={{ fontWeight: 600, mb: 3 }}>
+          <div className="lg:col-span-8">
+            <Card className="rounded-3xl border">
+              <CardContent className="p-8">
+                <h2 className="text-2xl font-semibold mb-6">
                   Recent Activity
-                </Typography>
-                <List disablePadding>
+                </h2>
+                <div className="space-y-0">
                   {recentActivities.map((activity, index) => (
                     <React.Fragment key={activity.id}>
-                      <ListItem disablePadding sx={{ py: 2 }}>
-                        <ListItemIcon>
-                          <Avatar
-                            sx={{
-                              bgcolor: `${activity.status}.light`,
-                              color: `${activity.status}.main`,
-                              width: 40,
-                              height: 40,
-                            }}
-                          >
-                            {activity.icon}
-                          </Avatar>
-                        </ListItemIcon>
-                        <ListItemText
-                          primary={activity.title}
-                          secondary={
-                            <Box>
-                              <Typography variant="body2" color="text.secondary">
-                                {activity.description}
-                              </Typography>
-                              <Typography variant="caption" color="text.secondary">
-                                {activity.timestamp}
-                              </Typography>
-                            </Box>
-                          }
-                        />
-                        <Chip
-                          label={activity.type}
-                          size="small"
-                          variant="outlined"
-                          sx={{ textTransform: 'capitalize' }}
-                        />
-                      </ListItem>
-                      {index < recentActivities.length - 1 && <Divider />}
+                      <div className="flex items-start gap-4 py-4">
+                        <div 
+                          className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 ${
+                            activity.status === 'success' ? 'bg-green-100 text-green-600' :
+                            activity.status === 'warning' ? 'bg-orange-100 text-orange-600' :
+                            'bg-blue-100 text-blue-600'
+                          }`}
+                        >
+                          {activity.icon}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="font-medium text-base mb-1">
+                            {activity.title}
+                          </p>
+                          <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">
+                            {activity.description}
+                          </p>
+                          <p className="text-xs text-gray-500 dark:text-gray-500">
+                            {activity.timestamp}
+                          </p>
+                        </div>
+                        <Badge 
+                          variant="outline" 
+                          className="flex-shrink-0 capitalize"
+                        >
+                          {activity.type}
+                        </Badge>
+                      </div>
+                      {index < recentActivities.length - 1 && (
+                        <div className="border-b" />
+                      )}
                     </React.Fragment>
                   ))}
-                </List>
+                </div>
               </CardContent>
             </Card>
-          </Grid>
-        </Grid>
+          </div>
+        </div>
 
         {/* System Status */}
-        <Card sx={{ mt: 4, borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
-          <CardContent sx={{ p: 4 }}>
-            <Typography variant="h5" gutterBottom sx={{ fontWeight: 600, mb: 3 }}>
+        <Card className="mt-8 rounded-3xl border">
+          <CardContent className="p-8">
+            <h2 className="text-2xl font-semibold mb-6">
               System Status
-            </Typography>
-            <Grid container spacing={3}>
-              <Grid size={{ xs: 12, md: 4 }}>
-                <Paper
-                  elevation={0}
-                  sx={{
-                    p: 3,
-                    textAlign: 'center',
-                    backgroundColor: 'success.light',
-                    color: 'success.contrastText',
-                    borderRadius: 2,
-                  }}
-                >
-                  <Api sx={{ fontSize: 48, mb: 2 }} />
-                  <Typography variant="h6" gutterBottom sx={{ fontWeight: 600 }}>
-                    API Status
-                  </Typography>
-                  <Chip label="Online & Running" color="success" size="small" />
-                  <LinearProgress
-                    variant="determinate"
-                    value={100}
-                    sx={{ mt: 2, backgroundColor: 'success.dark' }}
-                  />
-                </Paper>
-              </Grid>
-              <Grid size={{ xs: 12, md: 4 }}>
-                <Paper
-                  elevation={0}
-                  sx={{
-                    p: 3,
-                    textAlign: 'center',
-                    backgroundColor: 'success.light',
-                    color: 'success.contrastText',
-                    borderRadius: 2,
-                  }}
-                >
-                  <Storage sx={{ fontSize: 48, mb: 2 }} />
-                  <Typography variant="h6" gutterBottom sx={{ fontWeight: 600 }}>
-                    Database
-                  </Typography>
-                  <Chip label="Connected" color="success" size="small" />
-                  <LinearProgress
-                    variant="determinate"
-                    value={95}
-                    sx={{ mt: 2, backgroundColor: 'success.dark' }}
-                  />
-                </Paper>
-              </Grid>
-              <Grid size={{ xs: 12, md: 4 }}>
-                <Paper
-                  elevation={0}
-                  sx={{
-                    p: 3,
-                    textAlign: 'center',
-                    backgroundColor: 'info.light',
-                    color: 'info.contrastText',
-                    borderRadius: 2,
-                  }}
-                >
-                  <Security sx={{ fontSize: 48, mb: 2 }} />
-                  <Typography variant="h6" gutterBottom sx={{ fontWeight: 600 }}>
-                    Security
-                  </Typography>
-                  <Chip label="JWT + OAuth Active" color="info" size="small" />
-                  <LinearProgress
-                    variant="determinate"
-                    value={100}
-                    sx={{ mt: 2, backgroundColor: 'info.dark' }}
-                  />
-                </Paper>
-              </Grid>
-            </Grid>
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div 
+                className="p-6 text-center rounded-2xl"
+                style={{ backgroundColor: 'rgba(34, 197, 94, 0.1)' }}
+              >
+                <Server className="w-12 h-12 mx-auto mb-4 text-green-600" />
+                <h3 className="text-lg font-semibold mb-2 text-green-900 dark:text-green-100">
+                  API Status
+                </h3>
+                <Badge className="bg-green-500 text-white hover:bg-green-600 mb-4">
+                  Online & Running
+                </Badge>
+                <div className="w-full bg-green-200 rounded-full h-2">
+                  <div className="bg-green-600 h-2 rounded-full" style={{ width: '100%' }}></div>
+                </div>
+              </div>
+              
+              <div 
+                className="p-6 text-center rounded-2xl"
+                style={{ backgroundColor: 'rgba(34, 197, 94, 0.1)' }}
+              >
+                <Database className="w-12 h-12 mx-auto mb-4 text-green-600" />
+                <h3 className="text-lg font-semibold mb-2 text-green-900 dark:text-green-100">
+                  Database
+                </h3>
+                <Badge className="bg-green-500 text-white hover:bg-green-600 mb-4">
+                  Connected
+                </Badge>
+                <div className="w-full bg-green-200 rounded-full h-2">
+                  <div className="bg-green-600 h-2 rounded-full" style={{ width: '95%' }}></div>
+                </div>
+              </div>
+              
+              <div 
+                className="p-6 text-center rounded-2xl"
+                style={{ backgroundColor: 'rgba(6, 182, 212, 0.1)' }}
+              >
+                <Shield className="w-12 h-12 mx-auto mb-4 text-cyan-600" />
+                <h3 className="text-lg font-semibold mb-2 text-cyan-900 dark:text-cyan-100">
+                  Security
+                </h3>
+                <Badge className="bg-cyan-500 text-white hover:bg-cyan-600 mb-4">
+                  JWT + OAuth Active
+                </Badge>
+                <div className="w-full bg-cyan-200 rounded-full h-2">
+                  <div className="bg-cyan-600 h-2 rounded-full" style={{ width: '100%' }}></div>
+                </div>
+              </div>
+            </div>
           </CardContent>
         </Card>
 
         {/* User Management Table */}
-        <Card sx={{ mt: 4, borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
-          <CardContent sx={{ p: 4 }}>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-              <Typography variant="h5" sx={{ fontWeight: 600 }}>
+        <Card className="mt-8 rounded-3xl border">
+          <CardContent className="p-8">
+            <div className="flex justify-between items-center mb-6">
+              <h2 className="text-2xl font-semibold">
                 Recent Users
-              </Typography>
-              <Button variant="contained" startIcon={<PersonAdd />} sx={{ borderRadius: 2 }}>
+              </h2>
+              <Button className="gap-2 rounded-xl">
+                <UserPlus className="w-4 h-4" />
                 Add User
               </Button>
-            </Box>
-            <TableContainer>
-              <Table>
-                <TableHead>
-                  <TableRow>
-                    <TableCell>Name</TableCell>
-                    <TableCell>Email</TableCell>
-                    <TableCell>Role</TableCell>
-                    <TableCell>Status</TableCell>
-                    <TableCell>Join Date</TableCell>
-                    <TableCell align="right">Actions</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {mockUsers.map((user) => (
-                    <TableRow key={user.id} hover>
-                      <TableCell>
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                          <Avatar sx={{ bgcolor: 'primary.main' }}>
-                            {user.name.charAt(0)}
-                          </Avatar>
-                          <Typography variant="body2" sx={{ fontWeight: 500 }}>
-                            {user.name}
-                          </Typography>
-                        </Box>
-                      </TableCell>
-                      <TableCell>{user.email}</TableCell>
-                      <TableCell>
-                        <Chip label={user.role} size="small" variant="outlined" />
-                      </TableCell>
-                      <TableCell>
-                        <Chip
-                          label={user.status}
-                          size="small"
-                          color={user.status === 'Active' ? 'success' : 'default'}
-                        />
-                      </TableCell>
-                      <TableCell>{new Date(user.joinDate).toLocaleDateString()}</TableCell>
-                      <TableCell align="right">
-                        <IconButton
-                          onClick={(e) => handleMenuClick(e, user.id)}
-                          size="small"
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr className="border-b">
+                    <th className="text-left py-3 px-4 font-semibold">Name</th>
+                    <th className="text-left py-3 px-4 font-semibold">Email</th>
+                    <th className="text-left py-3 px-4 font-semibold">Role</th>
+                    <th className="text-left py-3 px-4 font-semibold">Status</th>
+                    <th className="text-left py-3 px-4 font-semibold">Join Date</th>
+                    <th className="text-right py-3 px-4 font-semibold">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {mockUsers.map((mockUser) => (
+                    <tr key={mockUser.id} className="border-b hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+                      <td className="py-4 px-4">
+                        <div className="flex items-center gap-3">
+                          <div 
+                            className="w-10 h-10 rounded-full flex items-center justify-center text-white font-semibold"
+                            style={{ backgroundColor: '#1976d2' }}
+                          >
+                            {mockUser.name.charAt(0)}
+                          </div>
+                          <span className="font-medium">{mockUser.name}</span>
+                        </div>
+                      </td>
+                      <td className="py-4 px-4">{mockUser.email}</td>
+                      <td className="py-4 px-4">
+                        <Badge variant="outline">{mockUser.role}</Badge>
+                      </td>
+                      <td className="py-4 px-4">
+                        <Badge 
+                          className={mockUser.status === 'Active' 
+                            ? 'bg-green-500 text-white hover:bg-green-600' 
+                            : 'bg-gray-500 text-white hover:bg-gray-600'
+                          }
                         >
-                          <MoreVert />
-                        </IconButton>
-                      </TableCell>
-                    </TableRow>
+                          {mockUser.status}
+                        </Badge>
+                      </td>
+                      <td className="py-4 px-4">{new Date(mockUser.joinDate).toLocaleDateString()}</td>
+                      <td className="py-4 px-4 text-right">
+                        <button
+                          onClick={(e) => handleMenuClick(e, mockUser.id)}
+                          className="p-2 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-lg transition-colors"
+                        >
+                          <MoreVertical className="w-4 h-4" />
+                        </button>
+                      </td>
+                    </tr>
                   ))}
-                </TableBody>
-              </Table>
-            </TableContainer>
+                </tbody>
+              </table>
+            </div>
           </CardContent>
         </Card>
 
         {/* Action Menu */}
-        <Menu
-          anchorEl={anchorEl}
-          open={Boolean(anchorEl)}
-          onClose={handleMenuClose}
-          PaperProps={{
-            sx: { borderRadius: 2, minWidth: 150 }
-          }}
-        >
-          <MenuItem onClick={() => handleUserAction('view')}>
-            <ListItemIcon>
-              <Visibility fontSize="small" />
-            </ListItemIcon>
-            <ListItemText>View</ListItemText>
-          </MenuItem>
-          <MenuItem onClick={() => handleUserAction('edit')}>
-            <ListItemIcon>
-              <Edit fontSize="small" />
-            </ListItemIcon>
-            <ListItemText>Edit</ListItemText>
-          </MenuItem>
-          <MenuItem onClick={() => handleUserAction('delete')} sx={{ color: 'error.main' }}>
-            <ListItemIcon>
-              <Delete fontSize="small" sx={{ color: 'error.main' }} />
-            </ListItemIcon>
-            <ListItemText>Delete</ListItemText>
-          </MenuItem>
-        </Menu>
-      </Container>
-    </Box>
+        {anchorEl && (
+          <div 
+            className="fixed inset-0 z-50"
+            onClick={handleMenuClose}
+          >
+            <div 
+              className="absolute bg-white dark:bg-gray-800 rounded-xl shadow-xl border py-2 min-w-[150px]"
+              style={{
+                top: anchorEl.getBoundingClientRect().bottom + 5,
+                left: anchorEl.getBoundingClientRect().left - 100,
+              }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button
+                onClick={() => handleUserAction('view')}
+                className="w-full flex items-center gap-3 px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+              >
+                <Eye className="w-4 h-4" />
+                <span>View</span>
+              </button>
+              <button
+                onClick={() => handleUserAction('edit')}
+                className="w-full flex items-center gap-3 px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+              >
+                <Edit className="w-4 h-4" />
+                <span>Edit</span>
+              </button>
+              <button
+                onClick={() => handleUserAction('delete')}
+                className="w-full flex items-center gap-3 px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors text-red-600"
+              >
+                <Trash2 className="w-4 h-4" />
+                <span>Delete</span>
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
   );
 };

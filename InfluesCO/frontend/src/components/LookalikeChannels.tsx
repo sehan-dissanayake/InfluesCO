@@ -128,7 +128,7 @@ export const LookalikeChannels: React.FC<LookalikeChannelsProps> = ({
                 
                 <Grid container spacing={2}>
                   {(showAll ? channelsByTier[tier] : channelsByTier[tier].slice(0, 3)).map((channel) => (
-                    <Grid size={{ xs: 12, sm: 6, md: 4 }} key={channel.channel_id}>
+                    <Grid xs={12} sm={6} md={4} key={channel.channel_id}>
                       <Card
                         elevation={1}
                         sx={{

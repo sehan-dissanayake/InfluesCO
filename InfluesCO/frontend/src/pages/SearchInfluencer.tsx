@@ -253,7 +253,7 @@ export const SearchInfluencer: React.FC = () => {
                 : 'rgba(0, 98, 255, 0.05)',
             }}
           >
-            <Search className="w-15 h-15 mx-auto mb-4 text-muted-foreground" />
+            <Search className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
             <h3 className="text-xl font-semibold mb-2">No search yet</h3>
             <p className="text-sm text-muted-foreground">
               Enter your brand description above to find relevant influencers.
@@ -274,7 +274,7 @@ export const SearchInfluencer: React.FC = () => {
                 : 'rgba(0, 98, 255, 0.05)',
             }}
           >
-            <TrendingUp className="w-15 h-15 mx-auto mb-4 text-muted-foreground" />
+            <TrendingUp className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
             <h3 className="text-xl font-semibold mb-2">No results found</h3>
             <p className="text-sm text-muted-foreground">
               Try adjusting your description or search criteria.

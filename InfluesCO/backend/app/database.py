@@ -35,7 +35,15 @@ class Database:
             # Initialize Postgres pool if DSN provided
             postgres_dsn = settings.effective_postgres_dsn
             if postgres_dsn:
-                cls.pg_pool = ConnectionPool(postgres_dsn, max_size=5)
+                cls.pg_pool = ConnectionPool(
+                    postgres_dsn,
+                    min_size=1,
+                    max_size=10,
+                    max_idle=300,  # Close connections idle for 5 minutes
+                    max_lifetime=1800,  # Recycle connections after 30 minutes
+                    timeout=30,  # Connection acquisition timeout
+                    check=ConnectionPool.check_connection,  # Check connection health
+                )
                 logger.info("Postgres connection pool initialized")
             else:
                 logger.warning("POSTGRES_DSN not set; Postgres features disabled")

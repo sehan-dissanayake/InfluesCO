@@ -71,7 +71,7 @@ export const BrandDashboard: React.FC = () => {
           >
             <CardContent className="p-8 text-center">
               <Avatar
-                className="w-15 h-15 mx-auto mb-4"
+                className="w-16 h-16 mx-auto mb-4"
                 style={{
                   background: themeMode === 'dark'
                     ? 'linear-gradient(135deg, #5B8DEF 0%, #6366F1 100%)'
@@ -114,7 +114,7 @@ export const BrandDashboard: React.FC = () => {
           >
             <CardContent className="p-8 text-center">
               <Avatar
-                className="w-15 h-15 mx-auto mb-4"
+                className="w-16 h-16 mx-auto mb-4"
                 style={{
                   background: themeMode === 'dark'
                     ? 'linear-gradient(135deg, #5B8DEF 0%, #6366F1 100%)'
@@ -150,7 +150,7 @@ export const BrandDashboard: React.FC = () => {
           >
             <CardContent className="p-8 text-center">
               <Avatar
-                className="w-15 h-15 mx-auto mb-4"
+                className="w-16 h-16 mx-auto mb-4"
                 style={{
                   background: themeMode === 'dark'
                     ? 'linear-gradient(135deg, #5B8DEF 0%, #6366F1 100%)'
@@ -353,7 +353,7 @@ export const BrandDashboard: React.FC = () => {
                 }}
               >
                 <Avatar
-                  className="w-15 h-15 mb-4"
+                  className="w-16 h-16 mb-4"
                   style={{
                     background: themeMode === 'dark'
                       ? 'linear-gradient(135deg, #5B8DEF 0%, #6366F1 100%)'
@@ -388,7 +388,7 @@ export const BrandDashboard: React.FC = () => {
                 }}
               >
                 <Avatar
-                  className="w-15 h-15 mb-4"
+                  className="w-16 h-16 mb-4"
                   style={{
                     background: themeMode === 'dark'
                       ? 'linear-gradient(135deg, #4CAF50 0%, #66BB6A 100%)'
@@ -421,7 +421,7 @@ export const BrandDashboard: React.FC = () => {
                 }}
               >
                 <Avatar
-                  className="w-15 h-15 mb-4"
+                  className="w-16 h-16 mb-4"
                   style={{
                     background: themeMode === 'dark'
                       ? 'linear-gradient(135deg, #9C27B0 0%, #BA68C8 100%)'

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Link, Navigate } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 import { Mail, Lock, Eye, EyeOff, ShieldCheck, ArrowRight } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useThemeContext } from '../contexts/ThemeContext';
@@ -28,6 +28,7 @@ export const BrandLogin: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [isLoaded, setIsLoaded] = useState(false);
+  const [isExiting, setIsExiting] = useState(false);
 
   // Initialize form with react-hook-form
   const form = useForm<LoginFormValues>({
@@ -75,8 +76,17 @@ export const BrandLogin: React.FC = () => {
     setShowPassword(!showPassword);
   };
 
+  const handleNavigation = (path: string) => {
+    setIsExiting(true);
+    setTimeout(() => {
+      window.location.href = path;
+    }, 300);
+  };
+
   return (
-    <div className="h-screen flex flex-col lg:flex-row overflow-hidden">
+    <div className={`h-screen flex flex-col lg:flex-row overflow-hidden transition-all duration-500 ${
+      isExiting ? 'animate-page-fade-out' : 'animate-page-fade-in'
+    }`}>
       {/* Left Panel - Visual Experience */}
       <div className="relative lg:w-1/2 xl:w-2/5 h-48 lg:h-screen">
         {/* Background Image with Ken Burns Effect */}
@@ -285,13 +295,13 @@ export const BrandLogin: React.FC = () => {
               <div className="mt-6 text-center">
                 <p className="text-xs" style={{ color: themeMode === 'dark' ? '#9CA3AF' : '#6B7280' }}>
                   Don't have an account?{' '}
-                  <Link
-                    to="/brand/register"
+                  <button
+                    onClick={() => handleNavigation('/brand/register')}
                     className="font-semibold transition-all duration-200 hover:underline"
                     style={{ color: themeMode === 'dark' ? '#5B8DEF' : '#0062FF' }}
                   >
                     Sign up here
-                  </Link>
+                  </button>
                 </p>
               </div>
             </CardContent>
@@ -299,14 +309,14 @@ export const BrandLogin: React.FC = () => {
 
           {/* Admin Login Link */}
           <div className="text-center mt-6">
-            <Link
-              to="/admin/login"
+            <button
+              onClick={() => handleNavigation('/admin/login')}
               className="inline-flex items-center gap-2 text-xs transition-all duration-200 hover:opacity-80"
               style={{ color: themeMode === 'dark' ? '#9CA3AF' : '#6B7280' }}
             >
               <ShieldCheck className="w-3 h-3" />
               Admin? Login here
-            </Link>
+            </button>
           </div>
         </div>
       </div>

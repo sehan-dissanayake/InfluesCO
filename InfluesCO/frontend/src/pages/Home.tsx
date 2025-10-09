@@ -192,23 +192,23 @@ export const Home: React.FC = () => {
             
             {/* Hero Headline */}
             <motion.h1 
-              className="text-4xl md:text-5xl lg:text-6xl font-black mb-6 tracking-tight text-white leading-tight"
+              className="text-3xl md:text-4xl lg:text-5xl font-black mb-4 tracking-tight text-white leading-tight"
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 1.2, delay: 0.3, ease: "easeOut" }}
             >
-              <span className="block mb-2">Find the Perfect</span>
-              <span className="block bg-clip-text text-transparent bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 drop-shadow-2xl mb-2">
+              <span className="block mb-1">Find the Perfect</span>
+              <span className="block bg-clip-text text-transparent bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 drop-shadow-2xl mb-1">
                 Sri Lankan YouTubers
               </span>
-              <span className="block text-3xl md:text-4xl lg:text-5xl font-bold text-white/90">
+              <span className="block text-2xl md:text-3xl lg:text-4xl font-bold text-white/90">
                 for Your Brand
               </span>
             </motion.h1>
             
             {/* Hero Description */}
             <motion.p 
-              className="text-lg md:text-xl lg:text-2xl text-white/80 mb-8 max-w-3xl mx-auto leading-relaxed font-light"
+              className="text-base md:text-lg lg:text-xl text-white/80 mb-6 max-w-3xl mx-auto leading-relaxed font-light"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 1, delay: 0.5, ease: "easeOut" }}
@@ -219,7 +219,7 @@ export const Home: React.FC = () => {
             
             {/* CTA Buttons */}
             <motion.div 
-              className="flex flex-col sm:flex-row gap-6 justify-center items-center mb-16"
+              className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-12"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.7, ease: "easeOut" }}
@@ -227,16 +227,16 @@ export const Home: React.FC = () => {
               <MotionButton 
                 asChild 
                 size="lg" 
-                className="group relative text-lg px-10 py-6 rounded-2xl bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold shadow-2xl hover:shadow-blue-500/25 transition-all duration-300 overflow-hidden"
+                className="group relative text-base px-8 py-4 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold shadow-2xl hover:shadow-blue-500/25 transition-all duration-300 overflow-hidden"
                 whileHover={{ 
                   scale: 1.05,
                   boxShadow: "0 20px 40px rgba(59, 130, 246, 0.3)"
                 }}
                 whileTap={{ scale: 0.98 }}
               >
-                <Link to="/brand/register" className="flex items-center gap-3 relative z-10">
+                <Link to="/brand/register" className="flex items-center gap-2 relative z-10">
                   <span>Start Free Trial</span>
-                  <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform duration-300" />
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-300" />
                 </Link>
               </MotionButton>
               
@@ -244,12 +244,12 @@ export const Home: React.FC = () => {
                 asChild 
                 variant="outline"
                 size="lg" 
-                className="text-lg px-10 py-6 rounded-2xl border-white/30 bg-white/10 backdrop-blur-xl text-white font-semibold hover:bg-white/20 transition-all duration-300"
+                className="text-base px-8 py-4 rounded-xl border-white/30 bg-white/10 backdrop-blur-xl text-white font-semibold hover:bg-white/20 transition-all duration-300"
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.98 }}
               >
-                <Link to="/brand/search-influencer" className="flex items-center gap-3">
-                  <Play className="w-5 h-5" />
+                <Link to="/brand/search-influencer" className="flex items-center gap-2">
+                  <Play className="w-4 h-4" />
                   <span>Watch Demo</span>
                 </Link>
               </MotionButton>
@@ -257,7 +257,7 @@ export const Home: React.FC = () => {
             
             {/* Trust Indicators */}
             <motion.div 
-              className="flex flex-wrap justify-center gap-8 mb-24"
+              className="flex flex-wrap justify-center gap-6 mb-20"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.8, delay: 1 }}
@@ -267,13 +267,13 @@ export const Home: React.FC = () => {
                 return (
                   <motion.div 
                     key={index}
-                    className="flex items-center gap-3 text-white/70"
+                    className="flex items-center gap-2 text-white/70"
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.5, delay: 1.1 + index * 0.1 }}
                   >
-                    <Icon className="w-5 h-5 text-white/50" />
-                    <div className="text-sm">
+                    <Icon className="w-4 h-4 text-white/50" />
+                    <div className="text-xs">
                       <div className="font-medium">{signal.text}</div>
                       <div className="text-xs text-white/50">{signal.subtext}</div>
                     </div>
@@ -309,7 +309,7 @@ export const Home: React.FC = () => {
       </section>
 
       {/* Premium Features Section */}
-      <section className="py-32 relative overflow-hidden">
+      <section className="py-24 relative overflow-hidden">
         {/* Sophisticated Background */}
         <div className="absolute inset-0 bg-gradient-to-b from-background via-background/98 to-background/95" />
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(59,130,246,0.03),transparent_50%)]" />
@@ -321,7 +321,7 @@ export const Home: React.FC = () => {
         <div className="container mx-auto px-6 max-w-7xl relative z-10">
           {/* Section Header */}
           <motion.div 
-            className="text-center mb-20"
+            className="text-center mb-16"
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease: "easeOut" }}
@@ -343,7 +343,7 @@ export const Home: React.FC = () => {
             </motion.div>
             
             <motion.h2 
-              className="text-5xl md:text-6xl lg:text-7xl font-black mb-8 tracking-tight"
+              className="text-4xl md:text-5xl lg:text-6xl font-black mb-6 tracking-tight"
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.3 }}
@@ -356,7 +356,7 @@ export const Home: React.FC = () => {
             </motion.h2>
             
             <motion.p 
-              className="text-xl md:text-2xl text-muted-foreground max-w-4xl mx-auto leading-relaxed"
+              className="text-lg md:text-xl text-muted-foreground max-w-4xl mx-auto leading-relaxed"
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.4 }}
@@ -387,14 +387,14 @@ export const Home: React.FC = () => {
                   {/* Card Background Pattern */}
                   <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(255,255,255,0.1),transparent_70%)] opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                   
-                  <CardContent className="relative p-8">
+                  <CardContent className="relative p-6">
                     {/* Icon Container */}
                     <motion.div 
-                      className={`h-16 w-16 rounded-2xl bg-gradient-to-br ${feature.iconGradient} flex items-center justify-center mb-6 shadow-lg`}
+                      className={`h-14 w-14 rounded-xl bg-gradient-to-br ${feature.iconGradient} flex items-center justify-center mb-4 shadow-lg`}
                       whileHover={{ rotate: 5, scale: 1.1 }}
                       transition={{ duration: 0.3 }}
                     >
-                      <Icon className="h-8 w-8 text-white" />
+                      <Icon className="h-7 w-7 text-white" />
                     </motion.div>
                     
                     {/* Stats Badge */}
@@ -405,11 +405,11 @@ export const Home: React.FC = () => {
                       </span>
                     </div>
                     
-                    <h3 className="text-2xl font-bold mb-4 text-foreground group-hover:text-primary transition-colors duration-300">
+                    <h3 className="text-xl font-bold mb-3 text-foreground group-hover:text-primary transition-colors duration-300">
                       {feature.title}
                     </h3>
                     
-                    <p className="text-muted-foreground leading-relaxed mb-6">
+                    <p className="text-muted-foreground leading-relaxed mb-4">
                       {feature.description}
                     </p>
                     
@@ -430,7 +430,7 @@ export const Home: React.FC = () => {
       </section>
 
       {/* Interactive Analytics Section */}
-      <section className="py-32 relative overflow-hidden bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
+      <section className="py-24 relative overflow-hidden bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
         {/* Dynamic Background */}
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(59,130,246,0.1),transparent_50%)]" />
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_80%,rgba(139,92,246,0.1),transparent_50%)]" />
@@ -480,20 +480,20 @@ export const Home: React.FC = () => {
                   Real-Time Analytics
               </Badge>
               
-                <h2 className="text-5xl md:text-6xl font-black mb-8 text-white leading-tight">
+                <h2 className="text-4xl md:text-5xl font-black mb-6 text-white leading-tight">
                   <span className="block">Predictive</span>
                   <span className="block bg-clip-text text-transparent bg-gradient-to-r from-blue-400 via-purple-400 to-emerald-400">
                     Growth Analytics
                   </span>
               </h2>
               
-                <p className="text-xl text-white/80 mb-10 leading-relaxed">
+                <p className="text-lg text-white/80 mb-8 leading-relaxed">
                   Our advanced AI models analyze 50+ metrics to forecast creator growth with 94.2% accuracy, 
                   giving you unprecedented insights into the Sri Lankan creator ecosystem.
                 </p>
                 
                 {/* Feature List */}
-                <div className="space-y-6 mb-10">
+                <div className="space-y-4 mb-8">
                   {[
                     { 
                       icon: TrendingUp, 
@@ -528,12 +528,12 @@ export const Home: React.FC = () => {
                     transition={{ duration: 0.5, delay: index * 0.1 }}
                     viewport={{ once: true }}
                   >
-                      <div className={`h-12 w-12 rounded-xl bg-gradient-to-br from-slate-700 to-slate-800 border border-slate-600 flex items-center justify-center group-hover:scale-110 transition-transform duration-300`}>
-                        <item.icon className={`h-6 w-6 ${item.color}`} />
+                      <div className={`h-10 w-10 rounded-lg bg-gradient-to-br from-slate-700 to-slate-800 border border-slate-600 flex items-center justify-center group-hover:scale-110 transition-transform duration-300`}>
+                        <item.icon className={`h-5 w-5 ${item.color}`} />
                       </div>
                       <div>
-                        <h4 className="text-lg font-semibold text-white mb-1">{item.title}</h4>
-                        <p className="text-white/60">{item.desc}</p>
+                        <h4 className="text-base font-semibold text-white mb-1">{item.title}</h4>
+                        <p className="text-white/60 text-sm">{item.desc}</p>
                     </div>
                     </motion.div>
                 ))}
@@ -542,13 +542,13 @@ export const Home: React.FC = () => {
               <MotionButton 
                 asChild 
                 size="lg" 
-                  className="group bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white font-semibold px-8 py-4 rounded-xl shadow-2xl"
+                  className="group bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white font-semibold px-6 py-3 rounded-lg shadow-2xl"
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.98 }}
               >
-                  <Link to="/brand/search-influencer" className="flex items-center gap-3">
+                  <Link to="/brand/search-influencer" className="flex items-center gap-2">
                     <span>Explore Analytics</span>
-                    <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform duration-300" />
+                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-300" />
                 </Link>
               </MotionButton>
               </motion.div>
@@ -564,12 +564,12 @@ export const Home: React.FC = () => {
                 viewport={{ once: true }}
               >
                 {/* Main Chart Container */}
-                <div className="relative rounded-3xl border border-slate-700/50 bg-gradient-to-br from-slate-800/50 to-slate-900/50 backdrop-blur-xl overflow-hidden p-8 shadow-2xl">
+                <div className="relative rounded-2xl border border-slate-700/50 bg-gradient-to-br from-slate-800/50 to-slate-900/50 backdrop-blur-xl overflow-hidden p-6 shadow-2xl">
                   {/* Chart Header */}
-                  <div className="flex items-center justify-between mb-8">
+                  <div className="flex items-center justify-between mb-6">
                     <div>
-                      <h3 className="text-xl font-bold text-white">Growth Predictions</h3>
-                      <p className="text-white/60">Next 6 months forecast</p>
+                      <h3 className="text-lg font-bold text-white">Growth Predictions</h3>
+                      <p className="text-white/60 text-sm">Next 6 months forecast</p>
                     </div>
                     <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-green-500/20 border border-green-500/30">
                       <div className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
@@ -578,7 +578,7 @@ export const Home: React.FC = () => {
                   </div>
                   
                   {/* Mock Chart */}
-                  <div className="relative h-64 mb-6">
+                  <div className="relative h-48 mb-4">
                     <div className="absolute inset-0 bg-gradient-to-r from-blue-500/10 to-purple-500/10 rounded-xl" />
                     <div className="relative h-full flex items-end justify-between px-4">
                       {[65, 72, 68, 85, 78, 92, 88, 95].map((height, index) => (
@@ -612,14 +612,14 @@ export const Home: React.FC = () => {
                   </div>
                   
                   {/* Stats Grid */}
-                  <div className="grid grid-cols-2 gap-4 mt-8">
-                    <div className="bg-slate-700/30 rounded-xl p-4 border border-slate-600/30">
-                      <div className="text-2xl font-bold text-white">94.2%</div>
-                      <div className="text-sm text-white/60">Accuracy Rate</div>
+                  <div className="grid grid-cols-2 gap-3 mt-6">
+                    <div className="bg-slate-700/30 rounded-lg p-3 border border-slate-600/30">
+                      <div className="text-xl font-bold text-white">94.2%</div>
+                      <div className="text-xs text-white/60">Accuracy Rate</div>
                     </div>
-                    <div className="bg-slate-700/30 rounded-xl p-4 border border-slate-600/30">
-                      <div className="text-2xl font-bold text-white">1,247</div>
-                      <div className="text-sm text-white/60">Channels Analyzed</div>
+                    <div className="bg-slate-700/30 rounded-lg p-3 border border-slate-600/30">
+                      <div className="text-xl font-bold text-white">1,247</div>
+                      <div className="text-xs text-white/60">Channels Analyzed</div>
                     </div>
                   </div>
                 </div>

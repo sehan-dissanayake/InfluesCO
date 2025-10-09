@@ -12,3 +12,4 @@ joblib
 huggingface_hub
 
 aiohttp
+numpy

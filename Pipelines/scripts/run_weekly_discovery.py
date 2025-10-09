@@ -291,11 +291,10 @@ async def main():
         logger.info(f"Embedding type: {type(embedding)}, length: {len(embedding) if hasattr(embedding, '__len__') else 'N/A'}")
         
         # Ensure embedding is properly shaped and typed for K-means prediction
-        # Convert to numpy array with explicit float64 dtype
-        embedding_np = np.array(embedding, dtype=np.float64).reshape(1, -1)
-        logger.info(f"Converted embedding shape: {embedding_np.shape}, dtype: {embedding_np.dtype}")
-        
+        # Convert to numpy array with explicit float32 dtype
+        embedding_np = np.array(embedding, dtype=np.float32).reshape(1, -1)
         cluster_id = kmeans_model.predict(embedding_np)[0]
+        logger.info(f"Converted embedding shape: {embedding_np.shape}, dtype: {embedding_np.dtype}")
         logger.info(f"Assigned cluster ID {cluster_id} to {channel_id}.")
 
         # 5. Store summary with cluster ID (Corrected and Explicit Version)

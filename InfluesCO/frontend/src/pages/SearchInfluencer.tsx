@@ -69,6 +69,7 @@ export const SearchInfluencer: React.FC = () => {
   const [loadingSavedSearches, setLoadingSavedSearches] = useState(false);
   const [autoSaving, setAutoSaving] = useState(false);
   const [lastSavedSearchId, setLastSavedSearchId] = useState<string | null>(null);
+  const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set());
 
   const categoryColors = {
     product: '#FF6B6B',
@@ -272,6 +273,19 @@ export const SearchInfluencer: React.FC = () => {
     setAnswers({});
     setItems([]);
     setError(null);
+    setExpandedItems(new Set());
+  };
+
+  const toggleExpanded = (channelId: string) => {
+    setExpandedItems(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(channelId)) {
+        newSet.delete(channelId);
+      } else {
+        newSet.add(channelId);
+      }
+      return newSet;
+    });
   };
 
   return (
@@ -658,9 +672,10 @@ export const SearchInfluencer: React.FC = () => {
               </div>
 
               {/* Results List */}
-              <div className="space-y-6">
+              <div className="space-y-4">
                 {items.map((item, index) => {
                   const isTopThree = index < 3;
+                  const isExpanded = expandedItems.has(item.channel_id);
                   return (
                     <motion.div
                       key={item.channel_id}
@@ -669,7 +684,7 @@ export const SearchInfluencer: React.FC = () => {
                       transition={{ duration: 0.5, delay: index * 0.1 }}
                     >
                       <Card
-                        className={`transition-all duration-300 hover:-translate-y-1 cursor-pointer ${
+                        className={`transition-all duration-300 hover:-translate-y-1 ${
                           isTopThree ? 'ring-2 ring-yellow-400/50 shadow-lg' : ''
                         }`}
                         style={{
@@ -689,129 +704,170 @@ export const SearchInfluencer: React.FC = () => {
                             ? '0 4px 6px rgba(0, 0, 0, 0.3)'
                             : '0 2px 4px rgba(0, 0, 0, 0.1)',
                         }}
-                        onClick={() => handleChannelAnalysis(item.channel_id)}
                       >
-                        <CardContent className="p-8">
-                          <div className="flex items-start gap-6">
+                        <CardContent className="p-6">
+                          {/* Main Content - Always Visible */}
+                          <div className="flex items-center gap-4">
                             {/* Channel Thumbnail */}
                             <div className="flex-shrink-0">
-                              <div className="w-20 h-20 rounded-xl overflow-hidden bg-muted">
+                              <div className="w-16 h-16 rounded-xl overflow-hidden bg-muted">
                                 <img 
                                   src={item.thumbnail_url || `https://yt3.ggpht.com/ytc/${item.channel_id}=s176-c-k-c0x00ffffff-no-rj`}
                                   alt={item.title}
                                   className="w-full h-full object-cover"
                                   onError={(e) => {
-                                    // Try alternative YouTube channel thumbnail format
                                     e.currentTarget.src = `https://yt3.ggpht.com/ytc/${item.channel_id}=s88-c-k-c0x00ffffff-no-rj`;
                                   }}
                                 />
                               </div>
                             </div>
 
-                            {/* Channel Info */}
+                            {/* Channel Name & Basic Info */}
                             <div className="flex-1 min-w-0">
-                              <div className="flex items-start justify-between mb-4">
-                                <div className="flex-1 min-w-0">
-                                  <div className="flex items-center gap-3 mb-2">
-                                    <h3 className="text-2xl font-bold text-foreground truncate">
-                                      {item.title || 'Untitled Channel'}
-                                    </h3>
-                                    {isTopThree && (
-                                      <Badge className="bg-yellow-500 text-white font-bold px-3 py-1">
-                                        <Star className="w-4 h-4 mr-1" />
-                                        Top {index + 1}
-                                      </Badge>
-                                    )}
-                                  </div>
-                                  <div className="flex items-center gap-4 mb-3">
-                                    <Badge className="font-semibold bg-green-500 text-white px-3 py-1">
-                                      {(item.similarity * 100).toFixed(1)}% match
-                                    </Badge>
-                                    <span className="text-sm text-muted-foreground">
-                                      #{index + 1} Match
-                                    </span>
-                                  </div>
-                                </div>
+                              <div className="flex items-center gap-3 mb-2">
+                                <h3 className="text-xl font-bold text-foreground truncate">
+                                  {item.title || 'Untitled Channel'}
+                                </h3>
+                                {isTopThree && (
+                                  <Badge className="bg-yellow-500 text-white font-bold px-2 py-1 text-xs">
+                                    <Star className="w-3 h-3 mr-1" />
+                                    Top {index + 1}
+                                  </Badge>
+                                )}
                               </div>
-
-                              {/* Statistics */}
-                              <div className="flex gap-8 mb-6">
-                                <div className="flex items-center gap-3">
-                                  <div className="w-10 h-10 rounded-lg bg-blue-500/10 flex items-center justify-center">
-                                    <Users className="w-5 h-5 text-blue-500" />
-                                  </div>
-                                  <div>
-                                    <p className="text-lg font-bold text-foreground">
-                                      {Math.round(Math.exp(item.subscriber_count)).toLocaleString()}
-                                    </p>
-                                    <p className="text-xs text-muted-foreground">Subscribers</p>
-                                  </div>
-                                </div>
-                                <div className="flex items-center gap-3">
-                                  <div className="w-10 h-10 rounded-lg bg-purple-500/10 flex items-center justify-center">
-                                    <Eye className="w-5 h-5 text-purple-500" />
-                                  </div>
-                                  <div>
-                                    <p className="text-lg font-bold text-foreground">
-                                      {Math.round(Math.exp(item.view_count)).toLocaleString()}
-                                    </p>
-                                    <p className="text-xs text-muted-foreground">Views</p>
-                                  </div>
-                                </div>
-                              </div>
-
-                              {/* Description */}
-                              <p className="text-base text-muted-foreground mb-6 leading-relaxed">
-                                {item.description || 'No description available'}
-                              </p>
-
-                              {/* Topics */}
-                              {item.topics && item.topics.length > 0 && (
-                                <div className="mb-6">
-                                  <p className="text-sm font-semibold text-foreground flex items-center gap-2 mb-3">
-                                    <Hash className="w-4 h-4" />
-                                    Topics
-                                  </p>
-                                  <div className="flex flex-wrap gap-2">
-                                    {item.topics.slice(0, 6).map((topic) => (
-                                      <Badge
-                                        key={topic}
-                                        variant="outline"
-                                        className="text-sm px-3 py-1"
-                                        style={{
-                                          borderColor: themeMode === 'dark'
-                                            ? '#5B8DEF'
-                                            : '#0062FF',
-                                          color: themeMode === 'dark'
-                                            ? '#5B8DEF'
-                                            : '#0062FF',
-                                        }}
-                                      >
-                                        {topic}
-                                      </Badge>
-                                    ))}
-                                    {item.topics.length > 6 && (
-                                      <Badge
-                                        variant="secondary"
-                                        className="text-sm px-3 py-1"
-                                      >
-                                        +{item.topics.length - 6} more
-                                      </Badge>
-                                    )}
-                                  </div>
-                                </div>
-                              )}
-
-                              {/* Action Button */}
-                              <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                                  <BarChart3 className="w-4 h-4" />
-                                  <span>Click to view detailed analysis</span>
-                                </div>
-                                <ChevronRight className="w-6 h-6 text-muted-foreground" />
+                              <div className="flex items-center gap-4">
+                                <Badge className="font-semibold bg-green-500 text-white px-2 py-1 text-xs">
+                                  {(item.similarity * 100).toFixed(1)}% match
+                                </Badge>
+                                <span className="text-sm text-muted-foreground">
+                                  #{index + 1} Match
+                                </span>
                               </div>
                             </div>
+
+                            {/* Statistics */}
+                            <div className="flex gap-6">
+                              <div className="text-center">
+                                <div className="flex items-center gap-2 mb-1">
+                                  <Users className="w-4 h-4 text-blue-500" />
+                                  <p className="text-lg font-bold text-foreground">
+                                    {Math.round(Math.exp(item.subscriber_count)).toLocaleString()}
+                                  </p>
+                                </div>
+                                <p className="text-xs text-muted-foreground">Subscribers</p>
+                              </div>
+                              <div className="text-center">
+                                <div className="flex items-center gap-2 mb-1">
+                                  <Eye className="w-4 h-4 text-purple-500" />
+                                  <p className="text-lg font-bold text-foreground">
+                                    {Math.round(Math.exp(item.view_count)).toLocaleString()}
+                                  </p>
+                                </div>
+                                <p className="text-xs text-muted-foreground">Views</p>
+                              </div>
+                            </div>
+
+                            {/* Action Buttons */}
+                            <div className="flex items-center gap-2">
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  toggleExpanded(item.channel_id);
+                                }}
+                                className="flex items-center gap-2"
+                              >
+                                <ArrowRight 
+                                  className={`w-4 h-4 transition-transform duration-200 ${
+                                    isExpanded ? 'rotate-90' : ''
+                                  }`} 
+                                />
+                                {isExpanded ? 'Less' : 'More'}
+                              </Button>
+                              <Button
+                                size="sm"
+                                onClick={() => handleChannelAnalysis(item.channel_id)}
+                                className="flex items-center gap-2"
+                              >
+                                <BarChart3 className="w-4 h-4" />
+                                Analyze
+                              </Button>
+                            </div>
                           </div>
+
+                          {/* Expanded Content */}
+                          <AnimatePresence>
+                            {isExpanded && (
+                              <motion.div
+                                initial={{ opacity: 0, height: 0 }}
+                                animate={{ opacity: 1, height: 'auto' }}
+                                exit={{ opacity: 0, height: 0 }}
+                                transition={{ duration: 0.3 }}
+                                className="overflow-hidden"
+                              >
+                                <div className="mt-6 pt-6 border-t border-border/50">
+                                  {/* Description */}
+                                  <div className="mb-6">
+                                    <h4 className="text-sm font-semibold text-foreground mb-3">Description</h4>
+                                    <p className="text-sm text-muted-foreground leading-relaxed">
+                                      {item.description || 'No description available'}
+                                    </p>
+                                  </div>
+
+                                  {/* Topics */}
+                                  {item.topics && item.topics.length > 0 && (
+                                    <div className="mb-6">
+                                      <h4 className="text-sm font-semibold text-foreground flex items-center gap-2 mb-3">
+                                        <Hash className="w-4 h-4" />
+                                        Topics
+                                      </h4>
+                                      <div className="flex flex-wrap gap-2">
+                                        {item.topics.map((topic) => (
+                                          <Badge
+                                            key={topic}
+                                            variant="outline"
+                                            className="text-xs px-2 py-1"
+                                            style={{
+                                              borderColor: themeMode === 'dark'
+                                                ? '#5B8DEF'
+                                                : '#0062FF',
+                                              color: themeMode === 'dark'
+                                                ? '#5B8DEF'
+                                                : '#0062FF',
+                                            }}
+                                          >
+                                            {topic}
+                                          </Badge>
+                                        ))}
+                                      </div>
+                                    </div>
+                                  )}
+
+                                  {/* Tags */}
+                                  {item.tags && item.tags.length > 0 && (
+                                    <div>
+                                      <h4 className="text-sm font-semibold text-foreground flex items-center gap-2 mb-3">
+                                        <Hash className="w-4 h-4" />
+                                        Tags
+                                      </h4>
+                                      <div className="flex flex-wrap gap-2">
+                                        {item.tags.map((tag) => (
+                                          <Badge
+                                            key={tag}
+                                            variant="secondary"
+                                            className="text-xs px-2 py-1"
+                                          >
+                                            {tag}
+                                          </Badge>
+                                        ))}
+                                      </div>
+                                    </div>
+                                  )}
+                                </div>
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
                         </CardContent>
                       </Card>
                     </motion.div>

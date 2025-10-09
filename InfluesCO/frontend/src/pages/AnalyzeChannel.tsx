@@ -1,27 +1,176 @@
 import React, { useState } from 'react';
-import {
-  BarChart3,
-  Share,
-  ThumbsUp,
-  MessageCircle,
-  Youtube,
-  Instagram,
-  Twitter,
-  Play,
+import { 
+  BarChart3, 
+  Download, 
+  X, 
+  FileText, 
+  Loader2 
 } from 'lucide-react';
 import { useThemeContext } from '../contexts/ThemeContext';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Input } from '@/components/ui/input';
+import { Button } from '../components/ui/button';
+import { Input } from '../components/ui/input';
+import { Card, CardContent } from '../components/ui/card';
+import { Alert, AlertDescription } from '../components/ui/alert';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '../components/ui/dialog';
+import { channelService } from '../services/channelService';
+import type { 
+  ChannelAnalysisResponse, 
+  LookalikeChannelsResponse, 
+  BasicChannelInfo 
+} from '../services/channelService';
+import { ChannelBasicInfo } from '../components/ChannelBasicInfo';
+import { PredictionCharts } from '../components/PredictionCharts';
+import { TopicWordCloud } from '../components/TopicWordCloud';
+import { BrandingKeywords } from '../components/BrandingKeywords';
+import { LookalikeChannels } from '../components/LookalikeChannels';
+import toast from 'react-hot-toast';
 
 export const AnalyzeChannel: React.FC = () => {
   const { theme: themeMode } = useThemeContext();
-  const [channelUrl, setChannelUrl] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchResults, setSearchResults] = useState<BasicChannelInfo[]>([]);
+  const [selectedChannel, setSelectedChannel] = useState<BasicChannelInfo | null>(null);
+  const [analysisData, setAnalysisData] = useState<ChannelAnalysisResponse | null>(null);
+  const [lookalikeData, setLookalikeData] = useState<LookalikeChannelsResponse | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [downloadDialogOpen, setDownloadDialogOpen] = useState(false);
 
-  const handleAnalyze = () => {
-    // TODO: Implement channel analysis logic
-    console.log('Analyzing channel:', channelUrl);
+  // Helper function to filter out current channel from lookalike results
+  const filterCurrentChannelFromLookalikes = (
+    lookalikeResponse: LookalikeChannelsResponse, 
+    currentChannelId: string
+  ): LookalikeChannelsResponse => {
+    return {
+      ...lookalikeResponse,
+      channels: lookalikeResponse.channels.filter(
+        channel => channel.channel_id !== currentChannelId
+      )
+    };
+  };
+
+  const analyzeChannel = async (channelInfo: BasicChannelInfo) => {
+    try {
+      setSelectedChannel(channelInfo);
+      
+      // Get full analysis data
+      const analysis = await channelService.getChannelAnalysis(channelInfo.channel_id);
+      console.log('Analysis data received:', analysis);
+      setAnalysisData(analysis);
+
+      // Get lookalike channels if cluster_id is available
+      if (channelInfo.cluster_id) {
+        const lookalike = await channelService.getLookalikeChannels(
+          channelInfo.cluster_id
+        );
+        console.log('Lookalike data received:', lookalike);
+        
+        // Filter out current channel from lookalike results
+        const filteredLookalike = filterCurrentChannelFromLookalikes(lookalike, channelInfo.channel_id);
+        setLookalikeData(filteredLookalike);
+      } else {
+        console.log('No cluster_id available for lookalike channels');
+      }
+
+      toast.success('Channel analysis completed successfully!');
+      setError(null); // Clear any previous errors
+      
+    } catch (error) {
+      console.error('Analysis error:', error);
+      setError('Failed to analyze channel. Please try again.');
+      toast.error('Analysis failed. Please try again.');
+      throw error;
+    }
+  };
+
+  const handleAnalyzeChannel = async () => {
+    if (!searchQuery.trim()) {
+      toast.error('Please enter a channel name or URL');
+      return;
+    }
+
+    setLoading(true);
+    setError(null);
+    setAnalysisData(null);
+    setLookalikeData(null);
+
+    try {
+      // Check if it's a URL first
+      const channelId = channelService.extractChannelIdFromUrl(searchQuery);
+      
+      if (channelId) {
+        // Direct channel ID/URL - get basic info first, then analyze
+        const channelInfo = await channelService.getBasicChannelInfo(channelId);
+        await analyzeChannel(channelInfo);
+      } else {
+        // Channel name - use the new single endpoint
+        const analysis = await channelService.analyzeChannelByName(searchQuery);
+        console.log('Analysis data received:', analysis);
+        setAnalysisData(analysis);
+        
+        // Get lookalike channels if cluster_id is available
+        if (analysis.basic_details.cluster_id) {
+          const lookalike = await channelService.getLookalikeChannels(
+            analysis.basic_details.cluster_id
+          );
+          console.log('Lookalike data received:', lookalike);
+          
+          // Filter out current channel from lookalike results
+          const filteredLookalike = filterCurrentChannelFromLookalikes(lookalike, analysis.basic_details.channel_id);
+          setLookalikeData(filteredLookalike);
+        } else {
+          console.log('No cluster_id available for lookalike channels');
+        }
+
+        toast.success('Channel analysis completed successfully!');
+        setError(null);
+      }
+      
+    } catch (error) {
+      console.error('Search and analyze error:', error);
+      setError('Failed to find or analyze channel. Please try again.');
+      toast.error('Failed to find or analyze channel. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleChannelSelect = async (channelInfo: BasicChannelInfo) => {
+    setSelectedChannel(channelInfo);
+    setSearchResults([]);
+    setLoading(true);
+    await analyzeChannel(channelInfo);
+    setLoading(false);
+  };
+
+  const handleLookalikeChannelClick = (channelId: string) => {
+    const channel = lookalikeData?.channels.find(c => c.channel_id === channelId);
+    if (channel && lookalikeData) {
+      const basicInfo: BasicChannelInfo = {
+        channel_id: channel.channel_id,
+        title: channel.channel_name,
+        subscriber_count: channel.subscriber_count.toString(),
+        cluster_id: lookalikeData.cluster_id,
+        found_in_channels: true,
+        found_in_summaries: true,
+      };
+      handleChannelSelect(basicInfo);
+    }
+  };
+
+  const handleDownloadReport = () => {
+    setDownloadDialogOpen(true);
+  };
+
+  const generatePDFReport = () => {
+    toast.success('PDF download will be implemented with jsPDF library');
+    setDownloadDialogOpen(false);
   };
 
   return (
@@ -36,20 +185,20 @@ export const AnalyzeChannel: React.FC = () => {
         }}
       />
 
-      <div className="container max-w-6xl mx-auto px-4 py-16 relative z-10">
+      <div className="container mx-auto px-4 py-8 relative z-10 max-w-7xl">
         {/* Header Section */}
-        <div className="mb-12 animate-fadeIn">
-          <h1 className="text-4xl md:text-5xl font-bold mb-6">
-            Analyze Channel
+        <div className="mb-6 animate-fadeIn">
+          <h1 className="text-4xl md:text-5xl font-bold mb-3">
+            Channel Analysis
           </h1>
-          <p className="text-xl text-gray-600 dark:text-gray-400 max-w-[600px] leading-relaxed">
-            Get deep insights into influencer performance and audience demographics
+          <p className="text-lg text-gray-600 dark:text-gray-400 max-w-2xl leading-relaxed">
+            Get deep insights into YouTube channel performance, growth predictions, and discover similar channels
           </p>
         </div>
 
         {/* Search Section */}
-        <Card 
-          className="mb-12 shadow-2xl animate-scaleIn"
+        <div
+          className="p-6 md:p-8 mb-6 rounded-3xl shadow-2xl animate-scaleIn"
           style={{
             background: themeMode === 'dark'
               ? 'linear-gradient(145deg, #121432 0%, #1A1F45 100%)'
@@ -57,413 +206,252 @@ export const AnalyzeChannel: React.FC = () => {
             border: themeMode === 'dark' 
               ? '1px solid rgba(91, 141, 239, 0.15)' 
               : '1px solid rgba(0, 98, 255, 0.08)',
+            boxShadow: themeMode === 'dark'
+              ? '0 20px 40px rgba(0, 0, 0, 0.2)'
+              : '0 20px 40px rgba(0, 98, 255, 0.1)',
           }}
         >
-          <CardContent className="p-8 md:p-12">
-            <h2 className="text-2xl font-semibold mb-8">
-              Enter Channel URL or Username
-            </h2>
-            
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-4 mb-8">
-              <div className="md:col-span-9">
-                <Input
-                  placeholder="Enter YouTube, Instagram, or Twitter URL/username..."
-                  value={channelUrl}
-                  onChange={(e) => setChannelUrl(e.target.value)}
-                  className="h-14 text-base rounded-xl transition-all duration-300 focus:ring-2"
-                />
-              </div>
-              <div className="md:col-span-3">
-                <Button
-                  onClick={handleAnalyze}
-                  className="w-full h-14 text-lg font-semibold rounded-xl gap-2 transition-all duration-300 hover:-translate-y-0.5"
-                  style={{
-                    background: themeMode === 'dark'
-                      ? 'linear-gradient(135deg, #5B8DEF 0%, #6366F1 100%)'
-                      : 'linear-gradient(135deg, #0062FF 0%, #6366F1 100%)',
+          <h2 className="text-2xl font-semibold mb-4">
+            Enter Channel Name & Analyze
+          </h2>
+          
+          <div className="flex flex-col md:flex-row gap-4 mb-4">
+            <div className="flex-1">
+              {searchResults.length > 1 ? (
+                <select
+                  className="w-full px-4 py-3 border rounded-xl bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  value={selectedChannel?.channel_id || ''}
+                  onChange={(e) => {
+                    const channel = searchResults.find(r => r.channel_id === e.target.value);
+                    setSelectedChannel(channel || null);
                   }}
                 >
-                  <BarChart3 className="w-5 h-5" />
-                  Analyze
-                </Button>
+                  <option value="">Select a channel from search results</option>
+                  {searchResults.map((option) => (
+                    <option key={option.channel_id} value={option.channel_id}>
+                      {option.title} ({channelService.formatNumber(parseInt(option.subscriber_count))} subscribers)
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <Input
+                  type="text"
+                  placeholder="Enter channel name (e.g., 'Sirasa TV') or YouTube URL and click Analyze"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onKeyPress={(e) => e.key === 'Enter' && handleAnalyzeChannel()}
+                  className="w-full px-4 py-3 text-base"
+                />
+              )}
+            </div>
+            <div>
+              <Button
+                size="lg"
+                onClick={selectedChannel && searchResults.length > 1 ? () => handleChannelSelect(selectedChannel) : handleAnalyzeChannel}
+                disabled={loading}
+                className="py-3 px-6 text-lg font-semibold"
+                style={{
+                  background: themeMode === 'dark'
+                    ? 'linear-gradient(135deg, #5B8DEF 0%, #6366F1 100%)'
+                    : 'linear-gradient(135deg, #0062FF 0%, #6366F1 100%)',
+                  boxShadow: themeMode === 'dark'
+                    ? '0 8px 20px rgba(91, 141, 239, 0.3)'
+                    : '0 8px 20px rgba(0, 98, 255, 0.2)',
+                }}
+              >
+                {loading ? (
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                ) : (
+                  <>
+                    <BarChart3 className="w-5 h-5 mr-2" />
+                    Analyze Channel
+                  </>
+                )}
+              </Button>
+            </div>
+          </div>
+
+          {/* Search Results */}
+          {searchResults.length > 1 && (
+            <div className="mb-3">
+              <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                Found {searchResults.length} channels. Select one to analyze:
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                {searchResults.map((result) => (
+                  <Card 
+                    key={result.channel_id}
+                    className="cursor-pointer transition-all hover:-translate-y-1 hover:shadow-lg"
+                    onClick={() => handleChannelSelect(result)}
+                  >
+                    <CardContent className="p-4">
+                      <p className="font-semibold text-sm mb-1">
+                        {result.title}
+                      </p>
+                      <p className="text-xs text-gray-600 dark:text-gray-400">
+                        {channelService.formatNumber(parseInt(result.subscriber_count))} subscribers
+                      </p>
+                    </CardContent>
+                  </Card>
+                ))}
               </div>
             </div>
+          )}
 
-            <div className="flex flex-col items-center mb-6">
-              <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
-                Supported Platforms
-              </p>
-            </div>
-
-            <div className="flex gap-3 flex-wrap justify-center">
-              <Badge 
-                variant="outline" 
-                className="gap-2 py-2 px-4 text-sm border-red-500 text-red-600 hover:bg-red-50 dark:hover:bg-red-950"
-              >
-                <Youtube className="w-4 h-4" />
-                YouTube
-              </Badge>
-              <Badge 
-                variant="outline" 
-                className="gap-2 py-2 px-4 text-sm border-pink-500 text-pink-600 hover:bg-pink-50 dark:hover:bg-pink-950"
-              >
-                <Instagram className="w-4 h-4" />
-                Instagram
-              </Badge>
-              <Badge 
-                variant="outline" 
-                className="gap-2 py-2 px-4 text-sm border-blue-500 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950"
-              >
-                <Twitter className="w-4 h-4" />
-                Twitter
-              </Badge>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Sample Analysis Results */}
-        <div className="mb-8">
-          <h2 className="text-3xl font-bold mb-3">
-            Sample Analysis Report
-          </h2>
-          <p className="text-base text-gray-600 dark:text-gray-400">
-            Here's an example of the comprehensive insights you'll receive
+          <p className="text-sm text-gray-600 dark:text-gray-400 italic">
+            Try searching for: "Sirasa TV", "TV Derana", "Lakai Sikai", "IRAJ", or "Sinhala Tech Show"
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-12">
-          {/* Channel Overview */}
-          <div className="lg:col-span-4">
-            <Card
-              className="h-full rounded-3xl border transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl"
-              style={{
-                background: themeMode === 'dark'
-                  ? 'linear-gradient(145deg, #121432 0%, #1A1F45 100%)'
-                  : 'linear-gradient(145deg, #FFFFFF 0%, #F8FAFF 100%)',
-                borderColor: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.15)' : 'rgba(0, 98, 255, 0.08)',
-              }}
-            >
-              <CardContent className="p-8">
-                <h3 className="text-xl font-semibold mb-6">
-                  Channel Overview
-                </h3>
-                
-                <div className="flex items-center gap-4 mb-8">
-                  <div 
-                    className="w-16 h-16 rounded-full flex items-center justify-center flex-shrink-0"
-                    style={{
-                      background: 'linear-gradient(135deg, #FF4444 0%, #FF6666 100%)',
-                    }}
-                  >
-                    <Youtube className="w-8 h-8 text-white" />
-                  </div>
-                  <div>
-                    <h4 className="text-lg font-semibold">
-                      Sample Channel
-                    </h4>
-                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
-                      @samplechannel
-                    </p>
-                    <Badge 
-                      className="text-xs"
+        {/* Error Message */}
+        {error && (
+          <Alert variant="destructive" className="mb-4">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        )}
+
+        {/* Loading State */}
+        {loading && (
+          <div className="flex justify-center py-8">
+            <div className="text-center">
+              <Loader2 className="w-14 h-14 animate-spin mx-auto mb-2 text-blue-600" />
+              <p className="text-lg text-gray-600 dark:text-gray-400">
+                Analyzing channel data...
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* Analysis Results */}
+        {analysisData && !loading && (
+          <div className="animate-fadeIn">
+            {/* Header with Download Button */}
+            <div className="flex justify-between items-center mb-4">
+              <h2 className="text-3xl font-bold">
+                Analysis Report
+              </h2>
+              <Button
+                variant="outline"
+                onClick={handleDownloadReport}
+                className="font-semibold"
+              >
+                <Download className="w-4 h-4 mr-2" />
+                Download Report
+              </Button>
+            </div>
+
+            {/* Analysis Content in Flexible Layout */}
+            <div className="flex flex-col gap-6">
+              {/* Basic Info and Predictions Row */}
+              <div className="flex flex-col lg:flex-row gap-6">
+                <div className="flex-1 lg:w-1/3">
+                  <ChannelBasicInfo 
+                    channelData={analysisData.basic_details} 
+                    themeMode={themeMode}
+                  />
+                </div>
+                <div className="flex-1 lg:w-2/3">
+                  {analysisData.predictions ? (
+                    <PredictionCharts
+                      predictions={analysisData.predictions}
+                      currentSubscribers={analysisData.basic_details.subscriber_count}
+                      currentViews={analysisData.basic_details.total_view_count}
+                      themeMode={themeMode}
+                    />
+                  ) : (
+                    <Card
+                      className="rounded-2xl"
                       style={{
-                        backgroundColor: themeMode === 'dark' ? 'rgba(244, 67, 54, 0.2)' : 'rgba(244, 67, 54, 0.1)',
-                        color: themeMode === 'dark' ? '#ff6666' : '#d32f2f',
+                        background: themeMode === 'dark'
+                          ? 'linear-gradient(145deg, #121432 0%, #1A1F45 100%)'
+                          : 'linear-gradient(145deg, #FFFFFF 0%, #F8FAFF 100%)',
+                        border: themeMode === 'dark' 
+                          ? '1px solid rgba(91, 141, 239, 0.15)' 
+                          : '1px solid rgba(0, 98, 255, 0.08)',
                       }}
                     >
-                      YouTube
-                    </Badge>
-                  </div>
+                      <CardContent className="p-8 text-center">
+                        <p className="text-lg text-gray-600 dark:text-gray-400">
+                          No prediction data available for this channel
+                        </p>
+                      </CardContent>
+                    </Card>
+                  )}
                 </div>
+              </div>
 
-                <div className="space-y-6">
-                  <div>
-                    <div className="flex justify-between mb-2">
-                      <span className="text-sm text-gray-600 dark:text-gray-400">
-                        Subscribers
-                      </span>
-                      <span className="text-sm font-semibold">
-                        542K
-                      </span>
-                    </div>
-                    <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-                      <div 
-                        className="h-2 rounded-full"
-                        style={{ width: '75%', backgroundColor: '#0062FF' }}
-                      ></div>
-                    </div>
-                  </div>
-                  
-                  <div>
-                    <div className="flex justify-between mb-2">
-                      <span className="text-sm text-gray-600 dark:text-gray-400">
-                        Avg. Views
-                      </span>
-                      <span className="text-sm font-semibold">
-                        125K
-                      </span>
-                    </div>
-                    <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-                      <div 
-                        className="h-2 rounded-full"
-                        style={{ width: '60%', backgroundColor: '#4caf50' }}
-                      ></div>
-                    </div>
-                  </div>
-                  
-                  <div>
-                    <div className="flex justify-between mb-2">
-                      <span className="text-sm text-gray-600 dark:text-gray-400">
-                        Engagement Rate
-                      </span>
-                      <span className="text-sm font-semibold">
-                        4.2%
-                      </span>
-                    </div>
-                    <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-                      <div 
-                        className="h-2 rounded-full"
-                        style={{ width: '84%', backgroundColor: '#ff9800' }}
-                      ></div>
-                    </div>
-                  </div>
+              {/* Topics and Keywords Row */}
+              <div className="flex flex-col md:flex-row gap-6">
+                <div className="flex-1">
+                  <TopicWordCloud 
+                    topics={analysisData.topic_categories} 
+                    themeMode={themeMode}
+                  />
                 </div>
-              </CardContent>
-            </Card>
+                <div className="flex-1">
+                  <BrandingKeywords 
+                    keywords={analysisData.branding_keywords} 
+                    themeMode={themeMode}
+                  />
+                </div>
+              </div>
+
+              {/* Lookalike Channels */}
+              {lookalikeData && (
+                <div>
+                  <LookalikeChannels 
+                    lookalikeData={lookalikeData} 
+                    themeMode={themeMode}
+                    onChannelClick={handleLookalikeChannelClick}
+                  />
+                </div>
+              )}
+            </div>
           </div>
+        )}
 
-          {/* Performance Metrics */}
-          <div className="lg:col-span-8">
-            <Card
-              className="h-full rounded-3xl border transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl"
-              style={{
-                background: themeMode === 'dark'
-                  ? 'linear-gradient(145deg, #121432 0%, #1A1F45 100%)'
-                  : 'linear-gradient(145deg, #FFFFFF 0%, #F8FAFF 100%)',
-                borderColor: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.15)' : 'rgba(0, 98, 255, 0.08)',
-              }}
-            >
-              <CardContent className="p-8">
-                <h3 className="text-xl font-semibold mb-8">
-                  Performance Metrics
-                </h3>
-                
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8">
-                  <div 
-                    className="p-6 text-center rounded-2xl border"
-                    style={{
-                      background: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.1)' : 'rgba(0, 98, 255, 0.05)',
-                      borderColor: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.2)' : 'rgba(0, 98, 255, 0.1)',
-                    }}
-                  >
-                    <h4 className="text-3xl font-bold mb-2 text-blue-600">
-                      2.1M
-                    </h4>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">
-                      Total Views
-                    </p>
-                  </div>
-                  <div 
-                    className="p-6 text-center rounded-2xl border"
-                    style={{
-                      background: themeMode === 'dark' ? 'rgba(76, 175, 80, 0.1)' : 'rgba(76, 175, 80, 0.05)',
-                      borderColor: themeMode === 'dark' ? 'rgba(76, 175, 80, 0.2)' : 'rgba(76, 175, 80, 0.1)',
-                    }}
-                  >
-                    <h4 className="text-3xl font-bold mb-2 text-green-600">
-                      87K
-                    </h4>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">
-                      Total Likes
-                    </p>
-                  </div>
-                  <div 
-                    className="p-6 text-center rounded-2xl border"
-                    style={{
-                      background: themeMode === 'dark' ? 'rgba(156, 39, 176, 0.1)' : 'rgba(156, 39, 176, 0.05)',
-                      borderColor: themeMode === 'dark' ? 'rgba(156, 39, 176, 0.2)' : 'rgba(156, 39, 176, 0.1)',
-                    }}
-                  >
-                    <h4 className="text-3xl font-bold mb-2 text-purple-600">
-                      12K
-                    </h4>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">
-                      Total Shares
-                    </p>
-                  </div>
-                  <div 
-                    className="p-6 text-center rounded-2xl border"
-                    style={{
-                      background: themeMode === 'dark' ? 'rgba(255, 152, 0, 0.1)' : 'rgba(255, 152, 0, 0.05)',
-                      borderColor: themeMode === 'dark' ? 'rgba(255, 152, 0, 0.2)' : 'rgba(255, 152, 0, 0.1)',
-                    }}
-                  >
-                    <h4 className="text-3xl font-bold mb-2 text-orange-600">
-                      +15%
-                    </h4>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">
-                      Growth Rate
-                    </p>
-                  </div>
-                </div>
-
-                <div className="border-t my-8"></div>
-
-                <h4 className="text-lg font-semibold mb-6">
-                  Audience Demographics
-                </h4>
-                
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                  <div>
-                    <p className="text-sm font-semibold text-gray-600 dark:text-gray-400 mb-4">
-                      Top Countries
-                    </p>
-                    <div className="space-y-4">
-                      <div className="flex justify-between items-center gap-4">
-                        <span className="text-sm min-w-[100px]">United States</span>
-                        <div className="flex items-center gap-3 flex-1">
-                          <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-                            <div 
-                              className="h-2 rounded-full bg-blue-600"
-                              style={{ width: '45%' }}
-                            ></div>
-                          </div>
-                          <span className="text-sm font-semibold min-w-[35px] text-right">45%</span>
-                        </div>
-                      </div>
-                      <div className="flex justify-between items-center gap-4">
-                        <span className="text-sm min-w-[100px]">United Kingdom</span>
-                        <div className="flex items-center gap-3 flex-1">
-                          <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-                            <div 
-                              className="h-2 rounded-full bg-green-600"
-                              style={{ width: '22%' }}
-                            ></div>
-                          </div>
-                          <span className="text-sm font-semibold min-w-[35px] text-right">22%</span>
-                        </div>
-                      </div>
-                      <div className="flex justify-between items-center gap-4">
-                        <span className="text-sm min-w-[100px]">Canada</span>
-                        <div className="flex items-center gap-3 flex-1">
-                          <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-                            <div 
-                              className="h-2 rounded-full bg-orange-600"
-                              style={{ width: '18%' }}
-                            ></div>
-                          </div>
-                          <span className="text-sm font-semibold min-w-[35px] text-right">18%</span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  
-                  <div>
-                    <p className="text-sm font-semibold text-gray-600 dark:text-gray-400 mb-4">
-                      Age Groups
-                    </p>
-                    <div className="space-y-4">
-                      <div className="flex justify-between items-center gap-4">
-                        <span className="text-sm min-w-[60px]">25-34</span>
-                        <div className="flex items-center gap-3 flex-1">
-                          <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-                            <div 
-                              className="h-2 rounded-full bg-blue-600"
-                              style={{ width: '38%' }}
-                            ></div>
-                          </div>
-                          <span className="text-sm font-semibold min-w-[35px] text-right">38%</span>
-                        </div>
-                      </div>
-                      <div className="flex justify-between items-center gap-4">
-                        <span className="text-sm min-w-[60px]">18-24</span>
-                        <div className="flex items-center gap-3 flex-1">
-                          <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-                            <div 
-                              className="h-2 rounded-full bg-green-600"
-                              style={{ width: '29%' }}
-                            ></div>
-                          </div>
-                          <span className="text-sm font-semibold min-w-[35px] text-right">29%</span>
-                        </div>
-                      </div>
-                      <div className="flex justify-between items-center gap-4">
-                        <span className="text-sm min-w-[60px]">35-44</span>
-                        <div className="flex items-center gap-3 flex-1">
-                          <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-                            <div 
-                              className="h-2 rounded-full bg-orange-600"
-                              style={{ width: '21%' }}
-                            ></div>
-                          </div>
-                          <span className="text-sm font-semibold min-w-[35px] text-right">21%</span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-
-        {/* Recent Videos/Posts */}
-        <div>
-          <h2 className="text-2xl font-bold mb-8">
-            Recent Content Performance
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {[1, 2].map((item) => (
-              <Card
-                key={item}
-                className="h-full rounded-3xl border transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl"
-                style={{
-                  background: themeMode === 'dark'
-                    ? 'linear-gradient(145deg, #121432 0%, #1A1F45 100%)'
-                    : 'linear-gradient(145deg, #FFFFFF 0%, #F8FAFF 100%)',
-                  borderColor: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.15)' : 'rgba(0, 98, 255, 0.08)',
-                }}
+        {/* Download Dialog */}
+        <Dialog
+          open={downloadDialogOpen}
+          onOpenChange={setDownloadDialogOpen}
+        >
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle className="flex justify-between items-center">
+                Download Analysis Report
+                <button 
+                  onClick={() => setDownloadDialogOpen(false)}
+                  className="hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full p-1"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </DialogTitle>
+            </DialogHeader>
+            <div className="py-4">
+              <p className="mb-4">
+                Choose the format for your channel analysis report:
+              </p>
+              <Button
+                variant="outline"
+                onClick={generatePDFReport}
+                className="w-full justify-start p-4 h-auto"
               >
-                <CardContent className="p-6">
-                  <div 
-                    className="w-full h-24 mb-4 rounded-2xl flex items-center justify-center"
-                    style={{
-                      background: 'linear-gradient(135deg, #5B8DEF 0%, #9C27B0 100%)',
-                    }}
-                  >
-                    <Play className="w-10 h-10 text-white" />
-                  </div>
-                  <h4 className="text-sm font-semibold mb-2 line-clamp-2">
-                    Video Title {item}
-                  </h4>
-                  <p className="text-xs text-gray-600 dark:text-gray-400 mb-4">
-                    125K views • 2 days ago
+                <FileText className="w-5 h-5 mr-3" />
+                <div className="text-left">
+                  <p className="font-semibold">PDF Report</p>
+                  <p className="text-sm text-gray-600 dark:text-gray-400">
+                    Complete analysis with charts and insights
                   </p>
-                  <div className="flex justify-between items-center">
-                    <div className="flex items-center gap-1">
-                      <ThumbsUp className="w-3.5 h-3.5 text-green-600" />
-                      <span className="text-xs font-semibold text-green-600">
-                        15K
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <MessageCircle className="w-3.5 h-3.5 text-blue-600" />
-                      <span className="text-xs font-semibold text-blue-600">
-                        450
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <Share className="w-3.5 h-3.5 text-purple-600" />
-                      <span className="text-xs font-semibold text-purple-600">
-                        250
-                      </span>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </div>
+                </div>
+              </Button>
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setDownloadDialogOpen(false)}>
+                Cancel
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
     </div>
   );

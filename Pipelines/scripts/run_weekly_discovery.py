@@ -55,11 +55,22 @@ def scrape_popular_channels() -> Set[str]:
     logger.info(f"Scraped {len(all_names)} unique channel names.")
     return all_names
 
+def normalize_name(name: str) -> str:
+    """Converts a channel name to a simple, comparable format."""
+    if not name:
+        return ""
+    # Convert to lowercase, remove whitespace and common separators
+    return re.sub(r'[\s|_-]+', '', name.lower())
+
 def get_existing_channel_names(db: 'Database') -> Set[str]:
-    """Gets all original search names from the channels collection."""
-    logger.info("Fetching existing channel names from MongoDB...")
-    channels_collection = db[MONGO_CHANNELS_COLLECTION]
-    names = {doc.get("original_search_name") for doc in channels_collection.find({}, {"original_search_name": 1}) if doc.get("original_search_name")}
+    """Gets all normalized channel titles from the summaries collection."""
+    logger.info("Fetching existing channel names from MongoDB summaries...")
+    summaries_collection = db[MONGO_SUMMARIES_COLLECTION]
+    names = set()
+    for doc in summaries_collection.find({}, {"channel_title": 1}):
+        title = doc.get("channel_title")
+        if title:
+            names.add(normalize_name(title))
     logger.info(f"Found {len(names)} existing channel names in the database.")
     return names
 
@@ -148,8 +159,7 @@ def clean_text(text):
     return text
 
 def create_channel_representation(doc: Dict) -> Dict:
-    # (Your provided `create_channel_representation` function logic here)
-    # This is a simplified version for brevity
+    # This function creates the text blob for embedding
     info = doc.get('data', {}).get('channel_info', {})
     snippet = info.get('snippet', {})
     branding = info.get('brandingSettings', {}).get('channel', {})
@@ -163,7 +173,7 @@ def create_channel_representation(doc: Dict) -> Dict:
 
 
 def log_run_status_to_db(db, status: str, message: str):
-    # (Your provided log_run_status_to_db logic here)
+    """Logs the final status of the workflow run to a MongoDB collection."""
     try:
         history_collection = db['workflow_history']
         history_collection.insert_one({
@@ -185,18 +195,32 @@ async def main():
     scraped_names = scrape_popular_channels()
     if not scraped_names:
         logger.warning("Scraping returned no names. Exiting workflow.")
+        # We need a DB connection to log the status
+        try:
+            mongo_client = MongoClient(MONGO_CONNECTION_STRING)
+            db = mongo_client[MONGO_DATABASE_NAME]
+            log_run_status_to_db(db, "SUCCESS", "Scraping returned no names. No new channels to process.")
+            mongo_client.close()
+        except Exception as e:
+            logger.error(f"Could not connect to DB to log empty scrape status: {e}")
         return
 
     try:
         mongo_client = MongoClient(MONGO_CONNECTION_STRING)
         db = mongo_client[MONGO_DATABASE_NAME]
-        existing_names = get_existing_channel_names(db)
-        new_names_to_process = list(scraped_names - existing_names)
-        logger.info(f"Found {len(new_names_to_process)} new channels to process.")
+        existing_normalized_names = get_existing_channel_names(db)
+        
+        new_names_to_process = []
+        for name in scraped_names:
+            if normalize_name(name) not in existing_normalized_names:
+                new_names_to_process.append(name)
+                
+        logger.info(f"Found {len(new_names_to_process)} potential new channels to process.")
         if not new_names_to_process:
             log_run_status_to_db(db, "SUCCESS", "No new channels found to process.")
             mongo_client.close()
             return
+            
     except Exception as e:
         logger.fatal(f"Failed to connect to MongoDB or get existing names. Exiting. Error: {e}")
         sys.exit(1)
@@ -204,7 +228,7 @@ async def main():
     # --- Step 2: Process Each New Channel ---
     yt_api = YouTubeAPI()
     embedding_service = EmbeddingService()
-    kmeans_model = joblib.load('./models/kmeans_model.joblib') 
+    kmeans_model = joblib.load('./models/kmeans_model.joblib')
     pg_conn = psycopg2.connect(POSTGRES_CONNECTION_STRING)
     
     channels_collection = db[MONGO_CHANNELS_COLLECTION]
@@ -212,7 +236,7 @@ async def main():
     
     processed_count = 0
     for name in new_names_to_process:
-        logger.info(f"--- Processing new channel: {name} ---")
+        logger.info(f"--- Processing potential new channel: {name} ---")
         channel_id = yt_api.search_channel(name)
         if not channel_id:
             logger.warning(f"Could not find a channel ID for '{name}'. Skipping.")
@@ -223,18 +247,21 @@ async def main():
             logger.warning(f"Could not fetch full details for channel ID '{channel_id}'. Skipping.")
             continue
         
-        # 1. Store raw data in MongoDB
+        # 1. Store raw data in MongoDB using upsert (THE SAFEGUARD)
         doc_to_insert = {
-            "_id": channel_id,
             "uploaded_at": datetime.now(timezone.utc),
             "data": full_data,
             "original_search_name": name
         }
-        channels_collection.insert_one(doc_to_insert)
-        logger.info(f"Stored raw data for {channel_id} in MongoDB.")
+        channels_collection.update_one(
+            {"_id": channel_id}, 
+            {"$set": doc_to_insert, "$setOnInsert": {"_id": channel_id}}, 
+            upsert=True
+        )
+        logger.info(f"Upserted raw data for {channel_id} in MongoDB.")
 
         # 2. Create representation and embedding
-        representation = create_channel_representation(doc_to_insert)
+        representation = create_channel_representation({"_id": channel_id, **doc_to_insert})
         embedding = await embedding_service.embed(representation['text_blob'])
         logger.info(f"Generated embedding for {channel_id}.")
 
@@ -260,7 +287,7 @@ async def main():
         cluster_id = kmeans_model.predict([embedding])[0]
         logger.info(f"Assigned cluster ID {cluster_id} to {channel_id}.")
 
-        # 5. Store summary with cluster ID
+        # 5. Store summary with cluster ID (Corrected and Explicit Version)
         summary_doc = {
             "_id": channel_id,
             "channel_id": channel_id,
@@ -273,7 +300,8 @@ async def main():
         processed_count += 1
     
     pg_conn.close()
-    log_run_status_to_db(db, "SUCCESS", f"Processed {processed_count} new channels successfully.")
+    found_count = len(new_names_to_process)
+    log_run_status_to_db(db, "SUCCESS", f"Found {found_count} potential new channels. Successfully processed and stored {processed_count} of them.")
     mongo_client.close()
     logger.info("✅ Weekly New Channel Discovery Workflow COMPLETED SUCCESSFULLY.")
 

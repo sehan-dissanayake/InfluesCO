@@ -41,6 +41,7 @@ type Item = {
   view_count: number;
   topics?: string[];
   tags?: string[];
+  thumbnail_url?: string;
 };
 
 type SearchStep = 'initial' | 'questions' | 'results';
@@ -256,6 +257,7 @@ export const SearchInfluencer: React.FC = () => {
     try {
       const response = await savedSearchService.rerunSavedSearch(searchId);
       setItems(response.results);
+      setCurrentStep('results');
       await loadSavedSearches();
     } catch (e: any) {
       setError(e.response?.data?.detail || 'Failed to rerun search');
@@ -285,37 +287,40 @@ export const SearchInfluencer: React.FC = () => {
       />
 
       <div className="container mx-auto px-4 py-8 max-w-7xl relative z-10">
-        {/* Header Section */}
-        <motion.div 
-          className="text-center mb-8"
-          initial={{ opacity: 0, y: 40 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: "easeOut" }}
-        >
-          <motion.h1 
-            className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6"
-            initial={{ opacity: 0, y: 30 }}
+        {/* Header Section - Only show on initial step */}
+        {currentStep === 'initial' && (
+          <motion.div 
+            className="text-center mb-8"
+            initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1.2, delay: 0.3, ease: "easeOut" }}
+            exit={{ opacity: 0, y: -40 }}
+            transition={{ duration: 0.8, ease: "easeOut" }}
           >
-            <span className="block mb-1">Find Perfect</span>
-            <span className="block bg-clip-text text-transparent bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 drop-shadow-2xl mb-1">
-              Sri Lankan Influencers
-            </span>
-            <span className="block text-2xl md:text-3xl lg:text-4xl font-bold text-foreground/90">
-              for Your Brand
-            </span>
-          </motion.h1>
-          
-          <motion.p 
-            className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1, delay: 0.5, ease: "easeOut" }}
-          >
-            Describe your brand and campaign goals to discover the most relevant YouTube creators for collaboration
-          </motion.p>
-        </motion.div>
+            <motion.h1 
+              className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6"
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 1.2, delay: 0.3, ease: "easeOut" }}
+            >
+              <span className="block mb-1">Find Perfect</span>
+              <span className="block bg-clip-text text-transparent bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 drop-shadow-2xl mb-1">
+                Sri Lankan Influencers
+              </span>
+              <span className="block text-2xl md:text-3xl lg:text-4xl font-bold text-foreground/90">
+                for Your Brand
+              </span>
+            </motion.h1>
+            
+            <motion.p 
+              className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 1, delay: 0.5, ease: "easeOut" }}
+            >
+              Describe your brand and campaign goals to discover the most relevant YouTube creators for collaboration
+            </motion.p>
+          </motion.div>
+        )}
 
         {/* Step Content */}
         <AnimatePresence mode="wait">
@@ -395,10 +400,10 @@ export const SearchInfluencer: React.FC = () => {
                         borderColor: themeMode === 'dark' ? '#5B8DEF' : '#0062FF',
                         color: themeMode === 'dark' ? '#5B8DEF' : '#0062FF',
                       }}
-                      title="View your saved searches"
+                      title="View your search history"
                     >
                       <Bookmark className="w-5 h-5 mr-2" />
-                      Saved Searches
+                      Search History
                     </Button>
                     
                     <Button
@@ -653,7 +658,7 @@ export const SearchInfluencer: React.FC = () => {
               </div>
 
               {/* Results List */}
-              <div className="space-y-4">
+              <div className="space-y-6">
                 {items.map((item, index) => {
                   const isTopThree = index < 3;
                   return (
@@ -686,90 +691,126 @@ export const SearchInfluencer: React.FC = () => {
                         }}
                         onClick={() => handleChannelAnalysis(item.channel_id)}
                       >
-                        <CardContent className="p-6">
-                          <div className="flex items-start justify-between mb-4">
-                            <div className="flex-1">
-                              <div className="flex items-center gap-3 mb-2">
-                                <h3 className="text-xl font-semibold">
-                                  {item.title || 'Untitled Channel'}
-                                </h3>
-                                {isTopThree && (
-                                  <Badge className="bg-yellow-500 text-white font-bold">
-                                    <Star className="w-3 h-3 mr-1" />
-                                    Top {index + 1}
-                                  </Badge>
-                                )}
-                              </div>
-                              <p className="text-sm text-muted-foreground mb-3">
-                                #{index + 1} Match • {(item.similarity * 100).toFixed(1)}% relevance
-                              </p>
-                            </div>
-                            <Badge className="font-semibold bg-green-500 text-white">
-                              {(item.similarity * 100).toFixed(1)}% match
-                            </Badge>
-                          </div>
-
-                          <p className="text-sm text-muted-foreground mb-6 line-clamp-2">
-                            {item.description || 'No description available'}
-                          </p>
-
-                          <div className="flex gap-6 mb-6">
-                            <div className="flex items-center gap-2">
-                              <Users className="w-4 h-4 text-muted-foreground" />
-                              <span className="text-sm font-medium">
-                                {Math.round(Math.exp(item.subscriber_count)).toLocaleString()} subscribers
-                              </span>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <Eye className="w-4 h-4 text-muted-foreground" />
-                              <span className="text-sm font-medium">
-                                {Math.round(Math.exp(item.view_count)).toLocaleString()} views
-                              </span>
-                            </div>
-                          </div>
-
-                          {item.topics && item.topics.length > 0 && (
-                            <div className="mb-4">
-                              <p className="text-xs text-muted-foreground flex items-center gap-1 mb-2">
-                                <Hash className="w-3.5 h-3.5" />
-                                Topics
-                              </p>
-                              <div className="flex flex-wrap gap-2">
-                                {item.topics.slice(0, 4).map((topic) => (
-                                  <Badge
-                                    key={topic}
-                                    variant="outline"
-                                    className="text-xs h-6"
-                                    style={{
-                                      borderColor: themeMode === 'dark'
-                                        ? '#5B8DEF'
-                                        : '#0062FF',
-                                      color: themeMode === 'dark'
-                                        ? '#5B8DEF'
-                                        : '#0062FF',
-                                    }}
-                                  >
-                                    {topic}
-                                  </Badge>
-                                ))}
-                                {item.topics.length > 4 && (
-                                  <Badge
-                                    variant="secondary"
-                                    className="text-xs h-6"
-                                  >
-                                    +{item.topics.length - 4} more
-                                  </Badge>
-                                )}
+                        <CardContent className="p-8">
+                          <div className="flex items-start gap-6">
+                            {/* Channel Thumbnail */}
+                            <div className="flex-shrink-0">
+                              <div className="w-20 h-20 rounded-xl overflow-hidden bg-muted">
+                                <img 
+                                  src={item.thumbnail_url || `https://yt3.ggpht.com/ytc/${item.channel_id}=s176-c-k-c0x00ffffff-no-rj`}
+                                  alt={item.title}
+                                  className="w-full h-full object-cover"
+                                  onError={(e) => {
+                                    // Try alternative YouTube channel thumbnail format
+                                    e.currentTarget.src = `https://yt3.ggpht.com/ytc/${item.channel_id}=s88-c-k-c0x00ffffff-no-rj`;
+                                  }}
+                                />
                               </div>
                             </div>
-                          )}
 
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                              <BarChart3 className="w-4 h-4" />
-                              <span>Click to view detailed analysis</span>
+                            {/* Channel Info */}
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-start justify-between mb-4">
+                                <div className="flex-1 min-w-0">
+                                  <div className="flex items-center gap-3 mb-2">
+                                    <h3 className="text-2xl font-bold text-foreground truncate">
+                                      {item.title || 'Untitled Channel'}
+                                    </h3>
+                                    {isTopThree && (
+                                      <Badge className="bg-yellow-500 text-white font-bold px-3 py-1">
+                                        <Star className="w-4 h-4 mr-1" />
+                                        Top {index + 1}
+                                      </Badge>
+                                    )}
+                                  </div>
+                                  <div className="flex items-center gap-4 mb-3">
+                                    <Badge className="font-semibold bg-green-500 text-white px-3 py-1">
+                                      {(item.similarity * 100).toFixed(1)}% match
+                                    </Badge>
+                                    <span className="text-sm text-muted-foreground">
+                                      #{index + 1} Match
+                                    </span>
+                                  </div>
+                                </div>
+                              </div>
+
+                              {/* Statistics */}
+                              <div className="flex gap-8 mb-6">
+                                <div className="flex items-center gap-3">
+                                  <div className="w-10 h-10 rounded-lg bg-blue-500/10 flex items-center justify-center">
+                                    <Users className="w-5 h-5 text-blue-500" />
+                                  </div>
+                                  <div>
+                                    <p className="text-lg font-bold text-foreground">
+                                      {Math.round(Math.exp(item.subscriber_count)).toLocaleString()}
+                                    </p>
+                                    <p className="text-xs text-muted-foreground">Subscribers</p>
+                                  </div>
+                                </div>
+                                <div className="flex items-center gap-3">
+                                  <div className="w-10 h-10 rounded-lg bg-purple-500/10 flex items-center justify-center">
+                                    <Eye className="w-5 h-5 text-purple-500" />
+                                  </div>
+                                  <div>
+                                    <p className="text-lg font-bold text-foreground">
+                                      {Math.round(Math.exp(item.view_count)).toLocaleString()}
+                                    </p>
+                                    <p className="text-xs text-muted-foreground">Views</p>
+                                  </div>
+                                </div>
+                              </div>
+
+                              {/* Description */}
+                              <p className="text-base text-muted-foreground mb-6 leading-relaxed">
+                                {item.description || 'No description available'}
+                              </p>
+
+                              {/* Topics */}
+                              {item.topics && item.topics.length > 0 && (
+                                <div className="mb-6">
+                                  <p className="text-sm font-semibold text-foreground flex items-center gap-2 mb-3">
+                                    <Hash className="w-4 h-4" />
+                                    Topics
+                                  </p>
+                                  <div className="flex flex-wrap gap-2">
+                                    {item.topics.slice(0, 6).map((topic) => (
+                                      <Badge
+                                        key={topic}
+                                        variant="outline"
+                                        className="text-sm px-3 py-1"
+                                        style={{
+                                          borderColor: themeMode === 'dark'
+                                            ? '#5B8DEF'
+                                            : '#0062FF',
+                                          color: themeMode === 'dark'
+                                            ? '#5B8DEF'
+                                            : '#0062FF',
+                                        }}
+                                      >
+                                        {topic}
+                                      </Badge>
+                                    ))}
+                                    {item.topics.length > 6 && (
+                                      <Badge
+                                        variant="secondary"
+                                        className="text-sm px-3 py-1"
+                                      >
+                                        +{item.topics.length - 6} more
+                                      </Badge>
+                                    )}
+                                  </div>
+                                </div>
+                              )}
+
+                              {/* Action Button */}
+                              <div className="flex items-center justify-between">
+                                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                                  <BarChart3 className="w-4 h-4" />
+                                  <span>Click to view detailed analysis</span>
+                                </div>
+                                <ChevronRight className="w-6 h-6 text-muted-foreground" />
+                              </div>
                             </div>
-                            <ChevronRight className="w-5 h-5 text-muted-foreground" />
                           </div>
                         </CardContent>
                       </Card>
@@ -804,32 +845,6 @@ export const SearchInfluencer: React.FC = () => {
           </motion.div>
         )}
 
-        {/* Empty State - No search yet */}
-        {currentStep === 'initial' && !query && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.3 }}
-          >
-            <Card
-              className="p-16 text-center"
-              style={{
-                background: themeMode === 'dark'
-                  ? 'rgba(28, 33, 70, 0.3)'
-                  : 'rgba(248, 250, 255, 0.5)',
-                borderColor: themeMode === 'dark'
-                  ? 'rgba(91, 141, 239, 0.1)'
-                  : 'rgba(0, 98, 255, 0.05)',
-              }}
-            >
-              <Search className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
-              <h3 className="text-xl font-semibold mb-2">Ready to find your perfect influencers?</h3>
-              <p className="text-sm text-muted-foreground">
-                Enter your brand description above to discover relevant Sri Lankan YouTube creators.
-              </p>
-            </Card>
-          </motion.div>
-        )}
       </div>
 
       {/* Saved Searches Sheet */}
@@ -846,7 +861,7 @@ export const SearchInfluencer: React.FC = () => {
         >
           <div className="space-y-6">
             <div className="flex items-center justify-between">
-              <h2 className="text-2xl font-bold">Saved Searches</h2>
+              <h2 className="text-2xl font-bold">Search History</h2>
               <Button
                 variant="outline"
                 size="sm"
@@ -869,7 +884,7 @@ export const SearchInfluencer: React.FC = () => {
             ) : savedSearches.length === 0 ? (
               <div className="text-center py-8">
                 <Bookmark className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
-                <h3 className="text-lg font-semibold mb-2 text-foreground">No saved searches</h3>
+                <h3 className="text-lg font-semibold mb-2 text-foreground">No search history</h3>
                 <p className="text-sm text-muted-foreground">
                   Your searches are automatically saved here.
                 </p>

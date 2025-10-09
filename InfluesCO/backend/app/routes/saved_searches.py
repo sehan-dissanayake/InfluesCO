@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from typing import List, Optional
 from datetime import datetime
 from bson import ObjectId
+import time
 
 from app.models.saved_search import (
     SavedSearch, 
@@ -12,6 +13,7 @@ from app.models.saved_search import (
 )
 from app.dependencies import get_current_user
 from app.models.user import User
+from app.database import db
 
 router = APIRouter(prefix="/saved-searches", tags=["saved-searches"])
 
@@ -175,27 +177,98 @@ async def rerun_saved_search(
             raise HTTPException(status_code=404, detail="Saved search not found")
         
         # Import here to avoid circular imports
-        from app.services.channel_service import ChannelService
+        from app.services.embedding_service import embedding_service
+        from app.config import settings
         
         # Rerun the search with the saved parameters
-        channel_service = ChannelService()
-        results = await channel_service.get_recommendations(
-            brand_desc=search.brand_description,
-            top_k=search.search_params.get("top_k", 12),
-            strategy=search.search_params.get("strategy", "smoothed")
-        )
+        start = time.time()
+        
+        # 1) Embed brand description via HF Inference API
+        try:
+            emb = await embedding_service.embed(search.brand_description)
+            emb = str(emb)
+        except Exception:
+            raise HTTPException(status_code=502, detail="Failed to compute embedding")
+
+        # 2) Choose embedding column
+        col_map = {
+            "raw": "embedding",
+            "smoothed": "smoothed_embedding",
+            "graph": "graph_embedding",
+        }
+        strategy = search.search_params.get("strategy", "smoothed")
+        emb_col = col_map.get(strategy, "embedding")
+        top_k = search.search_params.get("top_k", 12)
+
+        # 3) Build SQL query
+        sql = f"""
+            SELECT
+              channel_id,
+              channel_title,
+              channel_description,
+              subscriber_count,
+              view_count,
+              {emb_col} <=> %s::vector AS distance,
+              topic_categories,
+              tags
+            FROM {settings.embeddings_table}
+            ORDER BY distance ASC
+            LIMIT %s
+        """
+
+        # 4) Query Postgres
+        items = []
+        try:
+            if not db.pg_pool:
+                raise HTTPException(status_code=500, detail="Postgres connection not available")
+                
+            with db.pg_pool.connection() as conn:
+                with conn.cursor() as cur:
+                    cur.execute(sql, [emb, top_k])
+                    rows = cur.fetchall()
+                    
+                    for (cid, title, desc, subs, views, dist, topics, tags) in rows:
+                        sim = 1.0 / (1.0 + float(dist))
+                        # Coerce topics/tags to lists if needed
+                        topics_list = topics if isinstance(topics, list) else []
+                        tags_list = tags if isinstance(tags, list) else []
+                        
+                        # Get thumbnail URL from MongoDB if available
+                        thumbnail_url = None
+                        try:
+                            from app.models.channel import Channel
+                            channel_data = await Channel.find_one(Channel.id == str(cid))
+                            if channel_data and channel_data.data.channel_info.snippet.thumbnails:
+                                thumbnail_url = channel_data.data.channel_info.snippet.thumbnails.high.url
+                        except Exception:
+                            # If we can't get thumbnail, continue without it
+                            pass
+                        
+                        items.append({
+                            "channel_id": str(cid),
+                            "title": title or "",
+                            "description": desc or "",
+                            "similarity": sim,
+                            "subscriber_count": float(subs) if subs is not None else 0.0,
+                            "view_count": float(views) if views is not None else 0.0,
+                            "topics": topics_list,
+                            "tags": tags_list,
+                            "thumbnail_url": thumbnail_url,
+                        })
+        except Exception as e:
+            raise HTTPException(status_code=500, detail=f"Database query failed: {str(e)}")
         
         # Update the search with new results
         await search.update({
             "$set": {
-                "search_results": results.get("items", []),
+                "search_results": items,
                 "updated_at": datetime.utcnow()
             }
         })
         
         return {
             "message": "Search rerun successfully",
-            "results": results.get("items", []),
+            "results": items,
             "updated_at": datetime.utcnow().isoformat()
         }
     

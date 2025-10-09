@@ -28,8 +28,9 @@ class ChannelItem(BaseModel):
     similarity: float
     subscriber_count: float
     view_count: float
-    topics: List[str] | None = None
-    tags: List[str] | None = None
+    topics: Optional[List[str]] = []
+    tags: Optional[List[str]] = []
+    thumbnail_url: Optional[str] = None
 
 
 class RecommendResponse(BaseModel):
@@ -109,6 +110,18 @@ async def recommend_influencers(payload: RecommendRequest):
         # Coerce topics/tags to lists if needed
         topics_list = topics if isinstance(topics, list) else []
         tags_list = tags if isinstance(tags, list) else []
+        
+        # Get thumbnail URL from MongoDB if available
+        thumbnail_url = None
+        try:
+            from app.models.channel import Channel
+            channel_data = await Channel.find_one(Channel.id == str(cid))
+            if channel_data and channel_data.data.channel_info.snippet.thumbnails:
+                thumbnail_url = channel_data.data.channel_info.snippet.thumbnails.high.url
+        except Exception:
+            # If we can't get thumbnail, continue without it
+            pass
+        
         items.append(ChannelItem(
             channel_id=str(cid),
             title=title or "",
@@ -118,6 +131,7 @@ async def recommend_influencers(payload: RecommendRequest):
             view_count=float(views) if views is not None else 0.0,
             topics=topics_list,
             tags=tags_list,
+            thumbnail_url=thumbnail_url,
         ))
 
     took_ms = int((time.time() - start) * 1000)

@@ -13,7 +13,7 @@ jobs:
 
     defaults:
       run:
-        working-directory: ./pipelines 
+        working-directory: pipelines 
     
     steps:
       - name: 1. Check out the repository code

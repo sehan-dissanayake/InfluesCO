@@ -13,6 +13,7 @@ from pymongo import MongoClient
 import psycopg2
 from bs4 import BeautifulSoup
 from huggingface_hub import AsyncInferenceClient
+import numpy as np
 
 # --- 1. Setup Logging ---
 logging.basicConfig(
@@ -284,7 +285,8 @@ async def main():
             continue
 
         # 4. Assign cluster ID
-        cluster_id = kmeans_model.predict([embedding])[0]
+        embedding_np = np.array([embedding]).astype(np.float64)
+        cluster_id = kmeans_model.predict(embedding_np)[0]
         logger.info(f"Assigned cluster ID {cluster_id} to {channel_id}.")
 
         # 5. Store summary with cluster ID (Corrected and Explicit Version)

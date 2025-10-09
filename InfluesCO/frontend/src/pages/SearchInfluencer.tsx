@@ -1,37 +1,24 @@
 import React, { useState } from 'react';
 import {
-  Box,
-  Container,
-  Typography,
-  TextField,
-  Button,
-  Card,
-  CardContent,
-  Chip,
-  Grid,
-  CircularProgress,
-  Alert,
-  Paper,
-  LinearProgress,
-  Fade,
-  Dialog,
-  DialogContent,
-  Tooltip,
-} from '@mui/material';
-import {
   Search,
   TrendingUp,
-  Visibility,
-  Person,
-  Topic,
+  Eye,
+  Users,
+  Hash,
   Tag,
   CheckCircle,
-  Error,
-  AutoFixHigh,
-} from '@mui/icons-material';
+  AlertCircle,
+  Wand2,
+  Loader2,
+} from 'lucide-react';
 import { useThemeContext } from '../contexts/ThemeContext';
 import api from '../services/api';
 import ProductDescriptionRefinement from '../components/ProductDescriptionRefinement';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Sheet, SheetContent } from '@/components/ui/sheet';
 
 type Item = {
   channel_id: string;
@@ -114,528 +101,388 @@ export const SearchInfluencer: React.FC = () => {
   };
 
   return (
-    <Box sx={{ 
-      minHeight: '100vh',
-      position: 'relative',
-      overflow: 'hidden',
-      '&::before': {
-        content: '""',
-        position: 'absolute',
-        top: '10%',
-        right: '5%',
-        width: '40%',
-        height: '60%',
-        background: themeMode === 'dark'
-          ? 'radial-gradient(circle, rgba(91, 141, 239, 0.08) 0%, rgba(91, 141, 239, 0) 70%)'
-          : 'radial-gradient(circle, rgba(0, 98, 255, 0.04) 0%, rgba(0, 98, 255, 0) 70%)',
-        zIndex: 0,
-        pointerEvents: 'none',
-      }
-    }}>
-      <Container maxWidth="lg" sx={{ py: 8, position: 'relative', zIndex: 1 }}>
+    <div className="min-h-screen relative overflow-hidden">
+      {/* Background decoration */}
+      <div
+        className="absolute top-[10%] right-[5%] w-[40%] h-[60%] pointer-events-none z-0"
+        style={{
+          background: themeMode === 'dark'
+            ? 'radial-gradient(circle, rgba(91, 141, 239, 0.08) 0%, rgba(91, 141, 239, 0) 70%)'
+            : 'radial-gradient(circle, rgba(0, 98, 255, 0.04) 0%, rgba(0, 98, 255, 0) 70%)',
+        }}
+      />
+
+      <div className="container mx-auto px-4 py-8 max-w-7xl relative z-10">
         {/* Header Section */}
-        <Box sx={{ textAlign: 'center', mb: 8, animation: 'fadeIn 0.8s ease-out' }}>
-          <Typography
-            variant="h2"
-            component="h1"
-            gutterBottom
-            sx={{
-              fontWeight: 'bold',
-              fontSize: { xs: '2.5rem', md: '3.5rem' },
-              mb: 3,
-            }}
-          >
+        <div className="text-center mb-8 animate-[fadeIn_0.8s_ease-out]">
+          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
             Find Perfect Influencers
-          </Typography>
-          <Typography
-            variant="h6"
-            color="text.secondary"
-            sx={{
-              maxWidth: 800,
-              mx: 'auto',
-              lineHeight: 1.6,
-              animation: 'fadeIn 0.8s ease-out 0.2s both',
-            }}
-          >
+          </h1>
+          <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed animate-[fadeIn_0.8s_ease-out_0.2s_both]">
             Describe your brand and campaign goals to discover the most relevant YouTube creators for collaboration
-          </Typography>
-        </Box>
+          </p>
+        </div>
 
         {/* Search Section */}
-        <Paper
-          elevation={themeMode === 'dark' ? 6 : 4}
-          sx={{
-            p: { xs: 4, md: 6 },
-            mb: 6,
-            borderRadius: 4,
+        <Card
+          className="mb-6 animate-[scaleIn_0.5s_ease-out]"
+          style={{
             background: themeMode === 'dark'
               ? 'linear-gradient(145deg, #121432 0%, #1A1F45 100%)'
               : 'linear-gradient(145deg, #FFFFFF 0%, #F8FAFF 100%)',
-            border: '1px solid',
-            borderColor: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.15)' : 'rgba(0, 98, 255, 0.08)',
+            borderColor: themeMode === 'dark'
+              ? 'rgba(91, 141, 239, 0.15)'
+              : 'rgba(0, 98, 255, 0.08)',
             boxShadow: themeMode === 'dark'
               ? '0 20px 40px rgba(0, 0, 0, 0.2)'
               : '0 20px 40px rgba(0, 98, 255, 0.1)',
-            animation: 'scaleIn 0.5s ease-out',
           }}
         >
-          <Box sx={{ mb: 4 }}>
-            <Typography variant="h6" gutterBottom sx={{ mb: 3, fontWeight: 600 }}>
-              Brand Description
-            </Typography>
-            <TextField
-              fullWidth
-              multiline
-              rows={4}
-              placeholder="Example: We are a sustainable fashion brand targeting eco-conscious millennials. We want to collaborate with lifestyle influencers who share values around environmental responsibility, ethical fashion, and conscious living. Our products include organic cotton clothing, recycled accessories, and eco-friendly home goods..."
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              onKeyPress={handleKeyPress}
-              sx={{
-                mb: 2,
-                '& .MuiOutlinedInput-root': {
-                  borderRadius: 2,
-                  transition: 'all 0.3s ease',
-                  '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-                    borderColor: themeMode === 'dark' ? 'primary.light' : 'primary.main',
-                    borderWidth: '2px',
-                  },
-                }
-              }}
-            />
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <Typography
-                variant="body2"
-                sx={{
-                  color: query.length < 20 ? 'error.main' : 'success.main',
-                  fontWeight: 500,
+          <CardContent className="p-6 md:p-12">
+            <div className="mb-8">
+              <h3 className="text-xl font-semibold mb-6">Brand Description</h3>
+              <textarea
+                className="w-full min-h-[120px] p-4 rounded-lg border-2 bg-background text-foreground resize-none transition-all duration-300 focus:outline-none focus:ring-2"
+                style={{
+                  borderColor: themeMode === 'dark'
+                    ? 'rgba(91, 141, 239, 0.3)'
+                    : 'rgba(0, 98, 255, 0.2)',
                 }}
-              >
-                {query.length}/20 characters minimum
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                {query.length} characters
-              </Typography>
-            </Box>
-            {query.length > 0 && query.length < 20 && (
-              <LinearProgress
-                variant="determinate"
-                value={(query.length / 20) * 100}
-                sx={{
-                  mt: 1,
-                  height: 4,
-                  borderRadius: 2,
-                  bgcolor: themeMode === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)',
-                  '& .MuiLinearProgress-bar': {
-                    borderRadius: 2,
-                    bgcolor: 'error.main',
-                  }
-                }}
+                placeholder="Example: We are a sustainable fashion brand targeting eco-conscious millennials. We want to collaborate with lifestyle influencers who share values around environmental responsibility, ethical fashion, and conscious living. Our products include organic cotton clothing, recycled accessories, and eco-friendly home goods..."
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                onKeyPress={handleKeyPress}
               />
-            )}
-            {query.length >= 20 && (
-              <LinearProgress
-                variant="determinate"
-                value={100}
-                sx={{
-                  mt: 1,
-                  height: 4,
-                  borderRadius: 2,
-                  bgcolor: themeMode === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)',
-                  '& .MuiLinearProgress-bar': {
-                    borderRadius: 2,
-                    bgcolor: 'success.main',
-                  }
-                }}
-              />
-            )}
-          </Box>
-          
-          <Box sx={{ display: 'flex', gap: 2 }}>
-            <Tooltip title="Refine your description with AI to get better matches">
+              <div className="flex justify-between items-center mt-4">
+                <p
+                  className={`text-sm font-medium ${
+                    query.length < 20 ? 'text-red-500' : 'text-green-500'
+                  }`}
+                >
+                  {query.length}/20 characters minimum
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  {query.length} characters
+                </p>
+              </div>
+              {query.length > 0 && query.length < 20 && (
+                <div className="mt-2 h-1 bg-muted rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-red-500 rounded-full transition-all duration-300"
+                    style={{ width: `${(query.length / 20) * 100}%` }}
+                  />
+                </div>
+              )}
+              {query.length >= 20 && (
+                <div className="mt-2 h-1 bg-muted rounded-full overflow-hidden">
+                  <div className="h-full bg-green-500 rounded-full w-full" />
+                </div>
+              )}
+            </div>
+
+            <div className="flex gap-4">
               <Button
-                variant="outlined"
+                variant="outline"
                 onClick={handleRefineDescription}
                 disabled={loading || query.trim().length < 10}
-                startIcon={<AutoFixHigh />}
-                sx={{
-                  py: 2,
-                  px: 3,
-                  textTransform: 'none',
-                  fontSize: '1rem',
-                  fontWeight: 600,
-                  borderRadius: 2,
-                  border: '2px solid',
-                  borderColor: themeMode === 'dark' ? 'primary.light' : 'primary.main',
-                  color: themeMode === 'dark' ? 'primary.light' : 'primary.main',
-                  transition: 'all 0.3s ease',
-                  '&:hover': {
-                    transform: 'translateY(-2px)',
-                    boxShadow: themeMode === 'dark'
-                      ? '0 8px 20px rgba(91, 141, 239, 0.3)'
-                      : '0 8px 20px rgba(0, 98, 255, 0.2)',
-                    borderColor: themeMode === 'dark' ? 'primary.main' : 'primary.dark',
-                  },
+                className="py-6 px-6 text-base font-semibold rounded-lg border-2 transition-all hover:-translate-y-0.5"
+                style={{
+                  borderColor: themeMode === 'dark' ? '#5B8DEF' : '#0062FF',
+                  color: themeMode === 'dark' ? '#5B8DEF' : '#0062FF',
                 }}
+                title="Refine your description with AI to get better matches"
               >
+                <Wand2 className="w-5 h-5 mr-2" />
                 Refine with AI
               </Button>
-            </Tooltip>
-            <Button
-              fullWidth
-              variant="contained"
-              size="large"
-              onClick={onSearch}
-              disabled={loading || query.trim().length < 20}
-              startIcon={loading ? <CircularProgress size={20} color="inherit" /> : <Search />}
-              sx={{
-                py: 2,
-                textTransform: 'none',
-                fontSize: '1.1rem',
-                fontWeight: 600,
-                borderRadius: 2,
-                background: themeMode === 'dark'
-                  ? 'linear-gradient(135deg, #5B8DEF 0%, #6366F1 100%)'
-                  : 'linear-gradient(135deg, #0062FF 0%, #6366F1 100%)',
-                boxShadow: themeMode === 'dark'
-                  ? '0 8px 20px rgba(91, 141, 239, 0.3)'
-                  : '0 8px 20px rgba(0, 98, 255, 0.2)',
-                transition: 'all 0.3s ease',
-                '&:hover': {
-                  transform: 'translateY(-2px)',
-                  boxShadow: themeMode === 'dark'
-                    ? '0 12px 28px rgba(91, 141, 239, 0.4)'
-                    : '0 12px 28px rgba(0, 98, 255, 0.3)',
-                },
-                '&:disabled': {
+              <Button
+                className="flex-1 py-6 text-lg font-semibold rounded-lg transition-all hover:-translate-y-0.5"
+                onClick={onSearch}
+                disabled={loading || query.trim().length < 20}
+                style={{
                   background: themeMode === 'dark'
-                    ? 'linear-gradient(135deg, rgba(91, 141, 239, 0.5) 0%, rgba(99, 102, 241, 0.5) 100%)'
-                    : 'linear-gradient(135deg, rgba(0, 98, 255, 0.5) 0%, rgba(99, 102, 241, 0.5) 100%)',
-                }
-              }}
-            >
-              {loading ? 'Finding Influencers...' : 'Find Influencers'}
-            </Button>
-          </Box>
-        </Paper>
+                    ? 'linear-gradient(135deg, #5B8DEF 0%, #6366F1 100%)'
+                    : 'linear-gradient(135deg, #0062FF 0%, #6366F1 100%)',
+                  boxShadow: themeMode === 'dark'
+                    ? '0 8px 20px rgba(91, 141, 239, 0.3)'
+                    : '0 8px 20px rgba(0, 98, 255, 0.2)',
+                }}
+              >
+                {loading ? (
+                  <>
+                    <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                    Finding Influencers...
+                  </>
+                ) : (
+                  <>
+                    <Search className="w-5 h-5 mr-2" />
+                    Find Influencers
+                  </>
+                )}
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Error Alert */}
+        {error && (
+          <Alert
+            variant="destructive"
+            className="mb-8 animate-[fadeIn_0.3s_ease-out] rounded-lg"
+            style={{
+              boxShadow: themeMode === 'dark'
+                ? '0 4px 12px rgba(255, 59, 59, 0.2)'
+                : '0 4px 12px rgba(255, 59, 59, 0.1)',
+            }}
+          >
+            <AlertCircle className="h-5 w-5" />
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        )}
+
+        {/* Empty State - No search yet */}
+        {!loading && items.length === 0 && query.length === 0 && (
+          <Card
+            className="p-16 text-center"
+            style={{
+              background: themeMode === 'dark'
+                ? 'rgba(28, 33, 70, 0.3)'
+                : 'rgba(248, 250, 255, 0.5)',
+              borderColor: themeMode === 'dark'
+                ? 'rgba(91, 141, 239, 0.1)'
+                : 'rgba(0, 98, 255, 0.05)',
+            }}
+          >
+            <Search className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
+            <h3 className="text-xl font-semibold mb-2">No search yet</h3>
+            <p className="text-sm text-muted-foreground">
+              Enter your brand description above to find relevant influencers.
+            </p>
+          </Card>
+        )}
+
+        {/* Empty State - No results */}
+        {!loading && items.length === 0 && query.length > 0 && (
+          <Card
+            className="p-16 text-center"
+            style={{
+              background: themeMode === 'dark'
+                ? 'rgba(28, 33, 70, 0.3)'
+                : 'rgba(248, 250, 255, 0.5)',
+              borderColor: themeMode === 'dark'
+                ? 'rgba(91, 141, 239, 0.1)'
+                : 'rgba(0, 98, 255, 0.05)',
+            }}
+          >
+            <TrendingUp className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
+            <h3 className="text-xl font-semibold mb-2">No results found</h3>
+            <p className="text-sm text-muted-foreground">
+              Try adjusting your description or search criteria.
+            </p>
+          </Card>
+        )}
 
         {/* Results Section */}
-        {error && (
-          <Fade in={!!error}>
-            <Alert
-              severity="error"
-              sx={{
-                mb: 4,
-                borderRadius: 2,
-                animation: 'fadeIn 0.3s ease-out',
-                boxShadow: themeMode === 'dark'
-                  ? '0 4px 12px rgba(255, 59, 59, 0.2)'
-                  : '0 4px 12px rgba(255, 59, 59, 0.1)',
-              }}
-              icon={<Error />}
-            >
-              {error}
-            </Alert>
-          </Fade>
-        )}
-
-        {!loading && items.length === 0 && query.length === 0 && (
-          <Paper
-            elevation={0}
-            sx={{
-              p: 8,
-              textAlign: 'center',
-              background: themeMode === 'dark'
-                ? 'rgba(28, 33, 70, 0.3)'
-                : 'rgba(248, 250, 255, 0.5)',
-              border: '1px solid',
-              borderColor: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.1)' : 'rgba(0, 98, 255, 0.05)',
-              borderRadius: 4,
-            }}
-          >
-            <Search sx={{ fontSize: 60, color: 'text.secondary', mb: 2 }} />
-            <Typography variant="h6" gutterBottom sx={{ fontWeight: 600 }}>
-              No search yet
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              Enter your brand description above to find relevant influencers.
-            </Typography>
-          </Paper>
-        )}
-
-        {!loading && items.length === 0 && query.length > 0 && (
-          <Paper
-            elevation={0}
-            sx={{
-              p: 8,
-              textAlign: 'center',
-              background: themeMode === 'dark'
-                ? 'rgba(28, 33, 70, 0.3)'
-                : 'rgba(248, 250, 255, 0.5)',
-              border: '1px solid',
-              borderColor: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.1)' : 'rgba(0, 98, 255, 0.05)',
-              borderRadius: 4,
-            }}
-          >
-            <TrendingUp sx={{ fontSize: 60, color: 'text.secondary', mb: 2 }} />
-            <Typography variant="h6" gutterBottom sx={{ fontWeight: 600 }}>
-              No results found
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              Try adjusting your description or search criteria.
-            </Typography>
-          </Paper>
-        )}
-
         {items.length > 0 && (
-          <Fade in={items.length > 0}>
-            <Box>
-              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 4 }}>
-                <Typography variant="h4" sx={{ fontWeight: 'bold' }}>
-                  Recommended Influencers ({items.length})
-                </Typography>
-                <Chip
-                  label="Sorted by relevance"
-                  variant="outlined"
-                  size="small"
-                  sx={{
-                    borderColor: themeMode === 'dark' ? 'primary.light' : 'primary.main',
-                    color: themeMode === 'dark' ? 'primary.light' : 'primary.main',
+          <div className="animate-[fadeIn_0.5s_ease-out]">
+            <div className="flex items-center justify-between mb-8">
+              <h2 className="text-3xl md:text-4xl font-bold">
+                Recommended Influencers ({items.length})
+              </h2>
+              <Badge
+                variant="outline"
+                className="text-sm"
+                style={{
+                  borderColor: themeMode === 'dark' ? '#5B8DEF' : '#0062FF',
+                  color: themeMode === 'dark' ? '#5B8DEF' : '#0062FF',
+                }}
+              >
+                Sorted by relevance
+              </Badge>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {items.map((item, index) => (
+                <Card
+                  key={item.channel_id}
+                  className="h-full transition-all duration-300 hover:-translate-y-1"
+                  style={{
+                    background: themeMode === 'dark'
+                      ? 'linear-gradient(145deg, #121432 0%, #1A1F45 100%)'
+                      : 'linear-gradient(145deg, #FFFFFF 0%, #F8FAFF 100%)',
+                    borderColor: themeMode === 'dark'
+                      ? 'rgba(91, 141, 239, 0.15)'
+                      : 'rgba(0, 98, 255, 0.08)',
+                    boxShadow: themeMode === 'dark'
+                      ? '0 4px 6px rgba(0, 0, 0, 0.3)'
+                      : '0 2px 4px rgba(0, 0, 0, 0.1)',
                   }}
-                />
-              </Box>
-              
-              <Grid container spacing={3}>
-                {items.map((item, index) => (
-                  <Grid size={{ xs: 12, md: 6, lg: 4 }} key={item.channel_id}>
-                    <Card
-                      elevation={themeMode === 'dark' ? 4 : 2}
-                      sx={{
-                        height: '100%',
-                        background: themeMode === 'dark'
-                          ? 'linear-gradient(145deg, #121432 0%, #1A1F45 100%)'
-                          : 'linear-gradient(145deg, #FFFFFF 0%, #F8FAFF 100%)',
-                        border: '1px solid',
-                        borderColor: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.15)' : 'rgba(0, 98, 255, 0.08)',
-                        borderRadius: 3,
-                        transition: 'all 0.3s ease',
-                        '&:hover': {
-                          transform: 'translateY(-4px)',
-                          boxShadow: themeMode === 'dark'
-                            ? '0 20px 40px rgba(0, 0, 0, 0.3)'
-                            : '0 20px 40px rgba(0, 98, 255, 0.15)',
-                        }
-                      }}
-                    >
-                      <CardContent sx={{ p: 3 }}>
-                        <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', mb: 3 }}>
-                          <Box sx={{ flex: 1 }}>
-                            <Typography
-                              variant="h6"
-                              sx={{
-                                fontWeight: 600,
-                                mb: 0.5,
-                                lineHeight: 1.3,
-                                display: '-webkit-box',
-                                WebkitLineClamp: 2,
-                                WebkitBoxOrient: 'vertical',
-                                overflow: 'hidden',
+                >
+                  <CardContent className="p-6">
+                    <div className="flex items-start justify-between mb-6">
+                      <div className="flex-1">
+                        <h3
+                          className="text-lg font-semibold mb-1 line-clamp-2 leading-tight"
+                        >
+                          {item.title || 'Untitled Channel'}
+                        </h3>
+                        <p className="text-sm text-muted-foreground">
+                          #{index + 1} Match
+                        </p>
+                      </div>
+                      <Badge
+                        className="ml-2 font-semibold bg-green-500 text-white"
+                      >
+                        {(item.similarity * 100).toFixed(1)}% match
+                      </Badge>
+                    </div>
+
+                    <p className="text-sm text-muted-foreground mb-6 line-clamp-3">
+                      {item.description || 'No description available'}
+                    </p>
+
+                    <div className="flex gap-4 mb-6">
+                      <div
+                        className="flex-1 p-4 text-center rounded-lg"
+                        style={{
+                          background: themeMode === 'dark'
+                            ? 'rgba(255, 255, 255, 0.05)'
+                            : 'rgba(0, 98, 255, 0.05)',
+                        }}
+                      >
+                        <p className="text-xl font-bold mb-1">
+                          {Math.round(Math.exp(item.subscriber_count)).toLocaleString()}
+                        </p>
+                        <p className="text-xs text-muted-foreground flex items-center justify-center gap-1">
+                          <Users className="w-3.5 h-3.5" />
+                          Subscribers
+                        </p>
+                      </div>
+                      <div
+                        className="flex-1 p-4 text-center rounded-lg"
+                        style={{
+                          background: themeMode === 'dark'
+                            ? 'rgba(255, 255, 255, 0.05)'
+                            : 'rgba(0, 98, 255, 0.05)',
+                        }}
+                      >
+                        <p className="text-xl font-bold mb-1">
+                          {Math.round(Math.exp(item.view_count)).toLocaleString()}
+                        </p>
+                        <p className="text-xs text-muted-foreground flex items-center justify-center gap-1">
+                          <Eye className="w-3.5 h-3.5" />
+                          Views
+                        </p>
+                      </div>
+                    </div>
+
+                    {item.topics && item.topics.length > 0 && (
+                      <div className="mb-4">
+                        <p className="text-xs text-muted-foreground flex items-center gap-1 mb-2">
+                          <Hash className="w-3.5 h-3.5" />
+                          Topics
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                          {item.topics.slice(0, 4).map((topic) => (
+                            <Badge
+                              key={topic}
+                              variant="outline"
+                              className="text-xs h-6"
+                              style={{
+                                borderColor: themeMode === 'dark'
+                                  ? '#5B8DEF'
+                                  : '#0062FF',
+                                color: themeMode === 'dark'
+                                  ? '#5B8DEF'
+                                  : '#0062FF',
                               }}
                             >
-                              {item.title || 'Untitled Channel'}
-                            </Typography>
-                            <Typography variant="body2" color="text.secondary">
-                              #{index + 1} Match
-                            </Typography>
-                          </Box>
-                          <Chip
-                            label={`${(item.similarity * 100).toFixed(1)}% match`}
-                            color="success"
-                            size="small"
-                            sx={{ fontWeight: 600 }}
-                          />
-                        </Box>
+                              {topic}
+                            </Badge>
+                          ))}
+                          {item.topics.length > 4 && (
+                            <Badge
+                              variant="secondary"
+                              className="text-xs h-6"
+                            >
+                              +{item.topics.length - 4} more
+                            </Badge>
+                          )}
+                        </div>
+                      </div>
+                    )}
 
-                        <Typography
-                          variant="body2"
-                          color="text.secondary"
-                          sx={{
-                            mb: 3,
-                            display: '-webkit-box',
-                            WebkitLineClamp: 3,
-                            WebkitBoxOrient: 'vertical',
-                            overflow: 'hidden',
-                          }}
-                        >
-                          {item.description || 'No description available'}
-                        </Typography>
+                    {item.tags && item.tags.length > 0 && (
+                      <div className="mb-6">
+                        <p className="text-xs text-muted-foreground flex items-center gap-1 mb-2">
+                          <Tag className="w-3.5 h-3.5" />
+                          Tags
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                          {item.tags.slice(0, 3).map((tag) => (
+                            <Badge
+                              key={tag}
+                              className="text-xs h-6"
+                              style={{
+                                background: themeMode === 'dark'
+                                  ? 'rgba(156, 39, 176, 0.3)'
+                                  : 'rgba(156, 39, 176, 0.2)',
+                                color: themeMode === 'dark'
+                                  ? 'rgba(186, 104, 200, 1)'
+                                  : 'rgba(123, 31, 162, 1)',
+                              }}
+                            >
+                              {tag}
+                            </Badge>
+                          ))}
+                          {item.tags.length > 3 && (
+                            <Badge
+                              variant="secondary"
+                              className="text-xs h-6"
+                            >
+                              +{item.tags.length - 3} more
+                            </Badge>
+                          )}
+                        </div>
+                      </div>
+                    )}
 
-                        <Box sx={{ display: 'flex', gap: 2, mb: 3 }}>
-                          <Paper
-                            elevation={0}
-                            sx={{
-                              flex: 1,
-                              p: 2,
-                              textAlign: 'center',
-                              background: themeMode === 'dark' ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 98, 255, 0.05)',
-                              borderRadius: 2,
-                            }}
-                          >
-                            <Typography variant="h6" sx={{ fontWeight: 'bold', mb: 0.5 }}>
-                              {Math.round(Math.exp(item.subscriber_count)).toLocaleString()}
-                            </Typography>
-                            <Typography variant="caption" color="text.secondary" sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                              <Person sx={{ fontSize: 14, mr: 0.5 }} />
-                              Subscribers
-                            </Typography>
-                          </Paper>
-                          <Paper
-                            elevation={0}
-                            sx={{
-                              flex: 1,
-                              p: 2,
-                              textAlign: 'center',
-                              background: themeMode === 'dark' ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 98, 255, 0.05)',
-                              borderRadius: 2,
-                            }}
-                          >
-                            <Typography variant="h6" sx={{ fontWeight: 'bold', mb: 0.5 }}>
-                              {Math.round(Math.exp(item.view_count)).toLocaleString()}
-                            </Typography>
-                            <Typography variant="caption" color="text.secondary" sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                              <Visibility sx={{ fontSize: 14, mr: 0.5 }} />
-                              Views
-                            </Typography>
-                          </Paper>
-                        </Box>
-
-                        {item.topics && item.topics.length > 0 && (
-                          <Box sx={{ mb: 2 }}>
-                            <Typography variant="caption" color="text.secondary" sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
-                              <Topic sx={{ fontSize: 14, mr: 0.5 }} />
-                              Topics
-                            </Typography>
-                            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
-                              {item.topics.slice(0, 4).map((topic) => (
-                                <Chip
-                                  key={topic}
-                                  label={topic}
-                                  size="small"
-                                  variant="outlined"
-                                  sx={{
-                                    fontSize: '0.75rem',
-                                    height: 24,
-                                    borderColor: themeMode === 'dark' ? 'primary.light' : 'primary.main',
-                                    color: themeMode === 'dark' ? 'primary.light' : 'primary.main',
-                                  }}
-                                />
-                              ))}
-                              {item.topics.length > 4 && (
-                                <Chip
-                                  label={`+${item.topics.length - 4} more`}
-                                  size="small"
-                                  variant="filled"
-                                  sx={{
-                                    fontSize: '0.75rem',
-                                    height: 24,
-                                    bgcolor: themeMode === 'dark' ? 'grey.700' : 'grey.200',
-                                    color: themeMode === 'dark' ? 'grey.300' : 'grey.600',
-                                  }}
-                                />
-                              )}
-                            </Box>
-                          </Box>
-                        )}
-
-                        {item.tags && item.tags.length > 0 && (
-                          <Box sx={{ mb: 3 }}>
-                            <Typography variant="caption" color="text.secondary" sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
-                              <Tag sx={{ fontSize: 14, mr: 0.5 }} />
-                              Tags
-                            </Typography>
-                            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
-                              {item.tags.slice(0, 3).map((tag) => (
-                                <Chip
-                                  key={tag}
-                                  label={tag}
-                                  size="small"
-                                  variant="filled"
-                                  sx={{
-                                    fontSize: '0.75rem',
-                                    height: 24,
-                                    bgcolor: themeMode === 'dark' ? 'secondary.dark' : 'secondary.light',
-                                    color: themeMode === 'dark' ? 'secondary.light' : 'secondary.dark',
-                                  }}
-                                />
-                              ))}
-                              {item.tags.length > 3 && (
-                                <Chip
-                                  label={`+${item.tags.length - 3} more`}
-                                  size="small"
-                                  variant="filled"
-                                  sx={{
-                                    fontSize: '0.75rem',
-                                    height: 24,
-                                    bgcolor: themeMode === 'dark' ? 'grey.700' : 'grey.200',
-                                    color: themeMode === 'dark' ? 'grey.300' : 'grey.600',
-                                  }}
-                                />
-                              )}
-                            </Box>
-                          </Box>
-                        )}
-
-                        <Button
-                          fullWidth
-                          variant="contained"
-                          startIcon={<CheckCircle />}
-                          sx={{
-                            textTransform: 'none',
-                            fontWeight: 600,
-                            borderRadius: 2,
-                            background: themeMode === 'dark'
-                              ? 'linear-gradient(135deg, #5B8DEF 0%, #6366F1 100%)'
-                              : 'linear-gradient(135deg, #0062FF 0%, #6366F1 100%)',
-                            transition: 'all 0.3s ease',
-                            '&:hover': {
-                              transform: 'translateY(-1px)',
-                            }
-                          }}
-                        >
-                          View Channel Details
-                        </Button>
-                      </CardContent>
-                    </Card>
-                  </Grid>
-                ))}
-              </Grid>
-            </Box>
-          </Fade>
+                    <Button
+                      className="w-full font-semibold rounded-lg transition-all hover:-translate-y-0.5"
+                      style={{
+                        background: themeMode === 'dark'
+                          ? 'linear-gradient(135deg, #5B8DEF 0%, #6366F1 100%)'
+                          : 'linear-gradient(135deg, #0062FF 0%, #6366F1 100%)',
+                      }}
+                    >
+                      <CheckCircle className="w-4 h-4 mr-2" />
+                      View Channel Details
+                    </Button>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </div>
         )}
-      </Container>
+      </div>
 
-      {/* Product Description Refinement Dialog */}
-      <Dialog
-        open={showRefinement}
-        onClose={handleCancelRefinement}
-        maxWidth="md"
-        fullWidth
-        sx={{
-          '& .MuiDialog-paper': {
-            borderRadius: 4,
+      {/* Product Description Refinement Sheet */}
+      <Sheet open={showRefinement} onOpenChange={setShowRefinement}>
+        <SheetContent
+          side="bottom"
+          className="h-[90vh] overflow-y-auto p-0"
+          style={{
             background: 'transparent',
-            boxShadow: 'none',
-          }
-        }}
-      >
-        <DialogContent sx={{ p: 0, background: 'transparent' }}>
+            border: 'none',
+          }}
+        >
           <ProductDescriptionRefinement
             initialDescription={query}
             onAutoSearch={handleAutoSearch}
             onCancel={handleCancelRefinement}
           />
-        </DialogContent>
-      </Dialog>
-    </Box>
+        </SheetContent>
+      </Sheet>
+    </div>
   );
 };

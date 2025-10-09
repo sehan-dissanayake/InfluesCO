@@ -1,19 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Box,
-  Container,
-  Typography,
-  Paper,
-  Button,
-  CircularProgress,
-  Alert,
-} from '@mui/material';
-import {
   CheckCircle,
   Home,
-  ViewList,
-} from '@mui/icons-material';
+  List,
+  Loader2,
+  AlertCircle,
+} from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 
 const PaymentSuccess: React.FC = () => {
   const navigate = useNavigate();
@@ -61,116 +57,120 @@ const PaymentSuccess: React.FC = () => {
 
   if (loading) {
     return (
-      <Container maxWidth="sm" sx={{ mt: 8, mb: 4 }}>
-        <Box display="flex" flexDirection="column" alignItems="center" gap={3}>
-          <CircularProgress size={60} />
-          <Typography variant="h6">Verifying your payment...</Typography>
-        </Box>
-      </Container>
+      <div className="container max-w-2xl mx-auto px-4 mt-16 mb-8">
+        <div className="flex flex-col items-center gap-6">
+          <Loader2 className="w-16 h-16 animate-spin text-primary" />
+          <h2 className="text-2xl font-semibold">Verifying your payment...</h2>
+        </div>
+      </div>
     );
   }
 
   return (
-    <Container maxWidth="sm" sx={{ mt: 8, mb: 4 }}>
-      <Paper 
-        elevation={3} 
-        sx={{ 
-          p: 4, 
-          textAlign: 'center',
+    <div className="container max-w-2xl mx-auto px-4 mt-16 mb-8">
+      <Card 
+        className="text-center shadow-xl"
+        style={{
           background: 'linear-gradient(135deg, #e8f5e8 0%, #c8e6c9 100%)',
           border: '2px solid #4caf50'
         }}
       >
-        {/* Success Icon */}
-        <Box sx={{ mb: 3 }}>
-          <CheckCircle 
-            sx={{ 
-              fontSize: 80, 
-              color: 'success.main',
-              filter: 'drop-shadow(0 4px 8px rgba(76, 175, 80, 0.3))'
-            }} 
-          />
-        </Box>
+        <CardContent className="p-8">
+          {/* Success Icon */}
+          <div className="mb-6">
+            <CheckCircle 
+              className="w-20 h-20 mx-auto text-green-600"
+              style={{
+                filter: 'drop-shadow(0 4px 8px rgba(76, 175, 80, 0.3))'
+              }}
+            />
+          </div>
 
-        {/* Success Message */}
-        <Typography variant="h4" gutterBottom fontWeight="bold" color="success.main">
-          Payment Successful! 🎉
-        </Typography>
+          {/* Success Message */}
+          <h1 className="text-4xl font-bold text-green-600 mb-3">
+            Payment Successful! 🎉
+          </h1>
 
-        <Typography variant="h6" gutterBottom color="text.secondary">
-          Welcome to InfluesCO Pro!
-        </Typography>
+          <h2 className="text-2xl text-gray-700 mb-3">
+            Welcome to InfluesCO Pro!
+          </h2>
 
-        <Typography variant="body1" sx={{ mb: 3 }} color="text.secondary">
-          Your subscription has been activated and you now have access to all Pro features.
-        </Typography>
+          <p className="text-base text-gray-600 mb-6">
+            Your subscription has been activated and you now have access to all Pro features.
+          </p>
 
-        {/* Payment Details */}
-        {orderId && (
-          <Alert severity="info" sx={{ mb: 3, textAlign: 'left' }}>
-            <Typography variant="body2">
-              <strong>Order ID:</strong> {orderId}
-            </Typography>
-            {paymentId && (
-              <Typography variant="body2">
-                <strong>Payment ID:</strong> {paymentId}
-              </Typography>
-            )}
-          </Alert>
-        )}
+          {/* Payment Details */}
+          {orderId && (
+            <Alert className="mb-6 text-left bg-blue-50 border-blue-200">
+              <AlertCircle className="h-4 w-4 text-blue-600" />
+              <AlertDescription>
+                <p className="text-sm">
+                  <strong>Order ID:</strong> {orderId}
+                </p>
+                {paymentId && (
+                  <p className="text-sm">
+                    <strong>Payment ID:</strong> {paymentId}
+                  </p>
+                )}
+              </AlertDescription>
+            </Alert>
+          )}
 
-        {/* Pro Features Reminder */}
-        <Box sx={{ mb: 4, p: 2, bgcolor: 'background.paper', borderRadius: 1 }}>
-          <Typography variant="subtitle1" gutterBottom fontWeight="bold">
-            You now have access to:
-          </Typography>
-          <Typography variant="body2" component="div" textAlign="left">
-            ✓ Unlimited influencer searches<br />
-            ✓ Advanced analytics and insights<br />
-            ✓ AI-powered matching algorithm<br />
-            ✓ Campaign performance tracking<br />
-            ✓ Export reports (PDF/CSV)<br />
-            ✓ Priority support
-          </Typography>
-        </Box>
+          {/* Pro Features Reminder */}
+          <div className="mb-8 p-4 bg-white rounded-lg shadow-sm">
+            <h3 className="text-lg font-bold mb-3">
+              You now have access to:
+            </h3>
+            <div className="text-left text-sm space-y-1 text-gray-700">
+              <p>✓ Unlimited influencer searches</p>
+              <p>✓ Advanced analytics and insights</p>
+              <p>✓ AI-powered matching algorithm</p>
+              <p>✓ Campaign performance tracking</p>
+              <p>✓ Export reports (PDF/CSV)</p>
+              <p>✓ Priority support</p>
+            </div>
+          </div>
 
-        {/* Action Buttons */}
-        <Box display="flex" gap={2} justifyContent="center" flexWrap="wrap">
-          <Button
-            variant="contained"
-            color="primary"
-            startIcon={<ViewList />}
-            onClick={() => navigate('/my-plan')}
-            sx={{ minWidth: 160 }}
-          >
-            View My Plan
-          </Button>
-          
-          <Button
-            variant="outlined"
-            startIcon={<Home />}
-            onClick={() => navigate('/')}
-            sx={{ minWidth: 160 }}
-          >
-            Go to Dashboard
-          </Button>
-        </Box>
+          {/* Action Buttons */}
+          <div className="flex gap-4 justify-center flex-wrap mb-6">
+            <Button
+              onClick={() => navigate('/my-plan')}
+              className="min-w-[160px] gap-2"
+              style={{
+                background: 'linear-gradient(135deg, #0062FF 0%, #6366F1 100%)',
+              }}
+            >
+              <List className="w-4 h-4" />
+              View My Plan
+            </Button>
+            
+            <Button
+              variant="outline"
+              onClick={() => navigate('/')}
+              className="min-w-[160px] gap-2"
+            >
+              <Home className="w-4 h-4" />
+              Go to Dashboard
+            </Button>
+          </div>
 
-        {/* Support Information */}
-        <Typography variant="body2" color="text.secondary" sx={{ mt: 3 }}>
-          Need help? Contact our support team at{' '}
-          <a href="mailto:support@influesco.com" style={{ color: 'inherit' }}>
-            support@influesco.com
-          </a>
-        </Typography>
+          {/* Support Information */}
+          <p className="text-sm text-gray-600">
+            Need help? Contact our support team at{' '}
+            <a href="mailto:support@influesco.com" className="text-blue-600 hover:underline">
+              support@influesco.com
+            </a>
+          </p>
 
-        {error && (
-          <Alert severity="warning" sx={{ mt: 2 }}>
-            {error}
-          </Alert>
-        )}
-      </Paper>
-    </Container>
+          {error && (
+            <Alert variant="destructive" className="mt-4">
+              <AlertCircle className="h-4 w-4" />
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          )}
+        </CardContent>
+      </Card>
+    </div>
   );
 };
 

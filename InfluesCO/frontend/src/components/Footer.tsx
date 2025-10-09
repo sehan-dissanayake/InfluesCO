@@ -1,86 +1,69 @@
 import React from 'react';
-import { Box, Container, Typography, Link, IconButton, Divider } from '@mui/material';
-import { Facebook, Twitter, LinkedIn, Instagram, Email, Phone, LocationOn } from '@mui/icons-material';
+import { Link } from 'react-router-dom';
+import { Facebook, Twitter, Linkedin, Instagram, Mail, Phone, MapPin } from 'lucide-react';
 import { useThemeContext } from '../contexts/ThemeContext';
+import { Separator } from '@/components/ui/separator';
 
 export const Footer: React.FC = () => {
   const { theme } = useThemeContext();
+  
   return (
-    <Box
-      component="footer"
-      sx={{
+    <footer
+      className="relative overflow-hidden py-16 mt-auto"
+      style={{
         background: theme === 'dark'
           ? 'linear-gradient(180deg, #121432 0%, #0A0C1B 100%)'
           : 'linear-gradient(180deg, #F0F4FF 0%, #E6EEFF 100%)',
-        color: theme === 'dark' ? 'white' : 'text.primary',
-        py: 8,
-        mt: 'auto',
-        position: 'relative',
-        overflow: 'hidden',
-        '&::before': {
-          content: '""',
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          right: 0,
-          height: '1px',
+        color: theme === 'dark' ? '#FFFFFF' : '#15173F',
+      }}
+    >
+      {/* Top gradient line */}
+      <div
+        className="absolute top-0 left-0 right-0 h-px"
+        style={{
           background: theme === 'dark'
             ? 'linear-gradient(90deg, rgba(91, 141, 239, 0), rgba(91, 141, 239, 0.5), rgba(91, 141, 239, 0))'
             : 'linear-gradient(90deg, rgba(0, 98, 255, 0), rgba(0, 98, 255, 0.3), rgba(0, 98, 255, 0))',
-        },
-        '&::after': {
-          content: '""',
-          position: 'absolute',
-          top: '50%',
-          left: '0%',
-          width: '80%',
-          height: '400px',
+        }}
+      />
+
+      {/* Background glow effect */}
+      <div
+        className="absolute top-1/2 left-0 w-4/5 h-96 pointer-events-none -translate-x-1/3 -translate-y-1/2"
+        style={{
           background: theme === 'dark'
             ? 'radial-gradient(circle, rgba(91, 141, 239, 0.05) 0%, rgba(91, 141, 239, 0) 70%)'
             : 'radial-gradient(circle, rgba(0, 98, 255, 0.03) 0%, rgba(0, 98, 255, 0) 70%)',
-          transform: 'translate(-30%, -50%)',
           zIndex: 0,
-          pointerEvents: 'none',
-        }
-      }}
-    >
-      <Container maxWidth="lg" sx={{ position: 'relative', zIndex: 1 }}>
-        <Box sx={{
-          display: 'grid',
-          gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' },
-          gap: 6,
-          mb: 6
-        }}>
+        }}
+      />
+
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        {/* Main footer content */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-12 mb-12">
           {/* Company Info */}
-          <Box>
-            <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
+          <div>
+            <div className="flex items-center mb-4">
               <img
                 src="/images/influesco-logo.png"
                 alt="InfluesCO"
+                className="h-10 mr-3 object-contain"
                 style={{
-                  height: '42px',
-                  marginRight: '10px',
-                  objectFit: 'contain',
                   filter: theme === 'dark'
                     ? 'brightness(0) invert(1) drop-shadow(0 0 8px rgba(91, 141, 239, 0.6))'
-                    : 'drop-shadow(0 0 8px rgba(0, 98, 255, 0.2))'
+                    : 'drop-shadow(0 0 8px rgba(0, 98, 255, 0.2))',
                 }}
                 onError={(e) => {
-                  // Fallback to text if logo fails to load
                   e.currentTarget.style.display = 'none';
-                  const textElement = e.currentTarget.parentElement?.querySelector('.fallback-text') as HTMLElement;
+                  const textElement = e.currentTarget.nextElementSibling as HTMLElement;
                   if (textElement) {
                     textElement.style.display = 'block';
                   }
                 }}
               />
-              <Typography
-                variant="h5"
-                color="primary"
-                className="fallback-text"
-                sx={{
-                  display: 'none',
-                  fontWeight: 'bold',
+              <span
+                className="text-2xl font-bold hidden fallback-text"
+                style={{
                   background: theme === 'dark'
                     ? 'linear-gradient(90deg, #5B8DEF 0%, #8DB5FF 100%)'
                     : 'linear-gradient(90deg, #0062FF 0%, #5B8DEF 100%)',
@@ -89,489 +72,271 @@ export const Footer: React.FC = () => {
                 }}
               >
                 InfluesCO
-              </Typography>
-            </Box>
-            <Typography variant="body2" sx={{
-              mb: 3,
-              maxWidth: '280px',
-              color: theme === 'dark' ? 'grey.300' : 'text.secondary',
-              lineHeight: 1.7
-            }}>
-              Sri Lanka's premier platform for connecting brands with the perfect YouTube influencers. 
+              </span>
+            </div>
+            <p
+              className="text-sm mb-6 max-w-xs leading-relaxed"
+              style={{
+                color: theme === 'dark' ? '#D1D5DB' : '#6B7280',
+              }}
+            >
+              Sri Lanka's premier platform for connecting brands with the perfect YouTube influencers.
               Data-driven insights for successful marketing campaigns.
-            </Typography>
-            <Box sx={{ display: 'flex', gap: 2 }}>
-              <IconButton
-                size="small"
-                sx={{
-                  background: theme === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 98, 255, 0.05)',
-                  color: theme === 'dark' ? 'white' : 'primary.main',
-                  transition: 'all 0.3s ease',
-                  '&:hover': {
-                    background: theme === 'dark' ? 'rgba(255, 255, 255, 0.15)' : 'rgba(0, 98, 255, 0.1)',
-                    transform: 'translateY(-3px)',
-                    boxShadow: theme === 'dark'
-                      ? '0 4px 12px rgba(255, 255, 255, 0.2)'
-                      : '0 4px 12px rgba(0, 98, 255, 0.15)',
-                  }
-                }}
-              >
-                <Facebook />
-              </IconButton>
-              <IconButton
-                size="small"
-                sx={{
-                  background: theme === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 98, 255, 0.05)',
-                  color: theme === 'dark' ? 'white' : 'primary.main',
-                  transition: 'all 0.3s ease',
-                  '&:hover': {
-                    background: theme === 'dark' ? 'rgba(255, 255, 255, 0.15)' : 'rgba(0, 98, 255, 0.1)',
-                    transform: 'translateY(-3px)',
-                    boxShadow: theme === 'dark'
-                      ? '0 4px 12px rgba(255, 255, 255, 0.2)'
-                      : '0 4px 12px rgba(0, 98, 255, 0.15)',
-                  }
-                }}
-              >
-                <Twitter />
-              </IconButton>
-              <IconButton
-                size="small"
-                sx={{
-                  background: theme === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 98, 255, 0.05)',
-                  color: theme === 'dark' ? 'white' : 'primary.main',
-                  transition: 'all 0.3s ease',
-                  '&:hover': {
-                    background: theme === 'dark' ? 'rgba(255, 255, 255, 0.15)' : 'rgba(0, 98, 255, 0.1)',
-                    transform: 'translateY(-3px)',
-                    boxShadow: theme === 'dark'
-                      ? '0 4px 12px rgba(255, 255, 255, 0.2)'
-                      : '0 4px 12px rgba(0, 98, 255, 0.15)',
-                  }
-                }}
-              >
-                <LinkedIn />
-              </IconButton>
-              <IconButton
-                size="small"
-                sx={{
-                  background: theme === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 98, 255, 0.05)',
-                  color: theme === 'dark' ? 'white' : 'primary.main',
-                  transition: 'all 0.3s ease',
-                  '&:hover': {
-                    background: theme === 'dark' ? 'rgba(255, 255, 255, 0.15)' : 'rgba(0, 98, 255, 0.1)',
-                    transform: 'translateY(-3px)',
-                    boxShadow: theme === 'dark'
-                      ? '0 4px 12px rgba(255, 255, 255, 0.2)'
-                      : '0 4px 12px rgba(0, 98, 255, 0.15)',
-                  }
-                }}
-              >
-                <Instagram />
-              </IconButton>
-            </Box>
-          </Box>
+            </p>
+            <div className="flex gap-3">
+              {[
+                { icon: Facebook, href: '#' },
+                { icon: Twitter, href: '#' },
+                { icon: Linkedin, href: '#' },
+                { icon: Instagram, href: '#' },
+              ].map((social, index) => {
+                const Icon = social.icon;
+                return (
+                  <a
+                    key={index}
+                    href={social.href}
+                    className="p-2 rounded-lg transition-all duration-300 hover:-translate-y-1"
+                    style={{
+                      background: theme === 'dark' 
+                        ? 'rgba(255, 255, 255, 0.1)' 
+                        : 'rgba(0, 98, 255, 0.05)',
+                      color: theme === 'dark' ? '#FFFFFF' : '#0062FF',
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.background = theme === 'dark' 
+                        ? 'rgba(255, 255, 255, 0.15)' 
+                        : 'rgba(0, 98, 255, 0.1)';
+                      e.currentTarget.style.boxShadow = theme === 'dark'
+                        ? '0 4px 12px rgba(255, 255, 255, 0.2)'
+                        : '0 4px 12px rgba(0, 98, 255, 0.15)';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.background = theme === 'dark' 
+                        ? 'rgba(255, 255, 255, 0.1)' 
+                        : 'rgba(0, 98, 255, 0.05)';
+                      e.currentTarget.style.boxShadow = 'none';
+                    }}
+                  >
+                    <Icon className="w-5 h-5" />
+                  </a>
+                );
+              })}
+            </div>
+          </div>
 
           {/* Quick Links */}
-          <Box>
-            <Typography
-              variant="h6"
-              gutterBottom
-              sx={{
-                fontWeight: 600,
-                position: 'relative',
-                display: 'inline-block',
-                mb: 3,
-                '&::after': {
-                  content: '""',
-                  position: 'absolute',
-                  bottom: -8,
-                  left: 0,
-                  width: '40px',
-                  height: '3px',
-                  background: theme === 'dark'
-                    ? 'linear-gradient(90deg, #5B8DEF, rgba(91, 141, 239, 0.3))'
-                    : 'linear-gradient(90deg, #0062FF, rgba(0, 98, 255, 0.3))',
-                  borderRadius: '2px',
-                }
+          <div>
+            <h3
+              className="text-lg font-semibold mb-6 relative inline-block"
+              style={{
+                color: theme === 'dark' ? '#FFFFFF' : '#15173F',
               }}
             >
               Quick Links
-            </Typography>
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-              <Link
-                href="/"
-                color="inherit"
-                underline="none"
-                sx={{
-                  transition: 'all 0.2s ease',
-                  display: 'flex',
-                  alignItems: 'center',
-                  '&:hover': {
-                    color: theme === 'dark' ? 'primary.light' : 'primary.main',
-                    transform: 'translateX(5px)',
-                  },
-                }}
-              >
-                Home
-              </Link>
-              <Link
-                href="/brand/register"
-                color="inherit"
-                underline="none"
-                sx={{
-                  transition: 'all 0.2s ease',
-                  display: 'flex',
-                  alignItems: 'center',
-                  '&:hover': {
-                    color: theme === 'dark' ? 'primary.light' : 'primary.main',
-                    transform: 'translateX(5px)',
-                  },
-                }}
-              >
-                Get Started
-              </Link>
-              <Link
-                href="/brand/login"
-                color="inherit"
-                underline="none"
-                sx={{
-                  transition: 'all 0.2s ease',
-                  display: 'flex',
-                  alignItems: 'center',
-                  '&:hover': {
-                    color: theme === 'dark' ? 'primary.light' : 'primary.main',
-                    transform: 'translateX(5px)',
-                  },
-                }}
-              >
-                Brand Login
-              </Link>
-              <Link
-                href="/admin/login"
-                color="inherit"
-                underline="none"
-                sx={{
-                  transition: 'all 0.2s ease',
-                  display: 'flex',
-                  alignItems: 'center',
-                  '&:hover': {
-                    color: theme === 'dark' ? 'primary.light' : 'primary.main',
-                    transform: 'translateX(5px)',
-                  },
-                }}
-              >
-                Admin
-              </Link>
-            </Box>
-          </Box>
-
-          {/* Services */}
-          <Box>
-            <Typography
-              variant="h6"
-              gutterBottom
-              sx={{
-                fontWeight: 600,
-                position: 'relative',
-                display: 'inline-block',
-                mb: 3,
-                '&::after': {
-                  content: '""',
-                  position: 'absolute',
-                  bottom: -8,
-                  left: 0,
-                  width: '40px',
-                  height: '3px',
+              <span
+                className="absolute bottom-[-8px] left-0 w-10 h-[3px] rounded-sm"
+                style={{
                   background: theme === 'dark'
                     ? 'linear-gradient(90deg, #5B8DEF, rgba(91, 141, 239, 0.3))'
                     : 'linear-gradient(90deg, #0062FF, rgba(0, 98, 255, 0.3))',
-                  borderRadius: '2px',
-                }
+                }}
+              />
+            </h3>
+            <div className="flex flex-col gap-3">
+              {[
+                { text: 'Home', href: '/' },
+                { text: 'Get Started', href: '/brand/register' },
+                { text: 'Brand Login', href: '/brand/login' },
+                { text: 'Admin', href: '/admin/login' },
+              ].map((link, index) => (
+                <Link
+                  key={index}
+                  to={link.href}
+                  className="text-sm transition-all duration-200 hover:translate-x-1 inline-block"
+                  style={{
+                    color: theme === 'dark' ? '#D1D5DB' : '#6B7280',
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.color = theme === 'dark' ? '#8BB5FF' : '#0062FF';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.color = theme === 'dark' ? '#D1D5DB' : '#6B7280';
+                  }}
+                >
+                  {link.text}
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          {/* Services */}
+          <div>
+            <h3
+              className="text-lg font-semibold mb-6 relative inline-block"
+              style={{
+                color: theme === 'dark' ? '#FFFFFF' : '#15173F',
               }}
             >
               Services
-            </Typography>
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-              <Typography
-                variant="body2"
-                sx={{
-                  color: theme === 'dark' ? 'grey.300' : 'text.secondary',
-                  transition: 'all 0.2s ease',
-                  display: 'flex',
-                  alignItems: 'center',
-                  '&:hover': {
-                    color: theme === 'dark' ? 'primary.light' : 'primary.main',
-                    transform: 'translateX(5px)',
-                  },
-                }}
-              >
-                Influencer Discovery
-              </Typography>
-              <Typography
-                variant="body2"
-                sx={{
-                  color: theme === 'dark' ? 'grey.300' : 'text.secondary',
-                  transition: 'all 0.2s ease',
-                  display: 'flex',
-                  alignItems: 'center',
-                  '&:hover': {
-                    color: theme === 'dark' ? 'primary.light' : 'primary.main',
-                    transform: 'translateX(5px)',
-                  },
-                }}
-              >
-                Campaign Management
-              </Typography>
-              <Typography
-                variant="body2"
-                sx={{
-                  color: theme === 'dark' ? 'grey.300' : 'text.secondary',
-                  transition: 'all 0.2s ease',
-                  display: 'flex',
-                  alignItems: 'center',
-                  '&:hover': {
-                    color: theme === 'dark' ? 'primary.light' : 'primary.main',
-                    transform: 'translateX(5px)',
-                  },
-                }}
-              >
-                Analytics & Insights
-              </Typography>
-              <Typography
-                variant="body2"
-                sx={{
-                  color: theme === 'dark' ? 'grey.300' : 'text.secondary',
-                  transition: 'all 0.2s ease',
-                  display: 'flex',
-                  alignItems: 'center',
-                  '&:hover': {
-                    color: theme === 'dark' ? 'primary.light' : 'primary.main',
-                    transform: 'translateX(5px)',
-                  },
-                }}
-              >
-                Performance Tracking
-              </Typography>
-            </Box>
-          </Box>
-
-          {/* Contact Info */}
-          <Box>
-            <Typography
-              variant="h6"
-              gutterBottom
-              sx={{
-                fontWeight: 600,
-                position: 'relative',
-                display: 'inline-block',
-                mb: 3,
-                '&::after': {
-                  content: '""',
-                  position: 'absolute',
-                  bottom: -8,
-                  left: 0,
-                  width: '40px',
-                  height: '3px',
+              <span
+                className="absolute bottom-[-8px] left-0 w-10 h-[3px] rounded-sm"
+                style={{
                   background: theme === 'dark'
                     ? 'linear-gradient(90deg, #5B8DEF, rgba(91, 141, 239, 0.3))'
                     : 'linear-gradient(90deg, #0062FF, rgba(0, 98, 255, 0.3))',
-                  borderRadius: '2px',
-                }
+                }}
+              />
+            </h3>
+            <div className="flex flex-col gap-3">
+              {[
+                'Influencer Discovery',
+                'Campaign Management',
+                'Analytics & Insights',
+                'Performance Tracking',
+              ].map((service, index) => (
+                <div
+                  key={index}
+                  className="text-sm transition-all duration-200 hover:translate-x-1 cursor-pointer"
+                  style={{
+                    color: theme === 'dark' ? '#D1D5DB' : '#6B7280',
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.color = theme === 'dark' ? '#8BB5FF' : '#0062FF';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.color = theme === 'dark' ? '#D1D5DB' : '#6B7280';
+                  }}
+                >
+                  {service}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Contact Info */}
+          <div>
+            <h3
+              className="text-lg font-semibold mb-6 relative inline-block"
+              style={{
+                color: theme === 'dark' ? '#FFFFFF' : '#15173F',
               }}
             >
               Contact Us
-            </Typography>
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-              <Box
-                sx={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 1.5,
-                  transition: 'all 0.2s ease',
-                  '&:hover': {
-                    transform: 'translateX(5px)',
-                    '& .MuiSvgIcon-root': {
-                      color: theme === 'dark' ? 'primary.light' : 'primary.main',
-                    },
-                    '& .MuiTypography-root': {
-                      color: theme === 'dark' ? 'primary.light' : 'primary.main',
-                    }
-                  },
+              <span
+                className="absolute bottom-[-8px] left-0 w-10 h-[3px] rounded-sm"
+                style={{
+                  background: theme === 'dark'
+                    ? 'linear-gradient(90deg, #5B8DEF, rgba(91, 141, 239, 0.3))'
+                    : 'linear-gradient(90deg, #0062FF, rgba(0, 98, 255, 0.3))',
                 }}
-              >
-                <Email
-                  fontSize="small"
-                  sx={{
-                    color: theme === 'dark' ? 'grey.300' : 'primary.main',
-                    transition: 'all 0.2s ease',
-                  }}
-                />
-                <Typography
-                  variant="body2"
-                  sx={{
-                    color: theme === 'dark' ? 'grey.300' : 'text.secondary',
-                    transition: 'all 0.2s ease',
-                  }}
-                >
-                  hello@influesco.lk
-                </Typography>
-              </Box>
-              <Box
-                sx={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 1.5,
-                  transition: 'all 0.2s ease',
-                  '&:hover': {
-                    transform: 'translateX(5px)',
-                    '& .MuiSvgIcon-root': {
-                      color: theme === 'dark' ? 'primary.light' : 'primary.main',
-                    },
-                    '& .MuiTypography-root': {
-                      color: theme === 'dark' ? 'primary.light' : 'primary.main',
-                    }
-                  },
-                }}
-              >
-                <Phone
-                  fontSize="small"
-                  sx={{
-                    color: theme === 'dark' ? 'grey.300' : 'primary.main',
-                    transition: 'all 0.2s ease',
-                  }}
-                />
-                <Typography
-                  variant="body2"
-                  sx={{
-                    color: theme === 'dark' ? 'grey.300' : 'text.secondary',
-                    transition: 'all 0.2s ease',
-                  }}
-                >
-                  +94 11 234 5678
-                </Typography>
-              </Box>
-              <Box
-                sx={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 1.5,
-                  transition: 'all 0.2s ease',
-                  '&:hover': {
-                    transform: 'translateX(5px)',
-                    '& .MuiSvgIcon-root': {
-                      color: theme === 'dark' ? 'primary.light' : 'primary.main',
-                    },
-                    '& .MuiTypography-root': {
-                      color: theme === 'dark' ? 'primary.light' : 'primary.main',
-                    }
-                  },
-                }}
-              >
-                <LocationOn
-                  fontSize="small"
-                  sx={{
-                    color: theme === 'dark' ? 'grey.300' : 'primary.main',
-                    transition: 'all 0.2s ease',
-                  }}
-                />
-                <Typography
-                  variant="body2"
-                  sx={{
-                    color: theme === 'dark' ? 'grey.300' : 'text.secondary',
-                    transition: 'all 0.2s ease',
-                  }}
-                >
-                  Colombo, Sri Lanka
-                </Typography>
-              </Box>
-            </Box>
-          </Box>
-        </Box>
+              />
+            </h3>
+            <div className="flex flex-col gap-3">
+              {[
+                { icon: Mail, text: 'hello@influesco.lk' },
+                { icon: Phone, text: '+94 11 234 5678' },
+                { icon: MapPin, text: 'Colombo, Sri Lanka' },
+              ].map((contact, index) => {
+                const Icon = contact.icon;
+                return (
+                  <div
+                    key={index}
+                    className="flex items-center gap-3 transition-all duration-200 hover:translate-x-1 group"
+                  >
+                    <Icon
+                      className="w-4 h-4 transition-colors duration-200"
+                      style={{
+                        color: theme === 'dark' ? '#D1D5DB' : '#0062FF',
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.color = theme === 'dark' ? '#8BB5FF' : '#0062FF';
+                      }}
+                    />
+                    <span
+                      className="text-sm transition-colors duration-200"
+                      style={{
+                        color: theme === 'dark' ? '#D1D5DB' : '#6B7280',
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.color = theme === 'dark' ? '#8BB5FF' : '#0062FF';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.color = theme === 'dark' ? '#D1D5DB' : '#6B7280';
+                      }}
+                    >
+                      {contact.text}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
 
-        <Divider sx={{
-          my: 4,
-          bgcolor: theme === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(21, 23, 63, 0.1)',
-          position: 'relative',
-          '&::before': {
-            content: '""',
-            position: 'absolute',
-            top: 0,
-            left: '50%',
-            transform: 'translateX(-50%)',
-            width: '100px',
-            height: '1px',
-            background: theme === 'dark'
-              ? 'linear-gradient(90deg, rgba(91, 141, 239, 0), rgba(91, 141, 239, 0.8), rgba(91, 141, 239, 0))'
-              : 'linear-gradient(90deg, rgba(0, 98, 255, 0), rgba(0, 98, 255, 0.5), rgba(0, 98, 255, 0))',
-          }
-        }} />
-        
-        <Box
-          sx={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: 3,
-            animation: 'fadeIn 0.8s ease-out',
-          }}
-        >
-          <Typography
-            variant="body2"
-            sx={{
-              color: theme === 'dark' ? 'grey.400' : 'text.secondary',
-              fontWeight: 500
+        {/* Divider with glow */}
+        <div className="relative my-8">
+          <Separator 
+            className="w-full"
+            style={{
+              backgroundColor: theme === 'dark' 
+                ? 'rgba(255, 255, 255, 0.1)' 
+                : 'rgba(21, 23, 63, 0.1)',
+            }}
+          />
+          <div
+            className="absolute top-0 left-1/2 -translate-x-1/2 w-24 h-px"
+            style={{
+              background: theme === 'dark'
+                ? 'linear-gradient(90deg, rgba(91, 141, 239, 0), rgba(91, 141, 239, 0.8), rgba(91, 141, 239, 0))'
+                : 'linear-gradient(90deg, rgba(0, 98, 255, 0), rgba(0, 98, 255, 0.5), rgba(0, 98, 255, 0))',
+            }}
+          />
+        </div>
+
+        {/* Bottom section */}
+        <div className="flex flex-wrap justify-between items-center gap-6 animate-fadeIn">
+          <p
+            className="text-sm font-medium"
+            style={{
+              color: theme === 'dark' ? '#9CA3AF' : '#6B7280',
             }}
           >
-            © 2025 <Box component="span" sx={{ color: theme === 'dark' ? 'primary.light' : 'primary.main' }}>InfluesCO</Box>. All rights reserved.
-          </Typography>
-          <Box sx={{ display: 'flex', gap: 4 }}>
-            <Link
-              href="/privacy"
-              underline="none"
-              variant="body2"
-              sx={{
-                color: theme === 'dark' ? 'grey.400' : 'text.secondary',
-                transition: 'all 0.2s ease',
-                '&:hover': {
-                  color: theme === 'dark' ? 'primary.light' : 'primary.main',
-                },
+            © 2025{' '}
+            <span
+              style={{
+                color: theme === 'dark' ? '#8BB5FF' : '#0062FF',
               }}
             >
-              Privacy Policy
-            </Link>
-            <Link
-              href="/terms"
-              underline="none"
-              variant="body2"
-              sx={{
-                color: theme === 'dark' ? 'grey.400' : 'text.secondary',
-                transition: 'all 0.2s ease',
-                '&:hover': {
-                  color: theme === 'dark' ? 'primary.light' : 'primary.main',
-                },
-              }}
-            >
-              Terms of Service
-            </Link>
-            <Link
-              href="/cookies"
-              underline="none"
-              variant="body2"
-              sx={{
-                color: theme === 'dark' ? 'grey.400' : 'text.secondary',
-                transition: 'all 0.2s ease',
-                '&:hover': {
-                  color: theme === 'dark' ? 'primary.light' : 'primary.main',
-                },
-              }}
-            >
-              Cookie Policy
-            </Link>
-          </Box>
-        </Box>
-      </Container>
-    </Box>
+              InfluesCO
+            </span>
+            . All rights reserved.
+          </p>
+          <div className="flex gap-8">
+            {[
+              { text: 'Privacy Policy', href: '/privacy' },
+              { text: 'Terms of Service', href: '/terms' },
+              { text: 'Cookie Policy', href: '/cookies' },
+            ].map((link, index) => (
+              <Link
+                key={index}
+                to={link.href}
+                className="text-sm transition-colors duration-200"
+                style={{
+                  color: theme === 'dark' ? '#9CA3AF' : '#6B7280',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.color = theme === 'dark' ? '#8BB5FF' : '#0062FF';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.color = theme === 'dark' ? '#9CA3AF' : '#6B7280';
+                }}
+              >
+                {link.text}
+              </Link>
+            ))}
+          </div>
+        </div>
+      </div>
+    </footer>
   );
 };

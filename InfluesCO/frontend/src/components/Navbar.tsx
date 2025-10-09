@@ -1,63 +1,81 @@
-import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import {
-  AppBar,
-  Toolbar,
-  Typography,
-  Button,
-  Box,
-  IconButton,
-  Menu,
-  MenuItem,
-  Avatar,
-  Drawer,
-  List,
-  ListItem,
-  ListItemText,
-  useTheme,
-  useMediaQuery,
-  Container,
-  Chip,
-  Divider,
-  Badge,
-} from '@mui/material';
+import React, { useState, useEffect } from 'react';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
   Menu as MenuIcon,
-  Dashboard,
-  Person,
-  ExitToApp,
-  AdminPanelSettings,
-  Brightness4,
-  Brightness7,
-  Email,
+  LayoutDashboard,
+  User,
+  LogOut,
+  ShieldCheck,
+  Sun,
+  Moon,
+  Mail,
   Search,
-  Analytics,
-  Payment,
+  BarChart3,
+  CreditCard,
   Home,
-} from '@mui/icons-material';
+} from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useThemeContext } from '../contexts/ThemeContext';
+import { Button } from '@/components/ui/button';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
+import { Separator } from '@/components/ui/separator';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import {
+  Sheet,
+  SheetContent,
+} from '@/components/ui/sheet';
 
 export const Navbar: React.FC = () => {
   const { user, logout } = useAuth();
   const { theme, toggleTheme } = useThemeContext();
   const navigate = useNavigate();
-  const muiTheme = useTheme();
-  const isMobile = useMediaQuery(muiTheme.breakpoints.down('md'));
-  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  
+  const isHomePage = location.pathname === '/';
 
-  const handleProfileMenuOpen = (event: React.MouseEvent<HTMLElement>) => {
-    setAnchorEl(event.currentTarget);
-  };
+  // Handle scroll for navbar visibility on home page
+  useEffect(() => {
+    if (!isHomePage) {
+      setScrollProgress(1);
+      return;
+    }
 
-  const handleMenuClose = () => {
-    setAnchorEl(null);
-  };
+    const handleScroll = () => {
+      const heroHeight = window.innerHeight;
+      const scrollY = window.scrollY;
+      
+      // Calculate progress: 0 at top, 1 when fully scrolled past hero
+      const progress = Math.min(scrollY / heroHeight, 1);
+      setScrollProgress(progress);
+    };
+
+    handleScroll(); // Initial check
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [isHomePage]);
+
+  // Handle responsive breakpoints
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
 
   const handleLogout = () => {
     logout();
-    handleMenuClose();
     navigate('/');
   };
 
@@ -67,26 +85,28 @@ export const Navbar: React.FC = () => {
 
   const menuItems = user ? [
     ...(user.role === 'brand' ? [
-      { text: 'Home', icon: <Home />, onClick: () => navigate('/brand/dashboard') },
-      { text: 'Search Influencer', icon: <Search />, onClick: () => navigate('/brand/search-influencer') },
-      { text: 'Analyze Channel', icon: <Analytics />, onClick: () => navigate('/brand/analyze-channel') },
-      { text: 'My Plan', icon: <Payment />, onClick: () => navigate('/brand/my-plan') },
-      { text: 'Profile', icon: <Person />, onClick: () => navigate('/profile') },
+      { text: 'Home', icon: Home, onClick: () => navigate('/brand/dashboard') },
+      { text: 'Search Influencer', icon: Search, onClick: () => navigate('/brand/search-influencer') },
+      { text: 'Analyze Channel', icon: BarChart3, onClick: () => navigate('/brand/analyze-channel') },
+      { text: 'My Plan', icon: CreditCard, onClick: () => navigate('/brand/my-plan') },
+      { text: 'Profile', icon: User, onClick: () => navigate('/profile') },
     ] : [
-      { text: 'Profile', icon: <Person />, onClick: () => navigate('/profile') },
-      ...(user.role === 'admin' ? [{ text: 'Admin Panel', icon: <AdminPanelSettings />, onClick: () => navigate('/admin/dashboard') }] : []),
+      { text: 'Profile', icon: User, onClick: () => navigate('/profile') },
+      ...(user.role === 'admin' ? [{ text: 'Admin Panel', icon: ShieldCheck, onClick: () => navigate('/admin/dashboard') }] : []),
     ]),
-    { text: 'Logout', icon: <ExitToApp />, onClick: handleLogout },
+    { text: 'Logout', icon: LogOut, onClick: handleLogout },
   ] : [
-    { text: 'Brand Login', onClick: () => navigate('/brand/login'), icon: <Email /> },
+    { text: 'Brand Login', onClick: () => navigate('/brand/login'), icon: Mail },
   ];
 
   return (
     <>
-      <AppBar
-        position="sticky"
-        elevation={0}
-        sx={{
+      <nav 
+        className={`${isHomePage ? 'fixed' : 'sticky'} top-0 left-0 right-0 z-50 transition-all duration-300`}
+        style={{
+          opacity: isHomePage ? scrollProgress : 1,
+          transform: isHomePage ? `translateY(${scrollProgress < 0.1 ? '-100%' : '0'})` : 'none',
+          pointerEvents: isHomePage && scrollProgress < 0.1 ? 'none' : 'auto',
           background: theme === 'dark'
             ? 'linear-gradient(135deg, rgba(15,15,30,0.95) 0%, rgba(25,25,45,0.9) 100%)'
             : 'linear-gradient(135deg, rgba(255,255,255,0.98) 0%, rgba(248,251,255,0.95) 100%)',
@@ -98,43 +118,20 @@ export const Navbar: React.FC = () => {
           boxShadow: theme === 'dark'
             ? '0 8px 32px rgba(0,0,0,0.2), 0 2px 8px rgba(0,0,0,0.1)'
             : '0 8px 32px rgba(0,0,0,0.06), 0 2px 8px rgba(0,0,0,0.03)',
-          color: 'text.primary',
-          transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-          zIndex: (theme) => theme.zIndex.drawer + 1,
         }}
       >
-        <Container maxWidth="xl">
-          <Toolbar 
-            sx={{ 
-              py: 1,
-              px: { xs: 2, sm: 3 },
-              minHeight: '60px !important',
-            }}
-          >
-            {/* Premium Logo Section */}
-            <Box
-              component={Link}
+        <div className="container mx-auto px-4 sm:px-6">
+          <div className="flex items-center justify-between py-3 min-h-[60px]">
+            {/* Logo Section */}
+            <Link
               to="/"
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                textDecoration: 'none',
-                color: 'inherit',
-                mr: { xs: 'auto', md: 6 },
-                flexShrink: 0,
-                position: 'relative',
-                transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-                '&:hover': {
-                  transform: 'translateY(-2px)',
-                }
-              }}
+              className="flex items-center flex-shrink-0 mr-auto md:mr-8 no-underline transition-all duration-300 hover:-translate-y-0.5"
             >
               <img
                 src="/images/influesco-logo.png"
                 alt="InfluesCO"
+                className="h-8 object-contain"
                 style={{
-                  height: '32px',
-                  objectFit: 'contain',
                   filter: theme === 'dark' 
                     ? 'drop-shadow(0 0 16px rgba(91, 141, 239, 0.5))' 
                     : 'drop-shadow(0 0 12px rgba(0, 98, 255, 0.2))'
@@ -147,12 +144,9 @@ export const Navbar: React.FC = () => {
                   }
                 }}
               />
-              <Typography
-                variant="h4"
-                sx={{
-                  fontWeight: 800,
-                  fontSize: '1.8rem',
-                  display: 'none',
+              <span
+                className="text-3xl font-extrabold hidden"
+                style={{
                   background: theme === 'dark'
                     ? 'linear-gradient(135deg, #8BB5FF 0%, #5B8DEF 50%, #0062FF 100%)'
                     : 'linear-gradient(135deg, #0062FF 0%, #5B8DEF 50%, #8BB5FF 100%)',
@@ -162,118 +156,57 @@ export const Navbar: React.FC = () => {
                 }}
               >
                 InfluesCO
-              </Typography>
-            </Box>
+              </span>
+            </Link>
 
             {/* Desktop Navigation */}
             {!isMobile && (
               <>
-                {/* Premium Navigation Links */}
+                {/* Navigation Links for Brand */}
                 {user?.role === 'brand' ? (
-                  <Box sx={{
-                    flexGrow: 1,
-                    display: 'flex',
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    gap: 0,
-                  }}>
+                  <div className="flex-1 flex justify-center items-center gap-0">
                     {[
-                      { text: 'Dashboard', icon: <Home />, path: '/brand/dashboard' },
-                      { text: 'Search', icon: <Search />, path: '/brand/search-influencer' },
-                      { text: 'Analytics', icon: <Analytics />, path: '/brand/analyze-channel' },
-                      { text: 'Billing', icon: <Payment />, path: '/brand/my-plan' },
-                    ].map((item, index) => (
-                      <Button
-                        key={index}
-                        component={Link}
-                        to={item.path}
-                        startIcon={item.icon}
-                        sx={{
-                          textTransform: 'none',
-                          borderRadius: '0',
-                          px: 3,
-                          py: 1.5,
-                          mx: 0.5,
-                          minWidth: 'auto',
-                          fontWeight: 600,
-                          fontSize: '0.9rem',
-                          color: 'text.primary',
-                          position: 'relative',
-                          transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-                          background: 'none !important',
-                          border: 'none !important',
-                          boxShadow: 'none !important',
-                          '&::after': {
-                            content: '""',
-                            position: 'absolute',
-                            bottom: '0',
-                            left: '50%',
-                            transform: 'translateX(-50%)',
-                            width: '0%',
-                            height: '2px',
-                            background: theme === 'dark' 
-                              ? 'linear-gradient(90deg, rgba(139,181,255,0.8) 0%, #5B8DEF 50%, rgba(139,181,255,0.8) 100%)'
-                              : 'linear-gradient(90deg, rgba(0,98,255,0.6) 0%, #0062FF 50%, rgba(0,98,255,0.6) 100%)',
-                            borderRadius: '2px',
-                            transition: 'width 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-                          },
-                          '&:hover': {
-                            color: 'primary.main',
-                            background: 'none !important',
-                            boxShadow: 'none !important',
-                            transform: 'translateY(-2px)',
-                            '& .MuiSvgIcon-root': {
-                              transform: 'scale(1.15)',
-                              color: 'primary.main',
-                            },
-                            '&::after': {
-                              width: '60%',
-                            }
-                          },
-                          '&:focus': {
-                            background: 'none !important',
-                            boxShadow: 'none !important',
-                          },
-                          '&:active': {
-                            background: 'none !important',
-                            boxShadow: 'none !important',
-                          },
-                          '& .MuiSvgIcon-root': {
-                            transition: 'transform 0.3s ease',
-                            fontSize: '1.1rem',
-                          },
-                          '& .MuiButton-startIcon': {
-                            marginRight: '8px',
-                          }
-                        }}
-                      >
-                        {item.text}
-                      </Button>
-                    ))}
-                  </Box>
+                      { text: 'Dashboard', icon: Home, path: '/brand/dashboard' },
+                      { text: 'Search', icon: Search, path: '/brand/search-influencer' },
+                      { text: 'Analytics', icon: BarChart3, path: '/brand/analyze-channel' },
+                      { text: 'Billing', icon: CreditCard, path: '/brand/my-plan' },
+                    ].map((item, index) => {
+                      const Icon = item.icon;
+                      return (
+                        <Link
+                          key={index}
+                          to={item.path}
+                          className="relative px-4 py-3 mx-1 font-semibold text-sm transition-all duration-300 hover:-translate-y-0.5 flex items-center gap-2 group"
+                          style={{
+                            color: theme === 'dark' ? '#FFFFFF' : '#15173F',
+                          }}
+                        >
+                          <Icon className="w-4 h-4 transition-transform duration-300 group-hover:scale-110" />
+                          {item.text}
+                          <span 
+                            className="absolute bottom-0 left-1/2 -translate-x-1/2 h-0.5 w-0 rounded-sm transition-all duration-300 group-hover:w-3/5"
+                            style={{
+                              background: theme === 'dark' 
+                                ? 'linear-gradient(90deg, rgba(139,181,255,0.8) 0%, #5B8DEF 50%, rgba(139,181,255,0.8) 100%)'
+                                : 'linear-gradient(90deg, rgba(0,98,255,0.6) 0%, #0062FF 50%, rgba(0,98,255,0.6) 100%)',
+                            }}
+                          />
+                        </Link>
+                      );
+                    })}
+                  </div>
                 ) : (
-                  <Box sx={{ flexGrow: 1 }} />
+                  <div className="flex-1" />
                 )}
                 
-                {/* Premium User Actions */}
-                <Box sx={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 3,
-                  flexShrink: 0
-                }}>
+                {/* User Actions */}
+                <div className="flex items-center gap-4 flex-shrink-0">
                   {user ? (
                     <>
                       {/* Welcome Text */}
-                      <Typography
-                        variant="body1"
-                        sx={{
-                          color: 'text.secondary',
-                          mr: 1,
-                          display: { xs: 'none', lg: 'flex' },
-                          alignItems: 'center',
-                          fontWeight: 700,
-                          fontSize: '0.95rem',
+                      <div
+                        className="hidden lg:flex items-center mr-2 font-bold text-sm"
+                        style={{
                           background: theme === 'dark'
                             ? 'linear-gradient(135deg, #A9B5E0 0%, #FFFFFF 100%)'
                             : 'linear-gradient(135deg, #5D6785 0%, #15173F 100%)',
@@ -282,540 +215,352 @@ export const Navbar: React.FC = () => {
                         }}
                       >
                         Welcome, {user.full_name}
-                      </Typography>
+                      </div>
 
                       {/* Theme Toggle */}
-                      <IconButton
-                        size="large"
+                      <button
                         onClick={toggleTheme}
-                        sx={{
+                        className="p-3 rounded-2xl border-2 transition-all duration-400 hover:-translate-y-0.5"
+                        style={{
                           background: theme === 'dark'
                             ? 'linear-gradient(135deg, rgba(139,181,255,0.1) 0%, rgba(91,141,239,0.15) 100%)'
                             : 'linear-gradient(135deg, rgba(0,98,255,0.06) 0%, rgba(91,141,239,0.1) 100%)',
                           backdropFilter: 'blur(10px)',
-                          border: '2px solid',
                           borderColor: theme === 'dark' 
                             ? 'rgba(139,181,255,0.25)' 
                             : 'rgba(0,98,255,0.2)',
-                          borderRadius: '14px',
-                          color: 'text.secondary',
-                          transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
-                          '&:hover': {
-                            color: 'primary.main',
-                            transform: 'translateY(-2px)',
-                            borderColor: 'primary.main',
-                            boxShadow: theme === 'dark'
-                              ? '0 12px 35px rgba(91,141,239,0.25)'
-                              : '0 12px 35px rgba(0,98,255,0.2)',
-                          }
+                          color: theme === 'dark' ? '#A9B5E0' : '#5D6785',
                         }}
                       >
-                        {theme === 'dark' ? <Brightness7 /> : <Brightness4 />}
-                      </IconButton>
+                        {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+                      </button>
 
-                      {/* Premium Profile Avatar */}
-                      <IconButton
-                        size="large"
-                        onClick={handleProfileMenuOpen}
-                        sx={{
-                          p: 0,
-                          transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
-                          '&:hover': {
-                            transform: 'translateY(-2px)',
-                          }
-                        }}
-                      >
-                        <Avatar sx={{
-                          background: 'linear-gradient(135deg, #0062FF 0%, #5B8DEF 100%)',
-                          width: 50,
-                          height: 50,
-                          fontWeight: 800,
-                          fontSize: '1.3rem',
-                          boxShadow: theme === 'dark'
-                            ? '0 12px 35px rgba(91,141,239,0.4)'
-                            : '0 12px 35px rgba(0,98,255,0.3)',
-                          border: '3px solid',
-                          borderColor: theme === 'dark' 
-                            ? 'rgba(255,255,255,0.15)' 
-                            : 'rgba(255,255,255,0.9)',
-                        }}>
-                          {user.full_name.charAt(0).toUpperCase()}
-                        </Avatar>
-                      </IconButton>
+                      {/* Profile Dropdown */}
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <button className="transition-all duration-400 hover:-translate-y-0.5 focus:outline-none">
+                            <Avatar 
+                              className="w-12 h-12 font-extrabold text-lg border-3"
+                              style={{
+                                background: 'linear-gradient(135deg, #0062FF 0%, #5B8DEF 100%)',
+                                boxShadow: theme === 'dark'
+                                  ? '0 12px 35px rgba(91,141,239,0.4)'
+                                  : '0 12px 35px rgba(0,98,255,0.3)',
+                                borderColor: theme === 'dark' 
+                                  ? 'rgba(255,255,255,0.15)' 
+                                  : 'rgba(255,255,255,0.9)',
+                              }}
+                            >
+                              <AvatarFallback className="font-extrabold text-white">
+                                {user.full_name.charAt(0).toUpperCase()}
+                              </AvatarFallback>
+                            </Avatar>
+                          </button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent 
+                          className="w-72 mt-2 rounded-2xl overflow-hidden"
+                          style={{
+                            background: theme === 'dark'
+                              ? 'linear-gradient(145deg, rgba(15,15,30,0.95) 0%, rgba(25,25,45,0.9) 100%)'
+                              : 'linear-gradient(145deg, rgba(255,255,255,0.98) 0%, rgba(248,251,255,0.95) 100%)',
+                            backdropFilter: 'blur(20px)',
+                            boxShadow: theme === 'dark'
+                              ? '0 25px 80px rgba(0,0,0,0.4), 0 10px 30px rgba(0,0,0,0.3)'
+                              : '0 25px 80px rgba(0,0,0,0.1), 0 10px 30px rgba(0,0,0,0.06)',
+                            border: '2px solid',
+                            borderColor: theme === 'dark' 
+                              ? 'rgba(255,255,255,0.1)' 
+                              : 'rgba(0,0,0,0.08)',
+                          }}
+                        >
+                          {/* Profile Header */}
+                          <div className="p-6 pb-4 border-b-2" style={{ borderColor: theme === 'dark' ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)' }}>
+                            <div className="flex items-center gap-4 mb-4">
+                              <Avatar 
+                                className="w-14 h-14 font-extrabold text-xl"
+                                style={{
+                                  background: 'linear-gradient(135deg, #0062FF 0%, #5B8DEF 100%)',
+                                }}
+                              >
+                                <AvatarFallback className="font-extrabold text-white">
+                                  {user.full_name.charAt(0).toUpperCase()}
+                                </AvatarFallback>
+                              </Avatar>
+                              <div>
+                                <h6 className="font-extrabold text-base">{user.full_name}</h6>
+                                <p className="text-xs text-muted-foreground mt-1">{user.email}</p>
+                              </div>
+                            </div>
+                            <Badge 
+                              className="font-extrabold rounded-xl px-3 py-1 border-2"
+                              style={{
+                                background: theme === 'dark'
+                                  ? 'linear-gradient(135deg, rgba(139,181,255,0.2) 0%, rgba(91,141,239,0.25) 100%)'
+                                  : 'linear-gradient(135deg, rgba(0,98,255,0.1) 0%, rgba(91,141,239,0.15) 100%)',
+                                color: theme === 'dark' ? '#8BB5FF' : '#0062FF',
+                                borderColor: theme === 'dark' ? '#5B8DEF' : '#0062FF',
+                              }}
+                            >
+                              {user.role.toUpperCase()}
+                            </Badge>
+                          </div>
+
+                          {/* Menu Items */}
+                          <DropdownMenuItem 
+                            onClick={() => navigate('/profile')}
+                            className="mx-4 my-2 py-3 rounded-2xl font-bold cursor-pointer transition-all duration-400"
+                          >
+                            <User className="mr-3 w-5 h-5" style={{ color: theme === 'dark' ? '#8BB5FF' : '#0062FF' }} />
+                            Profile
+                          </DropdownMenuItem>
+
+                          {user.role === 'brand' && (
+                            <DropdownMenuItem 
+                              onClick={() => navigate('/brand/dashboard')}
+                              className="mx-4 my-2 py-3 rounded-2xl font-bold cursor-pointer transition-all duration-400"
+                            >
+                              <LayoutDashboard className="mr-3 w-5 h-5" style={{ color: theme === 'dark' ? '#8BB5FF' : '#0062FF' }} />
+                              Dashboard
+                            </DropdownMenuItem>
+                          )}
+
+                          {user.role === 'admin' && (
+                            <DropdownMenuItem 
+                              onClick={() => navigate('/admin/dashboard')}
+                              className="mx-4 my-2 py-3 rounded-2xl font-bold cursor-pointer transition-all duration-400"
+                            >
+                              <ShieldCheck className="mr-3 w-5 h-5" style={{ color: theme === 'dark' ? '#8BB5FF' : '#0062FF' }} />
+                              Admin Panel
+                            </DropdownMenuItem>
+                          )}
+
+                          <DropdownMenuSeparator className="my-2 mx-4" />
+
+                          <DropdownMenuItem 
+                            onClick={handleLogout}
+                            className="mx-4 my-2 mb-3 py-3 rounded-2xl font-bold cursor-pointer transition-all duration-400"
+                          >
+                            <LogOut className="mr-3 w-5 h-5" style={{ color: theme === 'dark' ? '#8BB5FF' : '#0062FF' }} />
+                            Logout
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
                     </>
                   ) : (
                     <>
                       {/* Theme Toggle for Guests */}
-                      <IconButton
-                        size="large"
+                      <button
                         onClick={toggleTheme}
-                        sx={{
+                        className="p-3 rounded-2xl border-2 transition-all duration-400 hover:-translate-y-0.5"
+                        style={{
                           background: theme === 'dark'
                             ? 'linear-gradient(135deg, rgba(139,181,255,0.1) 0%, rgba(91,141,239,0.15) 100%)'
                             : 'linear-gradient(135deg, rgba(0,98,255,0.06) 0%, rgba(91,141,239,0.1) 100%)',
                           backdropFilter: 'blur(10px)',
-                          border: '2px solid',
                           borderColor: theme === 'dark' 
                             ? 'rgba(139,181,255,0.25)' 
                             : 'rgba(0,98,255,0.2)',
-                          borderRadius: '14px',
-                          color: 'text.secondary',
-                          transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
-                          '&:hover': {
-                            color: 'primary.main',
-                            transform: 'translateY(-2px)',
-                            borderColor: 'primary.main',
-                          }
+                          color: theme === 'dark' ? '#A9B5E0' : '#5D6785',
                         }}
                       >
-                        {theme === 'dark' ? <Brightness7 /> : <Brightness4 />}
-                      </IconButton>
+                        {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+                      </button>
 
-                      {/* Premium Login Buttons */}
+                      {/* Login Button */}
                       <Button
-                        variant="outlined"
-                        component={Link}
-                        to="/brand/login"
-                        sx={{
-                          textTransform: 'none',
-                          borderRadius: '14px',
-                          px: 3.5,
-                          py: 1.5,
-                          fontWeight: 600,
-                          fontSize: '0.9rem',
-                          position: 'relative',
-                          transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-                          background: 'transparent',
-                          border: '2px solid',
+                        asChild
+                        variant="outline"
+                        className="px-6 py-3 rounded-2xl font-semibold text-sm border-2 transition-all duration-300 hover:-translate-y-0.5"
+                        style={{
                           borderColor: theme === 'dark' 
                             ? 'rgba(139,181,255,0.4)' 
                             : 'rgba(0,98,255,0.3)',
                           color: theme === 'dark' ? '#8BB5FF' : '#0062FF',
-                          backdropFilter: 'blur(10px)',
-                          '&:hover': {
-                            background: theme === 'dark'
-                              ? 'rgba(139,181,255,0.08)'
-                              : 'rgba(0,98,255,0.05)',
-                            borderColor: theme === 'dark' 
-                              ? 'rgba(139,181,255,0.6)' 
-                              : 'rgba(0,98,255,0.5)',
-                            transform: 'translateY(-2px)',
-                            boxShadow: theme === 'dark'
-                              ? '0 8px 25px rgba(139,181,255,0.15)'
-                              : '0 8px 25px rgba(0,98,255,0.1)',
-                          },
-                          '&:focus': {
-                            boxShadow: theme === 'dark'
-                              ? '0 0 0 3px rgba(139,181,255,0.2)'
-                              : '0 0 0 3px rgba(0,98,255,0.2)',
-                          },
+                          background: 'transparent',
                         }}
                       >
-                        Sign In
+                        <Link to="/brand/login">Sign In</Link>
                       </Button>
 
-                      {/* Premium CTA Button */}
+                      {/* Get Started Button */}
                       <Button
-                        variant="contained"
-                        component={Link}
-                        to="/brand/register"
-                        sx={{
-                          textTransform: 'none',
-                          borderRadius: '16px',
-                          px: 4,
-                          py: 1.8,
-                          fontWeight: 800,
-                          fontSize: '0.95rem',
-                          letterSpacing: '0.5px',
-                          boxShadow: '0 12px 35px rgba(0, 98, 255, 0.3)',
+                        asChild
+                        className="px-6 py-4 rounded-2xl font-extrabold text-sm transition-all duration-400 hover:-translate-y-1 border-2 border-transparent"
+                        style={{
                           background: 'linear-gradient(135deg, #0062FF 0%, #5B8DEF 100%)',
-                          border: '2px solid transparent',
-                          transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
-                          '&:hover': {
-                            transform: 'translateY(-3px)',
-                            boxShadow: '0 20px 50px rgba(0, 98, 255, 0.4)',
-                            background: 'linear-gradient(135deg, #0052D4 0%, #4F7BD9 100%)',
-                            borderColor: 'rgba(255,255,255,0.2)',
-                          }
+                          boxShadow: '0 12px 35px rgba(0, 98, 255, 0.3)',
                         }}
                       >
-                        Get Started
+                        <Link to="/brand/register">Get Started</Link>
                       </Button>
                     </>
                   )}
-                </Box>
+                </div>
               </>
             )}
 
             {/* Mobile Menu Button */}
             {isMobile && (
-              <IconButton
-                color="inherit"
-                aria-label="open drawer"
-                edge="start"
+              <button
                 onClick={handleDrawerToggle}
-                sx={{
+                className="p-3 rounded-2xl border-2 transition-all duration-400 hover:scale-105"
+                style={{
                   background: theme === 'dark'
                     ? 'linear-gradient(135deg, rgba(139,181,255,0.1) 0%, rgba(91,141,239,0.15) 100%)'
                     : 'linear-gradient(135deg, rgba(0,98,255,0.06) 0%, rgba(91,141,239,0.1) 100%)',
                   backdropFilter: 'blur(10px)',
-                  border: '2px solid',
                   borderColor: theme === 'dark' 
                     ? 'rgba(139,181,255,0.25)' 
                     : 'rgba(0,98,255,0.2)',
-                  borderRadius: '14px',
-                  p: 1.5,
-                  transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
-                  '&:hover': {
-                    transform: 'scale(1.05)',
-                    borderColor: 'primary.main',
-                  }
+                  color: theme === 'dark' ? '#FFFFFF' : '#15173F',
                 }}
               >
-                <MenuIcon />
-              </IconButton>
+                <MenuIcon className="w-5 h-5" />
+              </button>
             )}
-          </Toolbar>
-        </Container>
-      </AppBar>
+          </div>
+        </div>
+      </nav>
 
-      {/* Premium Profile Menu */}
-      <Menu
-        anchorEl={anchorEl}
-        anchorOrigin={{
-          vertical: 'bottom',
-          horizontal: 'right',
-        }}
-        keepMounted
-        transformOrigin={{
-          vertical: 'top',
-          horizontal: 'right',
-        }}
-        open={Boolean(anchorEl)}
-        onClose={handleMenuClose}
-        PaperProps={{
-          sx: {
-            mt: 2,
-            minWidth: 280,
-            borderRadius: '20px',
-            overflow: 'hidden',
+      {/* Mobile Sheet */}
+      <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+        <SheetContent 
+          side="left" 
+          className="w-80 p-0 overflow-y-auto"
+          style={{
             background: theme === 'dark'
               ? 'linear-gradient(145deg, rgba(15,15,30,0.95) 0%, rgba(25,25,45,0.9) 100%)'
               : 'linear-gradient(145deg, rgba(255,255,255,0.98) 0%, rgba(248,251,255,0.95) 100%)',
             backdropFilter: 'blur(20px)',
-            boxShadow: theme === 'dark'
-              ? '0 25px 80px rgba(0,0,0,0.4), 0 10px 30px rgba(0,0,0,0.3)'
-              : '0 25px 80px rgba(0,0,0,0.1), 0 10px 30px rgba(0,0,0,0.06)',
-            border: '2px solid',
+            borderRight: '2px solid',
             borderColor: theme === 'dark' 
               ? 'rgba(255,255,255,0.1)' 
               : 'rgba(0,0,0,0.08)',
-          },
-        }}
-      >
-        {/* Premium Profile Header */}
-        <Box sx={{ p: 4, pb: 3, borderBottom: '2px solid', borderColor: 'divider' }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 3, mb: 3 }}>
-            <Avatar sx={{
-              background: 'linear-gradient(135deg, #0062FF 0%, #5B8DEF 100%)',
-              width: 60,
-              height: 60,
-              fontWeight: 800,
-              fontSize: '1.5rem',
-            }}>
-              {user?.full_name.charAt(0).toUpperCase()}
-            </Avatar>
-            <Box>
-              <Typography variant="h6" fontWeight={800} color="text.primary">
-                {user?.full_name}
-              </Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.85rem', mt: 0.5 }}>
-                {user?.email}
-              </Typography>
-            </Box>
-          </Box>
-          <Chip
-            label={user?.role.toUpperCase()}
-            size="medium"
-            sx={{
-              fontWeight: 800,
-              borderRadius: '12px',
-              background: theme === 'dark'
-                ? 'linear-gradient(135deg, rgba(139,181,255,0.2) 0%, rgba(91,141,239,0.25) 100%)'
-                : 'linear-gradient(135deg, rgba(0,98,255,0.1) 0%, rgba(91,141,239,0.15) 100%)',
-              color: 'primary.main',
-              border: '2px solid',
-              borderColor: 'primary.main',
-              px: 2,
-              py: 1,
-            }}
-          />
-        </Box>
-
-        {/* Premium Menu Items */}
-        <MenuItem onClick={() => { navigate('/profile'); handleMenuClose(); }}
-          sx={{
-            borderRadius: '16px',
-            mx: 3,
-            my: 2,
-            py: 2,
-            transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
-            '&:hover': {
-              backgroundColor: theme === 'dark' 
-                ? 'rgba(139,181,255,0.15)' 
-                : 'rgba(0,98,255,0.08)',
-              transform: 'translateX(12px)',
-            }
           }}
         >
-          <Person sx={{ mr: 3, color: 'primary.main', fontSize: '1.3rem' }} />
-          <Typography fontWeight={700} fontSize="1rem">Profile</Typography>
-        </MenuItem>
-
-        {user?.role === 'brand' && (
-          <MenuItem onClick={() => { navigate('/brand/dashboard'); handleMenuClose(); }}
-            sx={{
-              borderRadius: '16px',
-              mx: 3,
-              my: 2,
-              py: 2,
-              transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
-              '&:hover': {
-                backgroundColor: theme === 'dark' 
-                  ? 'rgba(139,181,255,0.15)' 
-                  : 'rgba(0,98,255,0.08)',
-                transform: 'translateX(12px)',
-              }
-            }}
-          >
-            <Dashboard sx={{ mr: 3, color: 'primary.main', fontSize: '1.3rem' }} />
-            <Typography fontWeight={700} fontSize="1rem">Dashboard</Typography>
-          </MenuItem>
-        )}
-
-        {user?.role === 'admin' && (
-          <MenuItem onClick={() => { navigate('/admin/dashboard'); handleMenuClose(); }}
-            sx={{
-              borderRadius: '16px',
-              mx: 3,
-              my: 2,
-              py: 2,
-              transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
-              '&:hover': {
-                backgroundColor: theme === 'dark' 
-                  ? 'rgba(139,181,255,0.15)' 
-                  : 'rgba(0,98,255,0.08)',
-                transform: 'translateX(12px)',
-              }
-            }}
-          >
-            <AdminPanelSettings sx={{ mr: 3, color: 'primary.main', fontSize: '1.3rem' }} />
-            <Typography fontWeight={700} fontSize="1rem">Admin Panel</Typography>
-          </MenuItem>
-        )}
-
-        <Divider sx={{ my: 2, mx: 3, opacity: 0.8, borderWidth: '1px' }} />
-
-        {/* Premium Logout Button */}
-        <Box sx={{ p: 3, pt: 2 }}>
-          <Button
-            fullWidth
-            variant="outlined"
-            color="error"
-            startIcon={<ExitToApp />}
-            onClick={handleLogout}
-            sx={{
-              borderRadius: '16px',
-              py: 2,
-              textTransform: 'none',
-              fontWeight: 800,
-              fontSize: '1rem',
-              border: '2px solid',
-              transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
-              '&:hover': {
-                backgroundColor: 'error.main',
-                color: 'white',
-                transform: 'translateY(-2px)',
-                boxShadow: '0 12px 35px rgba(255, 77, 79, 0.3)',
-                borderColor: 'error.main',
-              }
-            }}
-          >
-            Logout
-          </Button>
-        </Box>
-      </Menu>
-
-      {/* Premium Mobile Drawer */}
-      <Drawer
-        variant="temporary"
-        open={mobileOpen}
-        onClose={handleDrawerToggle}
-        ModalProps={{
-          keepMounted: true,
-        }}
-        sx={{
-          display: { xs: 'block', md: 'none' },
-          '& .MuiDrawer-paper': {
-            boxSizing: 'border-box',
-            width: 320,
-            borderRadius: '0 24px 24px 0',
-            background: theme === 'dark'
-              ? 'linear-gradient(145deg, rgba(15,15,30,0.95) 0%, rgba(25,25,45,0.9) 100%)'
-              : 'linear-gradient(145deg, rgba(255,255,255,0.98) 0%, rgba(248,251,255,0.95) 100%)',
-            backdropFilter: 'blur(20px)',
-            boxShadow: theme === 'dark'
-              ? '0 25px 80px rgba(0,0,0,0.4)'
-              : '0 25px 80px rgba(0,0,0,0.1)',
-            border: 'none',
-          },
-        }}
-      >
-        <Box onClick={handleDrawerToggle} sx={{ textAlign: 'center', p: 4 }}>
-          {/* Mobile Logo */}
-          <Box sx={{
-            mt: 2,
-            mb: 5,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}>
-            <img
-              src="/images/influesco-logo.png"
-              alt="InfluesCO"
-              style={{
-                height: '36px',
-                marginRight: '16px',
-                objectFit: 'contain',
-                filter: theme === 'dark' ? 'drop-shadow(0 0 12px rgba(91, 141, 239, 0.6))' : 'drop-shadow(0 0 8px rgba(0, 98, 255, 0.3))'
-              }}
-              onError={(e) => {
-                e.currentTarget.style.display = 'none';
-                const textElement = e.currentTarget.nextElementSibling as HTMLElement;
-                if (textElement) {
-                  textElement.style.display = 'block';
-                }
-              }}
-            />
-            <Typography variant="h5" sx={{ 
-              color: 'primary.main', 
-              fontWeight: 800, 
-              display: 'none',
-              background: theme === 'dark'
-                ? 'linear-gradient(135deg, #8BB5FF 0%, #5B8DEF 100%)'
-                : 'linear-gradient(135deg, #0062FF 0%, #5B8DEF 100%)',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-            }}>
-              InfluesCO
-            </Typography>
-          </Box>
-
-          {/* Premium Theme Toggle */}
-          <Box sx={{ px: 2, mb: 4 }}>
-            <Button
-              fullWidth
-              variant="outlined"
-              size="large"
-              startIcon={theme === 'dark' ? <Brightness7 /> : <Brightness4 />}
-              onClick={toggleTheme}
-              sx={{
-                borderRadius: '16px',
-                py: 2,
-                border: '2px solid',
-                borderColor: 'primary.main',
-                color: 'primary.main',
-                textTransform: 'none',
-                fontWeight: 800,
-                fontSize: '1rem',
-                background: theme === 'dark'
-                  ? 'linear-gradient(135deg, rgba(139,181,255,0.1) 0%, rgba(91,141,239,0.15) 100%)'
-                  : 'linear-gradient(135deg, rgba(0,98,255,0.06) 0%, rgba(91,141,239,0.1) 100%)',
-                '&:hover': {
-                  borderColor: 'primary.dark',
-                  background: theme === 'dark'
-                    ? 'linear-gradient(135deg, rgba(139,181,255,0.2) 0%, rgba(91,141,239,0.25) 100%)'
-                    : 'linear-gradient(135deg, rgba(0,98,255,0.1) 0%, rgba(91,141,239,0.15) 100%)',
-                }
-              }}
-            >
-              {theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
-            </Button>
-          </Box>
-
-          <Divider sx={{ mb: 3, opacity: 0.8, borderWidth: '1px' }} />
-
-          {/* Premium Menu Items */}
-          <List sx={{ px: 2 }}>
-            {menuItems.map((item, index) => (
-              <ListItem key={index}
-                onClick={item.onClick}
-                sx={{
-                  cursor: 'pointer',
-                  borderRadius: '16px',
-                  mb: 2,
-                  py: 2,
-                  transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
-                  '&:hover': {
-                    backgroundColor: theme === 'dark' 
-                      ? 'rgba(139,181,255,0.15)' 
-                      : 'rgba(0,98,255,0.08)',
-                    transform: 'translateX(12px)',
+          <div className="text-center p-6">
+            {/* Mobile Logo */}
+            <div className="mt-4 mb-8 flex items-center justify-center">
+              <img
+                src="/images/influesco-logo.png"
+                alt="InfluesCO"
+                className="h-9 mr-4 object-contain"
+                style={{
+                  filter: theme === 'dark' 
+                    ? 'drop-shadow(0 0 12px rgba(91, 141, 239, 0.6))' 
+                    : 'drop-shadow(0 0 8px rgba(0, 98, 255, 0.3))'
+                }}
+                onError={(e) => {
+                  e.currentTarget.style.display = 'none';
+                  const textElement = e.currentTarget.nextElementSibling as HTMLElement;
+                  if (textElement) {
+                    textElement.style.display = 'block';
                   }
                 }}
+              />
+              <span 
+                className="text-2xl font-extrabold hidden"
+                style={{
+                  background: theme === 'dark'
+                    ? 'linear-gradient(135deg, #8BB5FF 0%, #5B8DEF 100%)'
+                    : 'linear-gradient(135deg, #0062FF 0%, #5B8DEF 100%)',
+                  WebkitBackgroundClip: 'text',
+                  WebkitTextFillColor: 'transparent',
+                }}
               >
-                {item.icon && (
-                  <Box sx={{ 
-                    mr: 3, 
-                    color: 'primary.main',
-                    display: 'flex',
-                    alignItems: 'center',
-                    '& .MuiSvgIcon-root': {
-                      fontSize: '1.4rem'
-                    }
-                  }}>
-                    {item.icon}
-                  </Box>
+                InfluesCO
+              </span>
+            </div>
+
+            {/* Theme Toggle */}
+            <div className="px-4 mb-6">
+              <Button
+                onClick={toggleTheme}
+                variant="outline"
+                className="w-full py-6 rounded-2xl font-extrabold text-base border-2 transition-all duration-400"
+                style={{
+                  borderColor: theme === 'dark' ? '#5B8DEF' : '#0062FF',
+                  color: theme === 'dark' ? '#5B8DEF' : '#0062FF',
+                  background: theme === 'dark'
+                    ? 'linear-gradient(135deg, rgba(139,181,255,0.1) 0%, rgba(91,141,239,0.15) 100%)'
+                    : 'linear-gradient(135deg, rgba(0,98,255,0.06) 0%, rgba(91,141,239,0.1) 100%)',
+                }}
+              >
+                {theme === 'dark' ? (
+                  <>
+                    <Sun className="mr-3 w-5 h-5" />
+                    Light Mode
+                  </>
+                ) : (
+                  <>
+                    <Moon className="mr-3 w-5 h-5" />
+                    Dark Mode
+                  </>
                 )}
-                <ListItemText
-                  primary={item.text}
-                  primaryTypographyProps={{
-                    fontWeight: 800,
-                    fontSize: '1.05rem'
-                  }}
-                />
-              </ListItem>
-            ))}
-            
-            {!user && (
-              <Box sx={{ px: 2, mt: 4 }}>
-                <Button
-                  fullWidth
-                  variant="contained"
-                  onClick={() => navigate('/brand/register')}
-                  sx={{
-                    textTransform: 'none',
-                    borderRadius: '16px',
-                    py: 2.5,
-                    fontWeight: 800,
-                    fontSize: '1.1rem',
-                    letterSpacing: '0.5px',
-                    boxShadow: '0 12px 35px rgba(0, 98, 255, 0.3)',
-                    background: 'linear-gradient(135deg, #0062FF 0%, #5B8DEF 100%)',
-                    '&:hover': {
-                      boxShadow: '0 20px 50px rgba(0, 98, 255, 0.4)',
-                      background: 'linear-gradient(135deg, #0052D4 0%, #4F7BD9 100%)',
-                      transform: 'translateY(-3px)',
-                    }
-                  }}
-                >
-                  Get Started
-                </Button>
-              </Box>
-            )}
-          </List>
-        </Box>
-      </Drawer>
+              </Button>
+            </div>
+
+            <Separator className="mb-4" />
+
+            {/* Menu Items */}
+            <div className="px-4">
+              {menuItems.map((item, index) => {
+                const Icon = item.icon;
+                return (
+                  <button
+                    key={index}
+                    onClick={() => {
+                      item.onClick();
+                      handleDrawerToggle();
+                    }}
+                    className="w-full flex items-center py-4 px-4 mb-3 rounded-2xl font-extrabold text-base transition-all duration-400 hover:translate-x-3 cursor-pointer"
+                    style={{
+                      color: theme === 'dark' ? '#FFFFFF' : '#15173F',
+                      backgroundColor: 'transparent',
+                      border: 'none',
+                      textAlign: 'left',
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.backgroundColor = theme === 'dark' 
+                        ? 'rgba(139,181,255,0.15)' 
+                        : 'rgba(0,98,255,0.08)';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.backgroundColor = 'transparent';
+                    }}
+                  >
+                    {Icon && (
+                      <Icon 
+                        className="w-6 h-6 mr-4" 
+                        style={{ color: theme === 'dark' ? '#8BB5FF' : '#0062FF' }} 
+                      />
+                    )}
+                    <span>{item.text}</span>
+                  </button>
+                );
+              })}
+              
+              {!user && (
+                <div className="px-2 mt-6">
+                  <Button
+                    onClick={() => {
+                      navigate('/brand/register');
+                      handleDrawerToggle();
+                    }}
+                    className="w-full py-7 rounded-2xl font-extrabold text-lg tracking-wide border-2 border-transparent transition-all duration-400"
+                    style={{
+                      background: 'linear-gradient(135deg, #0062FF 0%, #5B8DEF 100%)',
+                      boxShadow: '0 12px 35px rgba(0, 98, 255, 0.3)',
+                    }}
+                  >
+                    Get Started
+                  </Button>
+                </div>
+              )}
+            </div>
+          </div>
+        </SheetContent>
+      </Sheet>
     </>
   );
 };

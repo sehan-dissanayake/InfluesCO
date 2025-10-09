@@ -1,861 +1,555 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Box,
-  Container,
-  Typography,
-  Button,
-  Card,
-  CardContent,
-  Chip,
-  Avatar,
-  Paper,
-  useTheme,
-} from '@mui/material';
-import {
-  GpsFixed,
-  Analytics,
-  Public,
+  Target,
+  Globe,
   TrendingUp,
-  Insights,
-  Speed,
-  Support,
-  KeyboardArrowRight,
-  Verified,
-  ThumbUp,
-} from '@mui/icons-material';
-import { useAuth } from '../contexts/AuthContext';
-import { useThemeContext } from '../contexts/ThemeContext';
+  CheckCircle2,
+  ThumbsUp,
+  ArrowRight,
+  Sparkles,
+  Layers,
+  GitBranchPlus,
+  BarChart,
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
+import { motion } from 'framer-motion';
 
 const features = [
   {
-    icon: <GpsFixed />,
-    title: 'Smart Matching',
-    description: 'Our advanced algorithms analyze content, engagement, and audience demographics to find influencers that truly align with your brand values and target market.',
+    icon: Target,
+    title: 'YouTube Channel Analysis',
+    description: 'Comprehensive analysis of Sri Lankan YouTube creators including subscriber growth predictions, engagement metrics, and audience demographics to match your brand perfectly.',
   },
   {
-    icon: <Analytics />,
-    title: 'Data-Driven Insights',
-    description: 'Get comprehensive analytics on engagement rates, audience overlap, content performance, and ROI predictions to make informed marketing decisions.',
+    icon: Layers,
+    title: 'Predictive Growth Modeling',
+    description: 'AI-powered forecasting of subscriber and view count growth with 94% accuracy, helping you identify rising creators before they peak.',
   },
   {
-    icon: <Public />,
-    title: 'Sri Lankan Focus',
-    description: 'Specialized database of Sri Lankan YouTube creators with deep local market insights, cultural understanding, and regional engagement patterns.',
+    icon: Globe,
+    title: 'Lookalike Channel Discovery',
+    description: 'Find similar creators using advanced clustering algorithms that analyze content patterns, audience overlap, and engagement behaviors specific to the Sri Lankan market.',
   },
 ];
 
 const stats = [
-  { value: '10K+', label: 'Active Influencers', icon: <TrendingUp /> },
-  { value: '500+', label: 'Successful Campaigns', icon: <Insights /> },
-  { value: '95%', label: 'Client Satisfaction', icon: <Speed /> },
-  { value: '24/7', label: 'Support Available', icon: <Support /> },
+  { value: '1000+', label: 'Sri Lankan Creators', icon: TrendingUp },
+  { value: '94%', label: 'Prediction Accuracy', icon: Sparkles },
+  { value: 'LKR 2.5K', label: 'Pro Plan / Month', icon: GitBranchPlus },
 ];
 
-export const Home: React.FC = () => {
-  const { user } = useAuth();
-  const theme = useTheme();
-  const { theme: themeMode } = useThemeContext();
-
-  if (user) {
-    return (
-      <Container maxWidth="lg" sx={{ py: 8 }}>
-        <Box
-          sx={{
-            textAlign: 'center',
-            mb: 6,
-            position: 'relative',
-            '&::after': {
-              content: '""',
-              position: 'absolute',
-              top: '0%',
-              right: '10%',
-              width: '50%',
-              height: '100%',
-              background: themeMode === 'dark'
-                ? 'radial-gradient(circle, rgba(91, 141, 239, 0.1) 0%, rgba(91, 141, 239, 0) 70%)'
-                : 'radial-gradient(circle, rgba(0, 98, 255, 0.05) 0%, rgba(0, 98, 255, 0) 70%)',
-              zIndex: 0,
-              pointerEvents: 'none',
-            }
-          }}
-        >
-          <Typography
-            variant="h2"
-            component="h1"
-            gutterBottom
-            sx={{
-              fontWeight: 'bold',
-              animation: 'fadeIn 0.8s ease-out',
-              position: 'relative',
-              zIndex: 1,
-            }}
-          >
-            Welcome back to{' '}
-            <Typography
-              component="span"
-              variant="h2"
-              sx={{
-                fontWeight: 'bold',
-                background: themeMode === 'dark'
-                  ? 'linear-gradient(90deg, #5B8DEF 0%, #8DB5FF 100%)'
-                  : 'linear-gradient(90deg, #0062FF 0%, #5B8DEF 100%)',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-                textShadow: themeMode === 'dark'
-                  ? '0 0 30px rgba(91, 141, 239, 0.3)'
-                  : '0 0 30px rgba(0, 98, 255, 0.1)',
-              }}
-            >
-              InfluesCO
-            </Typography>
-            !
-          </Typography>
-          <Typography
-            variant="h5"
-            color="text.secondary"
-            sx={{
-              maxWidth: 700,
-              mx: 'auto',
-              mb: 6,
-              animation: 'fadeIn 0.8s ease-out 0.2s both',
-              position: 'relative',
-              zIndex: 1,
-              lineHeight: 1.6,
-            }}
-          >
-            Your data-driven platform for finding ideal YouTube influencers in Sri Lanka
-          </Typography>
-          
-          <Paper
-            elevation={4}
-            sx={{
-              p: 5,
-              maxWidth: 450,
-              mx: 'auto',
-              borderRadius: 4,
-              background: themeMode === 'dark'
-                ? 'linear-gradient(135deg, rgba(91, 141, 239, 0.9) 0%, rgba(99, 102, 241, 0.8) 100%)'
-                : 'linear-gradient(135deg, #0062FF 0%, #6366F1 100%)',
-              color: 'white',
-              textAlign: 'center',
-              position: 'relative',
-              overflow: 'hidden',
-              boxShadow: themeMode === 'dark'
-                ? '0 10px 40px rgba(91, 141, 239, 0.3)'
-                : '0 10px 40px rgba(0, 98, 255, 0.2)',
-              animation: 'scaleIn 0.5s ease-out 0.4s both',
-              '&::before': {
-                content: '""',
-                position: 'absolute',
-                top: 0,
-                left: 0,
-                right: 0,
-                height: '100%',
-                background: 'linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.1) 50%, rgba(255,255,255,0) 100%)',
-                transform: 'translateX(-100%)',
-                animation: 'shimmer 3s infinite',
-              }
-            }}
-          >
-            <Avatar
-              sx={{
-                background: 'rgba(255, 255, 255, 0.9)',
-                color: 'primary.dark',
-                mx: 'auto',
-                mb: 3,
-                width: 80,
-                height: 80,
-                boxShadow: '0 0 0 8px rgba(255, 255, 255, 0.1)',
-                transition: 'all 0.3s ease',
-                '&:hover': {
-                  transform: 'scale(1.05)',
-                  boxShadow: '0 0 0 12px rgba(255, 255, 255, 0.15)',
-                }
-              }}
-            >
-              {user.full_name.charAt(0).toUpperCase()}
-            </Avatar>
-            <Typography variant="h6" gutterBottom>
-              {user.full_name}
-            </Typography>
-            <Box sx={{ mb: 3 }}>
-              <Chip
-                label={user.role.toUpperCase()}
-                sx={{
-                  bgcolor: 'rgba(255,255,255,0.2)',
-                  color: 'white',
-                  fontWeight: 'bold',
-                  py: 1,
-                  px: 1.5,
-                  borderRadius: 3,
-                  border: '1px solid rgba(255, 255, 255, 0.3)',
-                  transition: 'all 0.3s ease',
-                  '&:hover': {
-                    bgcolor: 'rgba(255,255,255,0.3)',
-                  }
-                }}
-              />
-            </Box>
-            <Box sx={{ position: 'relative', zIndex: 1 }}>
-              {user.role === 'brand' && (
-                <Button
-                  component={Link}
-                  to="/brand/dashboard"
-                  variant="contained"
-                  size="large"
-                  sx={{
-                    bgcolor: 'white',
-                    color: 'primary.main',
-                    textTransform: 'none',
-                    px: 4,
-                    py: 1.5,
-                    borderRadius: 3,
-                    fontWeight: 600,
-                    boxShadow: '0 4px 10px rgba(0, 0, 0, 0.1)',
-                    transition: 'all 0.3s ease',
-                    '&:hover': {
-                      bgcolor: 'grey.100',
-                      transform: 'translateY(-3px)',
-                      boxShadow: '0 8px 20px rgba(0, 0, 0, 0.15)',
-                    }
-                  }}
-                >
-                  Go to Dashboard
-                </Button>
-              )}
-              {user.role === 'admin' && (
-                <Button
-                  component={Link}
-                  to="/admin/dashboard"
-                  variant="contained"
-                  size="large"
-                  sx={{
-                    bgcolor: 'white',
-                    color: 'primary.main',
-                    textTransform: 'none',
-                    px: 4,
-                    py: 1.5,
-                    borderRadius: 3,
-                    fontWeight: 600,
-                    boxShadow: '0 4px 10px rgba(0, 0, 0, 0.1)',
-                    transition: 'all 0.3s ease',
-                    '&:hover': {
-                      bgcolor: 'grey.100',
-                      transform: 'translateY(-3px)',
-                      boxShadow: '0 8px 20px rgba(0, 0, 0, 0.15)',
-                    }
-                  }}
-                >
-                  Go to Admin Panel
-                </Button>
-              )}
-            </Box>
-          </Paper>
-        </Box>
-      </Container>
-    );
+const testimonials = [
+  {
+    quote: "Finding the right Sri Lankan YouTube creators was always a challenge. InfluesCO's AI-powered matching helped us discover authentic local talent that resonates with our audience.",
+    author: "Priya Wickramasinghe",
+    position: "Marketing Manager, Local Brand",
+    avatar: "/avatars/priya.jpg"
+  },
+  {
+    quote: "The predictive analytics feature is incredible. We can now forecast campaign performance and make data-driven decisions about which creators to partner with.",
+    author: "Kamal Fernando",
+    position: "Brand Director, E-commerce Company",
+    avatar: "/avatars/kamal.jpg"
   }
+];
 
+const MotionCard = motion(Card);
+const MotionButton = motion(Button);
+
+export const Home: React.FC = () => {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  // Vite-friendly asset URL for the hero video located next to this file
+  const videoSrc = new URL('./hero-video.mp4', import.meta.url).href;
+  
+  // Handle video playback
+  useEffect(() => {
+    if (videoRef.current) {
+      videoRef.current.playbackRate = 0.75; // Slightly slower for better visual effect
+      videoRef.current.play().catch(err => {
+        console.log("Autoplay prevented:", err);
+      });
+    }
+  }, []);
+
+  // Main homepage view for all users
   return (
-    <Box sx={{ overflow: 'hidden', position: 'relative' }}>
-      {/* Background Decorations */}
-      <Box sx={{
-        position: 'absolute',
-        top: 0,
-        right: 0,
-        width: '50%',
-        height: '100%',
-        background: themeMode === 'dark'
-          ? 'radial-gradient(circle at 70% 20%, rgba(91, 141, 239, 0.1) 0%, rgba(91, 141, 239, 0) 50%)'
-          : 'radial-gradient(circle at 70% 20%, rgba(0, 98, 255, 0.05) 0%, rgba(0, 98, 255, 0) 50%)',
-        zIndex: 0,
-        pointerEvents: 'none',
-      }} />
-      
-      <Box sx={{
-        position: 'absolute',
-        bottom: '10%',
-        left: '5%',
-        width: '40%',
-        height: '60%',
-        background: themeMode === 'dark'
-          ? 'radial-gradient(circle at 30% 70%, rgba(99, 102, 241, 0.08) 0%, rgba(99, 102, 241, 0) 50%)'
-          : 'radial-gradient(circle at 30% 70%, rgba(99, 102, 241, 0.04) 0%, rgba(99, 102, 241, 0) 50%)',
-        zIndex: 0,
-        pointerEvents: 'none',
-      }} />
-
-      {/* Hero Section */}
-      <Container maxWidth="lg" sx={{ py: { xs: 8, md: 12 }, position: 'relative', zIndex: 1 }}>
-        <Box sx={{
-          textAlign: 'center',
-          mb: { xs: 8, md: 12 },
-          animation: 'fadeIn 0.8s ease-out',
-        }}>
-          <Typography
-            variant="h1"
-            component="h1"
-            gutterBottom
-            sx={{
-              fontWeight: 'bold',
-              fontSize: { xs: '2.5rem', md: '4.5rem' },
-              lineHeight: 1.1,
-              mb: 3,
-              maxWidth: '900px',
-              mx: 'auto',
-              position: 'relative',
-            }}
-          >
-            Find Perfect YouTube Influencers{' '}
-            <Typography
-              component="span"
-              variant="h1"
-              sx={{
-                fontSize: 'inherit',
-                fontWeight: 'inherit',
-                position: 'relative',
-                background: themeMode === 'dark'
-                  ? 'linear-gradient(90deg, #5B8DEF 0%, #8DB5FF 100%)'
-                  : 'linear-gradient(90deg, #0062FF 0%, #5B8DEF 100%)',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-                display: 'inline-block',
-                textShadow: themeMode === 'dark'
-                  ? '0 0 30px rgba(91, 141, 239, 0.3)'
-                  : '0 0 30px rgba(0, 98, 255, 0.1)',
-                '&::after': {
-                  content: '""',
-                  position: 'absolute',
-                  bottom: 0,
-                  left: '5%',
-                  width: '90%',
-                  height: '4px',
-                  background: themeMode === 'dark'
-                    ? 'linear-gradient(90deg, rgba(91, 141, 239, 0) 0%, rgba(91, 141, 239, 0.8) 50%, rgba(91, 141, 239, 0) 100%)'
-                    : 'linear-gradient(90deg, rgba(0, 98, 255, 0) 0%, rgba(0, 98, 255, 0.5) 50%, rgba(0, 98, 255, 0) 100%)',
-                  borderRadius: '2px',
-                }
-              }}
-            >
-              in Sri Lanka
-            </Typography>
-          </Typography>
-          
-          <Typography
-            variant="h5"
-            color="text.secondary"
-            sx={{
-              maxWidth: 800,
-              mx: 'auto',
-              mb: 8,
-              lineHeight: 1.8,
-              animation: 'fadeIn 0.8s ease-out 0.2s both',
-              fontSize: { xs: '1.1rem', md: '1.25rem' },
-            }}
-          >
-            InfluesCO is a data-driven platform designed to help marketers in Sri Lanka
-            find the <Box component="span" sx={{ fontWeight: 'bold', color: themeMode === 'dark' ? 'primary.light' : 'primary.main' }}>ideal YouTube influencers</Box> for their brand campaigns.
-            Move beyond simple popularity metrics to find the <Box component="span" sx={{ fontWeight: 'bold', color: themeMode === 'dark' ? 'secondary.light' : 'secondary.main' }}>perfect fit</Box>.
-          </Typography>
-
-          <Box sx={{
-            display: 'flex',
-            gap: 3,
-            justifyContent: 'center',
-            flexWrap: 'wrap',
-            animation: 'fadeIn 0.8s ease-out 0.4s both',
-          }}>
-            <Button
-              component={Link}
-              to="/brand/register"
-              variant="contained"
-              size="large"
-              endIcon={<KeyboardArrowRight />}
-              sx={{
-                textTransform: 'none',
-                px: 5,
-                py: 1.8,
-                fontSize: '1.1rem',
-                borderRadius: 3,
-                fontWeight: 600,
-                background: themeMode === 'dark'
-                  ? 'linear-gradient(135deg, #5B8DEF 0%, #6366F1 100%)'
-                  : 'linear-gradient(135deg, #0062FF 0%, #6366F1 100%)',
-                boxShadow: themeMode === 'dark'
-                  ? '0 10px 25px rgba(91, 141, 239, 0.3)'
-                  : '0 10px 25px rgba(0, 98, 255, 0.2)',
-                transition: 'all 0.3s ease',
-                '&:hover': {
-                  transform: 'translateY(-3px)',
-                  boxShadow: themeMode === 'dark'
-                    ? '0 15px 35px rgba(91, 141, 239, 0.4)'
-                    : '0 15px 35px rgba(0, 98, 255, 0.3)',
-                }
-              }}
-            >
-              Get Started Free
-            </Button>
-            <Button
-              component={Link}
-              to="/brand/login"
-              variant="outlined"
-              size="large"
-              sx={{
-                textTransform: 'none',
-                px: 5,
-                py: 1.8,
-                fontSize: '1.1rem',
-                borderRadius: 3,
-                fontWeight: 600,
-                borderWidth: '2px',
-                borderColor: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.5)' : 'rgba(0, 98, 255, 0.5)',
-                color: themeMode === 'dark' ? 'primary.light' : 'primary.main',
-                transition: 'all 0.3s ease',
-                '&:hover': {
-                  transform: 'translateY(-3px)',
-                  borderWidth: '2px',
-                  borderColor: themeMode === 'dark' ? 'primary.light' : 'primary.main',
-                  backgroundColor: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.1)' : 'rgba(0, 98, 255, 0.05)',
-                }
-              }}
-            >
-              Sign In
-            </Button>
-          </Box>
-
-          <Typography
-            variant="body2"
-            color="text.secondary"
-            sx={{
-              mt: 4,
-              animation: 'fadeIn 0.8s ease-out 0.6s both',
-              fontSize: '0.95rem',
-            }}
-          >
-            Already an admin?{' '}
-            <Link to="/admin/login" style={{ color: theme.palette.primary.main }}>
-              Admin Login
-            </Link>
-          </Typography>
-        </Box>
-
-        {/* Features Section */}
-        <Box
-          sx={{
-            position: 'relative',
-            py: 4,
-            '&::before': {
-              content: '""',
-              position: 'absolute',
-              top: 0,
-              left: '50%',
-              transform: 'translateX(-50%)',
-              width: '100px',
-              height: '3px',
-              background: themeMode === 'dark'
-                ? 'linear-gradient(90deg, rgba(91, 141, 239, 0), rgba(91, 141, 239, 0.8), rgba(91, 141, 239, 0))'
-                : 'linear-gradient(90deg, rgba(0, 98, 255, 0), rgba(0, 98, 255, 0.5), rgba(0, 98, 255, 0))',
-              borderRadius: '3px',
-            }
-          }}
+    <div className="relative overflow-hidden">
+      {/* Hero Section with Video Background */}
+      <section className="relative h-screen flex flex-col items-center justify-center overflow-hidden">
+        {/* Video Background */}
+        <video 
+          ref={videoRef}
+          className="absolute inset-0 w-full h-full object-cover z-0"
+          src={videoSrc}
+          autoPlay
+          muted
+          loop
+          playsInline
         >
-          <Typography
-            variant="h3"
-            align="center"
-            gutterBottom
-            sx={{
-              fontWeight: 'bold',
-              mb: 7,
-              animation: 'fadeIn 0.8s ease-out',
-            }}
+          <source src={videoSrc} type="video/mp4" />
+        </video>
+        
+        {/* Overlay Gradient */}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/60 to-background z-10" />
+        
+        {/* Hero Content */}
+        <div className="container mx-auto px-4 max-w-7xl relative z-20">
+          <motion.div 
+            className="text-center max-w-4xl mx-auto"
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
           >
-            How InfluesCO
-            <Box
-              component="span"
-              sx={{
-                ml: 1,
-                background: themeMode === 'dark'
-                  ? 'linear-gradient(90deg, #5B8DEF 0%, #8DB5FF 100%)'
-                  : 'linear-gradient(90deg, #0062FF 0%, #5B8DEF 100%)',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-              }}
+            <motion.div 
+              className="inline-block mb-6"
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.6, delay: 0.3 }}
             >
-              Works
-            </Box>
-          </Typography>
+              <Badge variant="outline" className="px-4 py-2 text-base border-primary/40 bg-black/40 backdrop-blur-md text-white">
+                <Sparkles className="w-4 h-4 mr-2 text-primary" />
+                AI-Powered Influencer Discovery
+              </Badge>
+            </motion.div>
+            
+            <motion.h1 
+              className="text-5xl md:text-7xl font-bold mb-6 tracking-tight text-white"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 1, delay: 0.2 }}
+            >
+              Find the Perfect <span className="bg-clip-text text-transparent bg-gradient-to-r from-[#00E5FF] via-[#007BFF] to-[#FF0000] drop-shadow-[0_0_10px_rgba(0,229,255,0.45)]">Sri Lankan</span> <span className="bg-clip-text text-transparent bg-gradient-to-r from-[#00E5FF] via-[#007BFF] to-[#FF0000] drop-shadow-[0_0_10px_rgba(0,229,255,0.45)]">YouTubers</span> for Your Brand
+            </motion.h1>
+            
+            <motion.p 
+              className="text-xl md:text-2xl text-white/90 mb-10"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 1, delay: 0.4 }}
+            >
+              Data-driven platform to discover and analyze YouTube creators in Sri Lanka with AI-powered predictions and audience insights.
+            </motion.p>
+            
+            <motion.div 
+              className="flex flex-col sm:flex-row gap-4 justify-center"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.8, delay: 0.6 }}
+            >
+              <MotionButton 
+                asChild 
+                size="lg" 
+                className="text-lg px-8 py-7 rounded-full bg-white text-primary hover:bg-white/90 font-semibold shadow-2xl"
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.98 }}
+              >
+                <Link to="/brand/register" className="flex items-center gap-2">
+                  Start Free Trial
+                  <ArrowRight className="w-5 h-5" />
+                </Link>
+              </MotionButton>
+            </motion.div>
+          </motion.div>
+        </div>
+        
+        {/* Scroll indicator */}
+        <motion.div 
+          className="absolute bottom-10 left-1/2 transform -translate-x-1/2 z-20"
+          animate={{ y: [0, 10, 0] }}
+          transition={{ repeat: Infinity, duration: 2 }}
+        >
+          <div className="w-8 h-14 rounded-full border-2 border-white/30 flex justify-center">
+            <motion.div 
+              className="w-2 h-2 bg-white rounded-full mt-2"
+              animate={{ y: [0, 24, 0] }}
+              transition={{ repeat: Infinity, duration: 2, delay: 0.2 }}
+            />
+          </div>
+        </motion.div>
+      </section>
+
+      {/* Features Section */}
+      <section className="py-24 relative">
+        <div className="absolute inset-0 bg-gradient-to-b from-background via-background/95 to-background/80 z-0" />
+        <div className="absolute inset-0 bg-grid-pattern opacity-5 z-0" />
+        <div className="container mx-auto px-4 max-w-7xl relative z-10">
+          <motion.div 
+            className="text-center mb-16"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+            viewport={{ once: true }}
+          >
+            <Badge variant="outline" className="px-4 py-1 border-primary/30 mb-6">
+              <Layers className="w-4 h-4 mr-2 text-primary" />
+              Platform Features
+            </Badge>
+            
+            <h2 className="text-4xl md:text-5xl font-bold mb-6">
+              AI-Powered <span className="text-foreground drop-shadow-[0_2px_10px_rgba(59,130,246,0.3)]">YouTube Creator</span> Discovery
+            </h2>
+            
+            <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
+              Discover and analyze Sri Lankan YouTube creators with advanced AI predictions, content similarity matching, and comprehensive audience insights.
+            </p>
+          </motion.div>
           
-          <Box sx={{
-            display: 'grid',
-            gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' },
-            gap: { xs: 5, md: 6 },
-            mb: { xs: 10, md: 12 },
-          }}>
-          {features.map((feature, index) => (
-            <Card 
-              key={index}
-              elevation={0}
-              sx={{
-                height: '100%',
-                background: themeMode === 'dark' ? 'rgba(28, 33, 70, 0.7)' : 'rgba(255, 255, 255, 0.9)',
-                border: '1px solid',
-                borderColor: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.2)' : 'rgba(0, 98, 255, 0.1)',
-                borderRadius: 4,
-                transition: 'all 0.3s ease-in-out',
-                animation: `fadeIn 0.8s ease-out ${0.2 + index * 0.2}s both`,
-                backdropFilter: 'blur(10px)',
-                boxShadow: themeMode === 'dark'
-                  ? '0 10px 30px rgba(0, 0, 0, 0.2)'
-                  : '0 10px 30px rgba(0, 98, 255, 0.1)',
-                overflow: 'hidden',
-                position: 'relative',
-                '&:hover': {
-                  transform: 'translateY(-8px)',
-                  boxShadow: themeMode === 'dark'
-                    ? '0 20px 40px rgba(0, 0, 0, 0.3)'
-                    : '0 20px 40px rgba(0, 98, 255, 0.15)',
-                  borderColor: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.4)' : 'rgba(0, 98, 255, 0.2)',
-                  '& .MuiAvatar-root': {
-                    transform: 'scale(1.1)',
-                    boxShadow: themeMode === 'dark'
-                      ? '0 0 0 8px rgba(91, 141, 239, 0.2)'
-                      : '0 0 0 8px rgba(0, 98, 255, 0.1)',
-                  }
-                },
-                '&::after': {
-                  content: '""',
-                  position: 'absolute',
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  height: '100%',
-                  background: 'linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.1) 50%, rgba(255,255,255,0) 100%)',
-                  transform: 'translateX(-100%)',
-                  animation: `shimmer 3s infinite ${index * 1}s`,
-                }
-              }}
-            >
-              <CardContent sx={{ p: 4, textAlign: 'center', height: '100%', display: 'flex', flexDirection: 'column' }}>
-                <Avatar
-                  sx={{
-                    background: themeMode === 'dark'
-                      ? 'linear-gradient(135deg, #5B8DEF 0%, #6366F1 100%)'
-                      : 'linear-gradient(135deg, #0062FF 0%, #6366F1 100%)',
-                    width: 80,
-                    height: 80,
-                    mx: 'auto',
-                    mb: 3,
-                    boxShadow: themeMode === 'dark'
-                      ? '0 0 0 6px rgba(91, 141, 239, 0.15)'
-                      : '0 0 0 6px rgba(0, 98, 255, 0.08)',
-                    transition: 'all 0.3s ease',
-                  }}
-                  className="MuiAvatar-root"
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {features.map((feature, index) => {
+              const Icon = feature.icon;
+              const gradients = [
+                'from-blue-500/10 to-primary/10',
+                'from-violet-500/10 to-purple-500/10',
+                'from-cyan-500/10 to-blue-500/10'
+              ];
+              const iconColors = [
+                'text-blue-500',
+                'text-violet-500',
+                'text-cyan-500'
+              ];
+              const borderColors = [
+                'border-blue-500/20',
+                'border-violet-500/20',
+                'border-cyan-500/20'
+              ];
+              return (
+                <MotionCard 
+                  key={index}
+                  className={`border ${borderColors[index]} bg-gradient-to-br ${gradients[index]} backdrop-blur-sm overflow-hidden hover:shadow-xl transition-all`}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5, delay: index * 0.1 }}
+                  viewport={{ once: true }}
+                  whileHover={{ y: -5, scale: 1.02 }}
                 >
-                  {feature.icon}
-                </Avatar>
-                <Typography
-                  variant="h4"
-                  component="h3"
-                  gutterBottom
-                  sx={{
-                    fontWeight: 'bold',
-                    mb: 2,
-                    color: themeMode === 'dark' ? 'white' : 'text.primary',
-                  }}
-                >
-                  {feature.title}
-                </Typography>
-                <Typography
-                  variant="body1"
-                  sx={{
-                    color: themeMode === 'dark' ? 'grey.300' : 'text.secondary',
-                    lineHeight: 1.8,
-                    flexGrow: 1,
-                    mb: 3,
-                  }}
-                >
-                  {feature.description}
-                </Typography>
-                <Box sx={{ mt: 'auto' }}>
-                  <Button
-                    variant="text"
-                    color="primary"
-                    endIcon={<KeyboardArrowRight />}
-                    sx={{
-                      textTransform: 'none',
-                      fontWeight: 600,
-                      transition: 'all 0.2s ease',
-                      '&:hover': {
-                        background: 'transparent',
-                        transform: 'translateX(5px)',
+                  <CardContent className="p-8">
+                    <div className={`h-14 w-14 rounded-full bg-gradient-to-br ${gradients[index]} border ${borderColors[index]} flex items-center justify-center mb-6`}>
+                      <Icon className={`h-7 w-7 ${iconColors[index]}`} />
+                    </div>
+                    
+                    <h3 className="text-2xl font-bold mb-3">
+                      {feature.title}
+                    </h3>
+                    
+                    <p className="text-muted-foreground">
+                      {feature.description}
+                    </p>
+                  </CardContent>
+                </MotionCard>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Analytics Visualization Section */}
+      <section className="py-24 bg-black/50 relative overflow-hidden">
+        <div className="absolute inset-0 bg-grid-pattern opacity-10" />
+        <div className="absolute top-0 left-0 w-full h-full">
+          <div className="absolute top-10 right-10 w-72 h-72 bg-primary/20 rounded-full filter blur-3xl opacity-20" />
+          <div className="absolute bottom-10 left-10 w-80 h-80 bg-violet-500/20 rounded-full filter blur-3xl opacity-20" />
+        </div>
+
+        <div className="container mx-auto px-4 max-w-7xl relative z-10">
+          <motion.div
+            className="flex flex-col lg:flex-row items-center gap-12"
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            transition={{ duration: 0.8 }}
+            viewport={{ once: true }}
+          >
+            <div className="lg:w-1/2">
+              <Badge variant="outline" className="px-4 py-1 border-primary/30 mb-6 text-white">
+                <BarChart className="w-4 h-4 mr-2 text-primary" />
+                Data-Driven Insights
+              </Badge>
+              
+              <h2 className="text-4xl md:text-5xl font-bold mb-6 text-white">
+                YouTube Channel <span className="text-white drop-shadow-[0_2px_10px_rgba(139,92,246,0.5)]">Growth Predictions</span>
+              </h2>
+              
+              <p className="text-xl text-white/80 mb-8">
+                Our AI analyzes historical data to forecast subscriber and view count growth, helping you identify trending creators and make informed partnership decisions.
+              </p>
+              
+              <ul className="space-y-4 mb-8">
+                {[
+                  "Subscriber growth forecasting with 94% accuracy",
+                  "View count predictions over custom time periods",
+                  "Topic category and branding keyword analysis",
+                  "Lookalike channel recommendations based on content similarity"
+                ].map((item, index) => (
+                  <motion.li 
+                    key={index} 
+                    className="flex items-center gap-3 text-white"
+                    initial={{ opacity: 0, x: -20 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.5, delay: index * 0.1 }}
+                    viewport={{ once: true }}
+                  >
+                    <div className="h-6 w-6 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0">
+                      <CheckCircle2 className="h-4 w-4 text-primary" />
+                    </div>
+                    <span>{item}</span>
+                  </motion.li>
+                ))}
+              </ul>
+              
+              <MotionButton 
+                asChild 
+                size="lg" 
+                className="rounded-full px-8"
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.98 }}
+              >
+                <Link to="/brand/search-influencer">
+                  Start Discovering Creators
+                  <ArrowRight className="ml-2 h-5 w-5" />
+                </Link>
+              </MotionButton>
+            </div>
+            
+            <div className="lg:w-1/2">
+              <motion.div 
+                className="relative rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/5 to-violet-500/5 backdrop-blur-sm overflow-hidden aspect-[4/3]"
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5 }}
+                viewport={{ once: true }}
+              >
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <img 
+                    src="/analytics-preview.png" 
+                    alt="Analytics Preview" 
+                    className="w-full h-full object-cover rounded-xl" 
+                    onError={(e) => {
+                      const target = e.target as HTMLImageElement;
+                      target.style.display = 'none';
+                      const parent = target.parentElement;
+                      if (parent) {
+                        parent.innerHTML = `
+                          <div class="flex flex-col items-center justify-center h-full text-white/60 p-12">
+                            <svg class="w-24 h-24 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                            </svg>
+                            <p class="text-lg font-medium">Analytics Dashboard Preview</p>
+                            <p class="text-sm mt-2">Growth predictions and insights visualization</p>
+                          </div>
+                        `;
                       }
                     }}
-                  >
-                    Learn more
-                  </Button>
-                </Box>
-              </CardContent>
-            </Card>
-          ))}
-        </Box>
+                  />
+                </div>
+              </motion.div>
+            </div>
+          </motion.div>
+        </div>
+      </section>
 
-        </Box>
-
-        {/* Stats Section */}
-        <Paper
-          elevation={0}
-          sx={{
-            py: 8,
-            px: { xs: 4, md: 6 },
-            background: themeMode === 'dark'
-              ? 'linear-gradient(135deg, rgba(91, 141, 239, 0.15) 0%, rgba(99, 102, 241, 0.1) 100%)'
-              : 'linear-gradient(135deg, rgba(0, 98, 255, 0.05) 0%, rgba(99, 102, 241, 0.05) 100%)',
-            color: themeMode === 'dark' ? 'white' : 'text.primary',
-            borderRadius: 6,
-            border: '1px solid',
-            borderColor: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.2)' : 'rgba(0, 98, 255, 0.1)',
-            position: 'relative',
-            overflow: 'hidden',
-            animation: 'fadeIn 0.8s ease-out',
-            backdropFilter: 'blur(10px)',
-            mb: { xs: 10, md: 12 },
-            '&::before': {
-              content: '""',
-              position: 'absolute',
-              top: 0,
-              left: 0,
-              right: 0,
-              height: '100%',
-              background: 'linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.05) 50%, rgba(255,255,255,0) 100%)',
-              transform: 'translateX(-100%)',
-              animation: 'shimmer 5s infinite',
-            }
-          }}
-        >
-          <Typography
-            variant="h3"
-            align="center"
-            gutterBottom
-            sx={{
-              fontWeight: 'bold',
-              mb: 6,
-              background: themeMode === 'dark'
-                ? 'linear-gradient(90deg, #FFFFFF 0%, #A9B5E0 100%)'
-                : 'linear-gradient(90deg, #15173F 0%, #5D6785 100%)',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-            }}
+      {/* Stats Section */}
+      <section className="py-24 relative">
+        <div className="container mx-auto px-4 max-w-7xl">
+          <motion.div 
+            className="grid grid-cols-1 md:grid-cols-3 gap-8"
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            transition={{ duration: 0.8 }}
+            viewport={{ once: true }}
           >
-            Trusted by Industry Leaders
-          </Typography>
-          <Box sx={{
-            display: 'grid',
-            gridTemplateColumns: { xs: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' },
-            gap: { xs: 5, md: 6 }
-          }}>
-            {stats.map((stat, index) => (
-              <Box
-                key={index}
-                sx={{
-                  textAlign: 'center',
-                  animation: `fadeIn 0.8s ease-out ${0.2 + index * 0.15}s both`,
-                }}
-              >
-                <Avatar
-                  sx={{
-                    bgcolor: themeMode === 'dark' ? 'rgba(255,255,255,0.1)' : 'rgba(0, 98, 255, 0.08)',
-                    color: themeMode === 'dark' ? 'primary.light' : 'primary.main',
-                    width: 70,
-                    height: 70,
-                    mx: 'auto',
-                    mb: 3,
-                    boxShadow: themeMode === 'dark'
-                      ? '0 0 0 6px rgba(255, 255, 255, 0.05)'
-                      : '0 0 0 6px rgba(0, 98, 255, 0.03)',
-                    transition: 'all 0.3s ease',
-                    '&:hover': {
-                      transform: 'scale(1.1) translateY(-5px)',
-                      bgcolor: themeMode === 'dark' ? 'rgba(255,255,255,0.15)' : 'rgba(0, 98, 255, 0.12)',
-                    }
-                  }}
+            {stats.map((stat, index) => {
+              const Icon = stat.icon;
+              const gradients = [
+                'from-green-500/10 to-emerald-500/10',
+                'from-blue-500/10 to-cyan-500/10',
+                'from-purple-500/10 to-pink-500/10'
+              ];
+              const iconBgs = [
+                'bg-gradient-to-br from-green-500/20 to-emerald-500/20',
+                'bg-gradient-to-br from-blue-500/20 to-cyan-500/20',
+                'bg-gradient-to-br from-purple-500/20 to-pink-500/20'
+              ];
+              const iconColors = [
+                'text-green-500',
+                'text-blue-500',
+                'text-purple-500'
+              ];
+              const borderColors = [
+                'border-green-500/20',
+                'border-blue-500/20',
+                'border-purple-500/20'
+              ];
+              return (
+                <motion.div
+                  key={index}
+                  className={`text-center p-8 rounded-xl border ${borderColors[index]} bg-gradient-to-br ${gradients[index]} backdrop-blur-sm hover:shadow-xl transition-all`}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5, delay: index * 0.1 }}
+                  viewport={{ once: true }}
+                  whileHover={{ y: -5, scale: 1.02 }}
                 >
-                  {stat.icon}
-                </Avatar>
-                <Typography
-                  variant="h2"
-                  component="div"
-                  sx={{
-                    fontWeight: 'bold',
-                    mb: 1,
-                    color: themeMode === 'dark' ? 'primary.light' : 'primary.main',
-                    fontSize: { xs: '2.5rem', md: '3.5rem' },
-                  }}
-                >
-                  {stat.value}
-                </Typography>
-                <Typography
-                  variant="h6"
-                  sx={{
-                    color: themeMode === 'dark' ? 'grey.300' : 'text.secondary',
-                    fontWeight: 500,
-                  }}
-                >
-                  {stat.label}
-                </Typography>
-              </Box>
-            ))}
-          </Box>
-        </Paper>
+                  <div className={`w-16 h-16 mx-auto rounded-full ${iconBgs[index]} border ${borderColors[index]} flex items-center justify-center mb-4`}>
+                    <Icon className={`w-8 h-8 ${iconColors[index]}`} />
+                  </div>
+                  <h3 className="text-4xl font-bold mb-2">{stat.value}</h3>
+                  <p className="text-muted-foreground">{stat.label}</p>
+                </motion.div>
+              );
+            })}
+          </motion.div>
+        </div>
+      </section>
 
-        {/* CTA Section */}
-        <Box sx={{ textAlign: 'center', mt: { xs: 8, md: 10 }, animation: 'fadeIn 0.8s ease-out' }}>
-          <Paper
-            elevation={themeMode === 'dark' ? 4 : 2}
-            sx={{
-              p: { xs: 5, md: 8 },
-              borderRadius: 6,
-              background: themeMode === 'dark'
-                ? 'linear-gradient(145deg, #121432 0%, #1A1F45 100%)'
-                : 'linear-gradient(145deg, #FFFFFF 0%, #F8FAFF 100%)',
-              border: '1px solid',
-              borderColor: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.15)' : 'rgba(0, 98, 255, 0.08)',
-              position: 'relative',
-              overflow: 'hidden',
-              boxShadow: themeMode === 'dark'
-                ? '0 20px 40px rgba(0, 0, 0, 0.2)'
-                : '0 20px 40px rgba(0, 98, 255, 0.1)',
-            }}
+      {/* Testimonials Section */}
+      <section className="py-24 bg-gradient-to-b from-background to-background/80 relative overflow-hidden">
+        <div className="absolute inset-0 bg-grid-pattern opacity-5" />
+        <div className="container mx-auto px-4 max-w-7xl relative z-10">
+          <motion.div 
+            className="text-center mb-16"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+            viewport={{ once: true }}
           >
-            <Box
-              sx={{
-                position: 'absolute',
-                top: 0,
-                right: 0,
-                width: '300px',
-                height: '300px',
-                background: themeMode === 'dark'
-                  ? 'radial-gradient(circle, rgba(91, 141, 239, 0.08) 0%, rgba(91, 141, 239, 0) 70%)'
-                  : 'radial-gradient(circle, rgba(0, 98, 255, 0.04) 0%, rgba(0, 98, 255, 0) 70%)',
-                zIndex: 0,
-                pointerEvents: 'none',
-              }}
-            />
+            <Badge variant="outline" className="px-4 py-1 border-primary/30 mb-6">
+              <ThumbsUp className="w-4 h-4 mr-2 text-primary" />
+              Customer Feedback
+            </Badge>
             
-            <Box sx={{ position: 'relative', zIndex: 1 }}>
-              <ThumbUp
-                sx={{
-                  fontSize: 80,
-                  color: themeMode === 'dark' ? 'primary.light' : 'primary.main',
-                  mb: 3,
-                  opacity: 0.9,
-                  filter: themeMode === 'dark'
-                    ? 'drop-shadow(0 0 10px rgba(91, 141, 239, 0.5))'
-                    : 'drop-shadow(0 0 15px rgba(0, 98, 255, 0.2))',
-                }}
-              />
-              <Typography
-                variant="h3"
-                gutterBottom
-                sx={{
-                  fontWeight: 'bold',
-                  mb: 2
-                }}
+            <h2 className="text-4xl md:text-5xl font-bold mb-6">
+              Trusted by <span className="text-foreground drop-shadow-[0_2px_10px_rgba(59,130,246,0.3)]">Sri Lankan Brands</span>
+            </h2>
+            
+            <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
+              See how local businesses are discovering and partnering with Sri Lankan YouTube creators.
+            </p>
+          </motion.div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            {testimonials.map((testimonial, index) => (
+              <MotionCard 
+                key={index}
+                className="border border-primary/10 bg-card/80 backdrop-blur-sm overflow-hidden hover:shadow-xl transition-all"
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: index * 0.1 }}
+                viewport={{ once: true }}
+                whileHover={{ y: -5, scale: 1.02 }}
               >
-                Ready to Transform Your Marketing?
-              </Typography>
-              <Typography
-                variant="h6"
-                color="text.secondary"
-                sx={{
-                  mb: 5,
-                  maxWidth: 700,
-                  mx: 'auto',
-                  lineHeight: 1.7,
-                }}
+                <CardContent className="p-8">
+                  <div className="mb-6">
+                    {[...Array(5)].map((_, i) => (
+                      <svg key={i} className="inline-block w-5 h-5 text-yellow-400 fill-current mr-1" viewBox="0 0 24 24">
+                        <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
+                      </svg>
+                    ))}
+                  </div>
+                  
+                  <p className="text-lg mb-6 italic text-foreground/80">"{testimonial.quote}"</p>
+                  
+                  <div className="flex items-center">
+                    <Avatar className="h-12 w-12 mr-4 border border-primary/20">
+                      <AvatarImage src={testimonial.avatar} alt={testimonial.author} />
+                      <AvatarFallback>{testimonial.author.charAt(0)}</AvatarFallback>
+                    </Avatar>
+                    <div>
+                      <h4 className="font-semibold">{testimonial.author}</h4>
+                      <p className="text-sm text-muted-foreground">{testimonial.position}</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </MotionCard>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CTA Section */}
+      <section className="py-24 relative">
+        <div className="container mx-auto px-4 max-w-5xl">
+          <motion.div 
+            className="rounded-3xl overflow-hidden relative"
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            transition={{ duration: 0.8 }}
+            viewport={{ once: true }}
+          >
+            {/* Background with gradient overlay */}
+            <div className="absolute inset-0 bg-gradient-to-br from-primary/80 to-violet-700/80" />
+            <div className="absolute inset-0 bg-grid-pattern opacity-10" />
+            
+            {/* Glowing orbs */}
+            <div className="absolute top-0 right-0 w-64 h-64 bg-white rounded-full filter blur-3xl opacity-20" />
+            <div className="absolute bottom-0 left-0 w-64 h-64 bg-blue-300 rounded-full filter blur-3xl opacity-20" />
+            
+            <div className="relative z-10 p-12 md:p-16 text-center">
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5 }}
+                viewport={{ once: true }}
               >
-                Join hundreds of successful brands who have discovered their
-                <Box
-                  component="span"
-                  sx={{
-                    fontWeight: 'bold',
-                    color: themeMode === 'dark' ? 'primary.light' : 'primary.main',
-                    mx: 1,
-                  }}
-                >
-                  perfect influencer matches
-                </Box>
-                through our platform.
-              </Typography>
-              
-              <Box sx={{ display: 'flex', justifyContent: 'center', gap: 2, flexWrap: 'wrap' }}>
-                <Button
-                  component={Link}
-                  to="/brand/register"
-                  variant="contained"
-                  size="large"
-                  endIcon={<Verified />}
-                  sx={{
-                    textTransform: 'none',
-                    px: 6,
-                    py: 2,
-                    fontSize: '1.2rem',
-                    borderRadius: 3,
-                    fontWeight: 600,
-                    boxShadow: themeMode === 'dark'
-                      ? '0 10px 25px rgba(91, 141, 239, 0.3)'
-                      : '0 10px 25px rgba(0, 98, 255, 0.2)',
-                    background: themeMode === 'dark'
-                      ? 'linear-gradient(135deg, #5B8DEF 0%, #6366F1 100%)'
-                      : 'linear-gradient(135deg, #0062FF 0%, #6366F1 100%)',
-                    transition: 'all 0.3s ease',
-                    '&:hover': {
-                      transform: 'translateY(-3px)',
-                      boxShadow: themeMode === 'dark'
-                        ? '0 15px 35px rgba(91, 141, 239, 0.4)'
-                        : '0 15px 35px rgba(0, 98, 255, 0.3)',
-                    }
-                  }}
-                >
-                  Start Your Free Trial
-                </Button>
+                <h2 className="text-4xl md:text-5xl font-bold mb-6 text-white">
+                  Ready to Find Your Perfect Sri Lankan YouTuber?
+                </h2>
                 
-                <Button
-                  component={Link}
-                  to="/brand/login"
-                  variant="outlined"
-                  size="large"
-                  sx={{
-                    textTransform: 'none',
-                    px: 6,
-                    py: 2,
-                    fontSize: '1.2rem',
-                    borderRadius: 3,
-                    fontWeight: 600,
-                    borderWidth: '2px',
-                    borderColor: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.4)' : 'rgba(0, 98, 255, 0.3)',
-                    color: themeMode === 'dark' ? 'primary.light' : 'primary.main',
-                    transition: 'all 0.3s ease',
-                    '&:hover': {
-                      transform: 'translateY(-3px)',
-                      borderWidth: '2px',
-                      borderColor: themeMode === 'dark' ? 'primary.light' : 'primary.main',
-                      backgroundColor: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.1)' : 'rgba(0, 98, 255, 0.05)',
-                    }
-                  }}
-                >
-                  Learn More
-                </Button>
-              </Box>
+                <p className="text-xl text-white/80 mb-10 max-w-2xl mx-auto">
+                  Start discovering and analyzing Sri Lankan YouTube creators today with AI-powered predictions and insights.
+                </p>
+              </motion.div>
               
-              <Typography variant="body2" sx={{ mt: 4, color: themeMode === 'dark' ? 'grey.400' : 'text.secondary' }}>
-                No credit card required • Free 14-day trial • Cancel anytime
-              </Typography>
-            </Box>
-          </Paper>
-        </Box>
-      </Container>
-    </Box>
+              <motion.div 
+                className="flex flex-col sm:flex-row gap-4 justify-center"
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.2 }}
+                viewport={{ once: true }}
+              >
+                <MotionButton 
+                  asChild 
+                  size="lg" 
+                  variant="secondary"
+                  className="text-lg px-8 py-7 rounded-full bg-white text-primary hover:bg-white/90"
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.98 }}
+                >
+                  <Link to="/brand/register" className="flex items-center gap-2">
+                    Get Started Free
+                    <ArrowRight className="w-5 h-5" />
+                  </Link>
+                </MotionButton>
+                
+                <MotionButton 
+                  asChild 
+                  variant="outline" 
+                  size="lg" 
+                  className="text-lg px-8 py-7 rounded-full border-white text-white hover:bg-white/10"
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.98 }}
+                >
+                  <Link to="/brand/my-plan">
+                    View Pro Plan - LKR 2,500/mo
+                  </Link>
+                </MotionButton>
+              </motion.div>
+              
+              <motion.p 
+                className="text-white/70 mt-6"
+                initial={{ opacity: 0 }}
+                whileInView={{ opacity: 1 }}
+                transition={{ duration: 0.5, delay: 0.4 }}
+                viewport={{ once: true }}
+              >
+                Free Standard plan available • Upgrade anytime to Pro for advanced features
+              </motion.p>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+    </div>
   );
 };

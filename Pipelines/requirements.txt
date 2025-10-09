@@ -1,0 +1,15 @@
+requests
+
+pymongo
+
+psycopg2-binary
+
+beautifulsoup4
+
+scikit-learn
+joblib
+
+huggingface_hub
+
+aiohttp
+numpy

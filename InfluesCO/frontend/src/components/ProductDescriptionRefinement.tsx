@@ -1,29 +1,18 @@
 import React, { useState } from 'react';
 import {
-  Box,
-  Card,
-  CardContent,
-  Typography,
-  TextField,
-  Button,
-  CircularProgress,
-  Alert,
-  Chip,
-  Stepper,
-  Step,
-  StepLabel,
-  Fade,
-  Paper,
-} from '@mui/material';
-import {
-  AutoFixHigh,
-  QuestionAnswer,
-  Error,
+  Wand2,
+  MessageCircle,
+  AlertCircle,
   Lightbulb,
-} from '@mui/icons-material';
+  Loader2,
+} from 'lucide-react';
 import { useThemeContext } from '../contexts/ThemeContext';
 import GroqService from '../services/groq';
 import type { ClarifyingQuestion, QuestionResponse } from '../services/groq';
+import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
 
 interface ProductDescriptionRefinementProps {
   initialDescription: string;
@@ -156,189 +145,183 @@ export const ProductDescriptionRefinement: React.FC<ProductDescriptionRefinement
 
   return (
     <Card
-      elevation={themeMode === 'dark' ? 6 : 4}
-      sx={{
-        maxWidth: 800,
-        mx: 'auto',
+      className="max-w-3xl mx-auto rounded-3xl shadow-2xl"
+      style={{
         background: themeMode === 'dark'
           ? 'linear-gradient(145deg, #121432 0%, #1A1F45 100%)'
           : 'linear-gradient(145deg, #FFFFFF 0%, #F8FAFF 100%)',
-        border: '1px solid',
-        borderColor: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.15)' : 'rgba(0, 98, 255, 0.08)',
-        borderRadius: 4,
+        border: themeMode === 'dark' ? '1px solid rgba(91, 141, 239, 0.15)' : '1px solid rgba(0, 98, 255, 0.08)',
       }}
     >
-      <CardContent sx={{ p: 4 }}>
+      <CardContent className="p-8">
         {/* Header */}
-        <Box sx={{ textAlign: 'center', mb: 4 }}>
-          <AutoFixHigh sx={{ fontSize: 48, color: 'primary.main', mb: 2 }} />
-          <Typography variant="h4" gutterBottom sx={{ fontWeight: 'bold' }}>
+        <div className="text-center mb-8">
+          <Wand2 className="w-12 h-12 mx-auto mb-4 text-blue-600" />
+          <h2 className="text-3xl font-bold mb-3">
             Refine Your Product Description
-          </Typography>
-          <Typography variant="body1" color="text.secondary">
+          </h2>
+          <p className="text-base text-gray-600 dark:text-gray-400">
             Let's create a more compelling and detailed description for better influencer matching
-          </Typography>
-        </Box>
+          </p>
+        </div>
 
         {/* Stepper */}
-        <Stepper activeStep={step} sx={{ mb: 4 }}>
-          {steps.map((label) => (
-            <Step key={label}>
-              <StepLabel>{label}</StepLabel>
-            </Step>
+        <div className="flex items-center justify-between mb-8 relative">
+          {steps.map((label, index) => (
+            <div key={label} className="flex items-center flex-1">
+              <div className="flex flex-col items-center flex-1">
+                <div 
+                  className={`w-10 h-10 rounded-full flex items-center justify-center font-semibold text-sm transition-colors ${
+                    index <= step 
+                      ? 'bg-blue-600 text-white' 
+                      : 'bg-gray-200 dark:bg-gray-700 text-gray-500'
+                  }`}
+                >
+                  {index + 1}
+                </div>
+                <span className={`text-sm mt-2 font-medium ${
+                  index <= step 
+                    ? 'text-blue-600' 
+                    : 'text-gray-500'
+                }`}>
+                  {label}
+                </span>
+              </div>
+              {index < steps.length - 1 && (
+                <div className={`h-0.5 flex-1 mx-4 ${
+                  index < step 
+                    ? 'bg-blue-600' 
+                    : 'bg-gray-200 dark:bg-gray-700'
+                }`} />
+              )}
+            </div>
           ))}
-        </Stepper>
+        </div>
 
         {/* Error Display */}
         {error && (
-          <Fade in={!!error}>
-            <Alert
-              severity="error"
-              sx={{ mb: 3, borderRadius: 2 }}
-              icon={<Error />}
-            >
-              {error}
-            </Alert>
-          </Fade>
+          <Alert variant="destructive" className="mb-6">
+            <AlertCircle className="h-4 w-4" />
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
         )}
 
         {/* Step 0: Generating Questions */}
         {step === 0 && (
-          <Box sx={{ textAlign: 'center', py: 4 }}>
-            <CircularProgress size={40} sx={{ mb: 2 }} />
-            <Typography variant="h6" gutterBottom>
+          <div className="text-center py-8">
+            <Loader2 className="w-10 h-10 animate-spin mx-auto mb-4 text-blue-600" />
+            <h3 className="text-xl font-semibold mb-2">
               Analyzing Your Product...
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
+            </h3>
+            <p className="text-sm text-gray-600 dark:text-gray-400">
               Our AI is generating personalized questions to better understand your product
-            </Typography>
-          </Box>
+            </p>
+          </div>
         )}
 
         {/* Step 1: Answer Questions */}
         {step === 1 && !loading && (
-          <Fade in={step === 1}>
-            <Box>
-              <Box sx={{ mb: 3 }}>
-                <Typography variant="h6" gutterBottom sx={{ display: 'flex', alignItems: 'center' }}>
-                  <QuestionAnswer sx={{ mr: 1 }} />
-                  Answer These Questions ({getAnsweredCount()}/{questions.length})
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  Provide as much detail as possible to create the best description
-                </Typography>
-              </Box>
+          <div className="animate-fadeIn">
+            <div className="mb-6">
+              <h3 className="text-xl font-semibold flex items-center gap-2 mb-2">
+                <MessageCircle className="w-5 h-5" />
+                Answer These Questions ({getAnsweredCount()}/{questions.length})
+              </h3>
+              <p className="text-sm text-gray-600 dark:text-gray-400">
+                Provide as much detail as possible to create the best description
+              </p>
+            </div>
 
-              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3, mb: 4 }}>
-                {questions.map((question, index) => (
-                  <Paper
-                    key={question.id}
-                    elevation={1}
-                    sx={{
-                      p: 3,
-                      borderRadius: 3,
-                      border: '1px solid',
-                      borderColor: answers[question.id]?.trim() 
-                        ? 'success.main' 
-                        : themeMode === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)',
-                      background: themeMode === 'dark'
-                        ? 'rgba(255, 255, 255, 0.02)'
-                        : 'rgba(255, 255, 255, 0.7)',
-                    }}
-                  >
-                    <Box sx={{ display: 'flex', alignItems: 'flex-start', mb: 2 }}>
-                      <Box
-                        sx={{
-                          mr: 2,
-                          mt: 0.5,
-                          fontSize: '1.2rem',
-                        }}
-                      >
-                        {categoryIcons[question.category]}
-                      </Box>
-                      <Box sx={{ flex: 1 }}>
-                        <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
-                          <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
-                            Question {index + 1}
-                          </Typography>
-                          <Chip
-                            label={question.category}
-                            size="small"
-                            sx={{
-                              ml: 1,
-                              bgcolor: categoryColors[question.category],
-                              color: 'white',
-                              fontSize: '0.7rem',
-                              height: 20,
-                            }}
-                          />
-                        </Box>
-                        <Typography variant="body1" sx={{ mb: 2 }}>
-                          {question.question}
-                        </Typography>
-                        <TextField
-                          fullWidth
-                          multiline
-                          rows={2}
-                          placeholder="Your answer..."
-                          value={answers[question.id] || ''}
-                          onChange={(e) => handleAnswerChange(question.id, e.target.value)}
-                          sx={{
-                            '& .MuiOutlinedInput-root': {
-                              borderRadius: 2,
-                              '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-                                borderColor: 'primary.main',
-                                borderWidth: '2px',
-                              },
-                            }
+            <div className="space-y-6 mb-8">
+              {questions.map((question, index) => (
+                <div
+                  key={question.id}
+                  className={`p-6 rounded-2xl border transition-all ${
+                    answers[question.id]?.trim() 
+                      ? 'border-green-500 bg-green-50 dark:bg-green-950/20' 
+                      : 'border-gray-200 dark:border-gray-700 bg-white/50 dark:bg-white/5'
+                  }`}
+                >
+                  <div className="flex items-start gap-4 mb-4">
+                    <div className="text-2xl flex-shrink-0">
+                      {categoryIcons[question.category]}
+                    </div>
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-2">
+                        <span className="font-semibold text-base">
+                          Question {index + 1}
+                        </span>
+                        <Badge 
+                          className="text-xs"
+                          style={{
+                            backgroundColor: categoryColors[question.category],
+                            color: 'white',
                           }}
-                        />
-                      </Box>
-                    </Box>
-                  </Paper>
-                ))}
-              </Box>
+                        >
+                          {question.category}
+                        </Badge>
+                      </div>
+                      <p className="text-base mb-4">
+                        {question.question}
+                      </p>
+                      <textarea
+                        className="w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                        rows={2}
+                        placeholder="Your answer..."
+                        value={answers[question.id] || ''}
+                        onChange={(e) => handleAnswerChange(question.id, e.target.value)}
+                      />
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
 
-              <Box sx={{ display: 'flex', gap: 2 }}>
-                <Button
-                  variant="outlined"
-                  onClick={onCancel}
-                  sx={{ flex: 1 }}
-                >
-                  Cancel
-                </Button>
-                <Button
-                  variant="contained"
-                  onClick={generateRefinedDescription}
-                  disabled={loading || getAnsweredCount() === 0 || !answers['target_audience']?.trim()}
-                  startIcon={loading ? <CircularProgress size={20} color="inherit" /> : <Lightbulb />}
-                  sx={{
-                    flex: 1,
-                    background: themeMode === 'dark'
-                      ? 'linear-gradient(135deg, #5B8DEF 0%, #6366F1 100%)'
-                      : 'linear-gradient(135deg, #0062FF 0%, #6366F1 100%)',
-                  }}
-                >
-                  {loading ? 'Finding Influencers...' : 'Find Influencers'}
-                </Button>
-              </Box>
-            </Box>
-          </Fade>
+            <div className="flex gap-4">
+              <Button
+                variant="outline"
+                onClick={onCancel}
+                className="flex-1"
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={generateRefinedDescription}
+                disabled={loading || getAnsweredCount() === 0 || !answers['target_audience']?.trim()}
+                className="flex-1 gap-2"
+                style={{
+                  background: themeMode === 'dark'
+                    ? 'linear-gradient(135deg, #5B8DEF 0%, #6366F1 100%)'
+                    : 'linear-gradient(135deg, #0062FF 0%, #6366F1 100%)',
+                }}
+              >
+                {loading ? (
+                  <>
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                    Finding Influencers...
+                  </>
+                ) : (
+                  <>
+                    <Lightbulb className="w-5 h-5" />
+                    Find Influencers
+                  </>
+                )}
+              </Button>
+            </div>
+          </div>
         )}
-
-
 
         {/* Loading State for Step 1 to 2 */}
         {step === 1 && loading && (
-          <Box sx={{ textAlign: 'center', py: 4 }}>
-            <CircularProgress size={40} sx={{ mb: 2 }} />
-            <Typography variant="h6" gutterBottom>
+          <div className="text-center py-8">
+            <Loader2 className="w-10 h-10 animate-spin mx-auto mb-4 text-blue-600" />
+            <h3 className="text-xl font-semibold mb-2">
               Finding Perfect Influencers...
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
+            </h3>
+            <p className="text-sm text-gray-600 dark:text-gray-400">
               Our AI is creating an optimized description and searching for the best influencer matches
-            </Typography>
-          </Box>
+            </p>
+          </div>
         )}
       </CardContent>
     </Card>

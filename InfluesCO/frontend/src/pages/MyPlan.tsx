@@ -1,47 +1,25 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Box,
-  Card,
-  CardContent,
-  Typography,
-  Button,
-  Grid,
-  Chip,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Alert,
-  Tabs,
-  Tab,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Paper,
-  IconButton,
-  Tooltip,
-  LinearProgress,
-  Divider,
-  Switch,
-  FormControlLabel
-} from '@mui/material';
-import {
   CreditCard,
   History,
-  Analytics,
+  BarChart3,
   Download,
-  Refresh,
-  InfoOutlined,
+  RefreshCw,
+  Info,
   CheckCircle,
-  Warning,
-  Error as ErrorIcon
-} from '@mui/icons-material';
+  AlertTriangle,
+  AlertCircle,
+  XCircle,
+  Loader2,
+} from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import PayHereService from '../services/payhere';
 import { api } from '../services/api';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+
 
 interface TabPanelProps {
   children?: React.ReactNode;
@@ -59,7 +37,7 @@ function TabPanel(props: TabPanelProps) {
       aria-labelledby={`subscription-tab-${index}`}
       {...other}
     >
-      {value === index && <Box sx={{ p: 3 }}>{children}</Box>}
+      {value === index && <div className="p-6">{children}</div>}
     </div>
   );
 }
@@ -275,28 +253,35 @@ const MyPlan: React.FC = () => {
   };
 
   const getStatusChip = (status: string, verified?: boolean) => {
-    let color: 'success' | 'warning' | 'error' | 'default' = 'default';
+    let color = 'default';
     let icon: React.ReactElement | undefined = undefined;
     
     if (status === '2' || status === 'completed') {
       color = 'success';
-      icon = <CheckCircle fontSize="small" />;
+      icon = <CheckCircle className="w-3 h-3" />;
     } else if (status === '0' || status === 'pending') {
       color = 'warning';
-      icon = <Warning fontSize="small" />;
+      icon = <AlertTriangle className="w-3 h-3" />;
     } else if (status === '-1' || status === 'failed') {
       color = 'error';
-      icon = <ErrorIcon fontSize="small" />;
+      icon = <XCircle className="w-3 h-3" />;
     }
     
     return (
-      <Chip
-        label={status === '2' ? 'Success' : status === '0' ? 'Pending' : status === '-1' ? 'Failed' : status}
-        color={color}
-        variant={verified ? 'filled' : 'outlined'}
-        size="small"
-        icon={icon}
-      />
+      <Badge
+        variant={verified ? 'default' : 'outline'}
+        className={`${
+          color === 'success' ? 'bg-green-500 text-white' :
+          color === 'warning' ? 'bg-yellow-500 text-white' :
+          color === 'error' ? 'bg-red-500 text-white' :
+          ''
+        }`}
+      >
+        {icon}
+        <span className="ml-1">
+          {status === '2' ? 'Success' : status === '0' ? 'Pending' : status === '-1' ? 'Failed' : status}
+        </span>
+      </Badge>
     );
   };
 
@@ -323,413 +308,451 @@ const MyPlan: React.FC = () => {
   };
 
   return (
-    <Box sx={{ maxWidth: 1200, mx: 'auto', p: 3 }}>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-        <Typography variant="h4" component="h1" fontWeight="bold">
+    <div className="max-w-7xl mx-auto p-6">
+      <div className="flex justify-between items-center mb-6">
+        <h1 className="text-3xl md:text-4xl font-bold">
           Subscription Management
-        </Typography>
+        </h1>
         <Button
-          startIcon={refreshing ? <LinearProgress /> : <Refresh />}
           onClick={handleRefresh}
           disabled={refreshing}
-          variant="outlined"
+          variant="outline"
+          className="gap-2"
         >
+          <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
           Refresh
         </Button>
-      </Box>
+      </div>
 
       {error && (
-        <Alert severity="error" sx={{ mb: 3 }} onClose={() => setError('')}>
-          {error}
+        <Alert variant="destructive" className="mb-6">
+          <AlertCircle className="h-4 w-4" />
+          <AlertDescription>{error}</AlertDescription>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setError('')}
+            className="ml-auto"
+          >
+            ×
+          </Button>
         </Alert>
       )}
 
-      <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 3 }}>
-        <Tabs value={tabValue} onChange={(_, newValue) => setTabValue(newValue)}>
-          <Tab label="Current Plan" icon={<CreditCard />} />
-          <Tab label="Payment History" icon={<History />} />
-          <Tab label="Analytics" icon={<Analytics />} />
-        </Tabs>
-      </Box>
+      <div className="border-b border-border mb-6">
+        <div className="flex gap-1">
+          <button
+            className={`flex items-center gap-2 px-4 py-3 font-medium transition-colors ${
+              tabValue === 0
+                ? 'border-b-2 border-primary text-primary'
+                : 'text-muted-foreground hover:text-foreground'
+            }`}
+            onClick={() => setTabValue(0)}
+          >
+            <CreditCard className="w-4 h-4" />
+            Current Plan
+          </button>
+          <button
+            className={`flex items-center gap-2 px-4 py-3 font-medium transition-colors ${
+              tabValue === 1
+                ? 'border-b-2 border-primary text-primary'
+                : 'text-muted-foreground hover:text-foreground'
+            }`}
+            onClick={() => setTabValue(1)}
+          >
+            <History className="w-4 h-4" />
+            Payment History
+          </button>
+          <button
+            className={`flex items-center gap-2 px-4 py-3 font-medium transition-colors ${
+              tabValue === 2
+                ? 'border-b-2 border-primary text-primary'
+                : 'text-muted-foreground hover:text-foreground'
+            }`}
+            onClick={() => setTabValue(2)}
+          >
+            <BarChart3 className="w-4 h-4" />
+            Analytics
+          </button>
+        </div>
+      </div>
 
       <TabPanel value={tabValue} index={0}>
         {/* Current Plan Tab */}
-        <Grid container spacing={3}>
-          <Grid size={{ xs: 12, md: 6 }}>
-            <Card sx={{ height: '100%' }}>
-              <CardContent>
-                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
-                  <Typography variant="h6" fontWeight="bold">
-                    Current Plan
-                  </Typography>
-                  <Chip 
-                    label={getCurrentPlan() === 'pro' ? 'PRO' : 'STANDARD'} 
-                    color={getCurrentPlan() === 'pro' ? 'primary' : 'default'}
-                    variant="filled"
-                  />
-                </Box>
-                
-                <Typography variant="body1" color="text.secondary" gutterBottom>
-                  {getCurrentPlan() === 'pro' 
-                    ? 'You have full access to all InfluesCO features' 
-                    : 'Limited access with basic features'
-                  }
-                </Typography>
-                
-                <Typography variant="h4" fontWeight="bold" color="primary" sx={{ my: 2 }}>
-                  {getCurrentPlan() === 'pro' ? 'LKR 2,500/month' : 'Free'}
-                </Typography>
-                
-                {getCurrentPlan() === 'standard' && !subscriptionAnalytics?.has_subscription ? (
-                  <Button
-                    variant="contained"
-                    color="primary"
-                    fullWidth
-                    onClick={handleUpgradeClick}
-                    disabled={isUpgrading}
-                    sx={{ mt: 2 }}
-                  >
-                    Upgrade to Pro
-                  </Button>
-                ) : (
-                  subscriptionAnalytics?.subscription && (
-                    <Box sx={{ mt: 2 }}>
-                      <FormControlLabel
-                        control={
-                          <Switch
-                            checked={!subscriptionAnalytics.subscription.cancel_at_period_end}
-                            onChange={(e) => handleSubscriptionToggle(!e.target.checked)}
-                            disabled={loading}
-                          />
-                        }
-                        label={
-                          subscriptionAnalytics.subscription.cancel_at_period_end
-                            ? "Auto-renewal paused"
-                            : "Auto-renewal active"
-                        }
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <Card className="h-full">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-xl font-bold">Current Plan</h2>
+                <Badge
+                  className={getCurrentPlan() === 'pro' ? 'bg-blue-500' : 'bg-gray-500'}
+                >
+                  {getCurrentPlan() === 'pro' ? 'PRO' : 'STANDARD'}
+                </Badge>
+              </div>
+              
+              <p className="text-muted-foreground mb-4">
+                {getCurrentPlan() === 'pro' 
+                  ? 'You have full access to all InfluesCO features' 
+                  : 'Limited access with basic features'
+                }
+              </p>
+              
+              <p className="text-4xl font-bold text-primary mb-4">
+                {getCurrentPlan() === 'pro' ? 'LKR 2,500/month' : 'Free'}
+              </p>
+              
+              {getCurrentPlan() === 'standard' && !subscriptionAnalytics?.has_subscription ? (
+                <Button
+                  className="w-full mt-4"
+                  onClick={handleUpgradeClick}
+                  disabled={isUpgrading}
+                >
+                  Upgrade to Pro
+                </Button>
+              ) : (
+                subscriptionAnalytics?.subscription && (
+                  <div className="mt-4">
+                    <label className="flex items-center gap-3 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={!subscriptionAnalytics.subscription.cancel_at_period_end}
+                        onChange={(e) => handleSubscriptionToggle(!e.target.checked)}
+                        disabled={loading}
+                        className="w-4 h-4"
                       />
-                      {subscriptionAnalytics.subscription.cancel_at_period_end && (
-                        <Alert severity="warning" sx={{ mt: 1 }}>
+                      <span>
+                        {subscriptionAnalytics.subscription.cancel_at_period_end
+                          ? "Auto-renewal paused"
+                          : "Auto-renewal active"
+                        }
+                      </span>
+                    </label>
+                    {subscriptionAnalytics.subscription.cancel_at_period_end && (
+                      <Alert variant="destructive" className="mt-2">
+                        <AlertTriangle className="h-4 w-4" />
+                        <AlertDescription>
                           Your subscription will not renew after the current billing period ends.
-                        </Alert>
-                      )}
-                    </Box>
-                  )
-                )}
-              </CardContent>
-            </Card>
-          </Grid>
+                        </AlertDescription>
+                      </Alert>
+                    )}
+                  </div>
+                )
+              )}
+            </CardContent>
+          </Card>
           
-          <Grid size={{ xs: 12, md: 6 }}>
-            <Card sx={{ height: '100%' }}>
-              <CardContent>
-                <Typography variant="h6" fontWeight="bold" gutterBottom>
-                  Plan Features
-                </Typography>
-                <Box component="ul" sx={{ pl: 2 }}>
-                  <Typography component="li" variant="body2" gutterBottom>
-                    {getCurrentPlan() === 'pro' ? '✅' : '❌'} Advanced Analytics
-                  </Typography>
-                  <Typography component="li" variant="body2" gutterBottom>
-                    {getCurrentPlan() === 'pro' ? '✅' : '❌'} Unlimited Searches
-                  </Typography>
-                  <Typography component="li" variant="body2" gutterBottom>
-                    {getCurrentPlan() === 'pro' ? '✅' : '❌'} Priority Support
-                  </Typography>
-                  <Typography component="li" variant="body2" gutterBottom>
-                    {getCurrentPlan() === 'pro' ? '✅' : '❌'} Export Reports
-                  </Typography>
-                  <Typography component="li" variant="body2" gutterBottom>
-                    ✅ Basic Influencer Search
-                  </Typography>
-                </Box>
-              </CardContent>
-            </Card>
-          </Grid>
-        </Grid>
+          <Card className="h-full">
+            <CardContent className="p-6">
+              <h2 className="text-xl font-bold mb-4">Plan Features</h2>
+              <ul className="space-y-2 pl-2">
+                <li className="text-sm">
+                  {getCurrentPlan() === 'pro' ? '✅' : '❌'} Advanced Analytics
+                </li>
+                <li className="text-sm">
+                  {getCurrentPlan() === 'pro' ? '✅' : '❌'} Unlimited Searches
+                </li>
+                <li className="text-sm">
+                  {getCurrentPlan() === 'pro' ? '✅' : '❌'} Priority Support
+                </li>
+                <li className="text-sm">
+                  {getCurrentPlan() === 'pro' ? '✅' : '❌'} Export Reports
+                </li>
+                <li className="text-sm">
+                  ✅ Basic Influencer Search
+                </li>
+              </ul>
+            </CardContent>
+          </Card>
+        </div>
       </TabPanel>
 
       <TabPanel value={tabValue} index={1}>
         {/* Payment History Tab */}
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-          <Typography variant="h6" fontWeight="bold">
-            Payment History
-          </Typography>
+        <div className="flex justify-between items-center mb-6">
+          <h2 className="text-2xl font-bold">Payment History</h2>
           <Button
-            startIcon={<Download />}
             onClick={exportPaymentHistory}
-            variant="outlined"
             disabled={paymentHistory.length === 0}
+            variant="outline"
+            className="gap-2"
           >
+            <Download className="w-4 h-4" />
             Export CSV
           </Button>
-        </Box>
+        </div>
         
-        <TableContainer component={Paper}>
-          <Table>
-            <TableHead>
-              <TableRow>
-                <TableCell>Date</TableCell>
-                <TableCell>Payment ID</TableCell>
-                <TableCell>Amount</TableCell>
-                <TableCell>Status</TableCell>
-                <TableCell>Type</TableCell>
-                <TableCell align="center">Actions</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
+        <div className="border rounded-lg overflow-hidden">
+          <table className="w-full">
+            <thead className="bg-muted">
+              <tr>
+                <th className="text-left p-4 font-semibold">Date</th>
+                <th className="text-left p-4 font-semibold">Payment ID</th>
+                <th className="text-left p-4 font-semibold">Amount</th>
+                <th className="text-left p-4 font-semibold">Status</th>
+                <th className="text-left p-4 font-semibold">Type</th>
+                <th className="text-center p-4 font-semibold">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
               {paymentHistory.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={6} align="center">
-                    <Typography color="text.secondary">
-                      No payment history found
-                    </Typography>
-                  </TableCell>
-                </TableRow>
+                <tr>
+                  <td colSpan={6} className="text-center p-8 text-muted-foreground">
+                    No payment history found
+                  </td>
+                </tr>
               ) : (
                 paymentHistory.map((payment) => (
-                  <TableRow key={payment.id}>
-                    <TableCell>{formatDate(payment.date)}</TableCell>
-                    <TableCell>
-                      <Typography variant="body2" fontFamily="monospace">
+                  <tr key={payment.id} className="border-t hover:bg-muted/50">
+                    <td className="p-4">{formatDate(payment.date)}</td>
+                    <td className="p-4">
+                      <code className="text-xs bg-muted px-2 py-1 rounded">
                         {payment.payment_id}
-                      </Typography>
-                    </TableCell>
-                    <TableCell>
-                      <Typography fontWeight="bold">
-                        {payment.currency} {payment.amount.toFixed(2)}
-                      </Typography>
-                    </TableCell>
-                    <TableCell>
+                      </code>
+                    </td>
+                    <td className="p-4 font-bold">
+                      {payment.currency} {payment.amount.toFixed(2)}
+                    </td>
+                    <td className="p-4">
                       {getStatusChip(payment.status, payment.verified)}
-                    </TableCell>
-                    <TableCell>
-                      <Chip
-                        label={payment.recurring ? 'Recurring' : 'One-time'}
-                        variant="outlined"
-                        size="small"
-                        color={payment.recurring ? 'primary' : 'default'}
-                      />
-                    </TableCell>
-                    <TableCell align="center">
-                      <Tooltip title="Payment Details">
-                        <IconButton size="small">
-                          <InfoOutlined />
-                        </IconButton>
-                      </Tooltip>
-                    </TableCell>
-                  </TableRow>
+                    </td>
+                    <td className="p-4">
+                      <Badge
+                        variant={payment.recurring ? 'default' : 'outline'}
+                        className={payment.recurring ? 'bg-blue-500' : ''}
+                      >
+                        {payment.recurring ? 'Recurring' : 'One-time'}
+                      </Badge>
+                    </td>
+                    <td className="p-4 text-center">
+                      <button
+                        className="p-2 hover:bg-muted rounded"
+                        title="Payment Details"
+                      >
+                        <Info className="w-4 h-4" />
+                      </button>
+                    </td>
+                  </tr>
                 ))
               )}
-            </TableBody>
-          </Table>
-        </TableContainer>
+            </tbody>
+          </table>
+        </div>
       </TabPanel>
 
       <TabPanel value={tabValue} index={2}>
         {/* Analytics Tab */}
         {subscriptionAnalytics?.has_subscription ? (
-          <Grid container spacing={3}>
-            <Grid size={{ xs: 12, md: 6 }}>
-              <Card>
-                <CardContent>
-                  <Typography variant="h6" fontWeight="bold" gutterBottom>
-                    Subscription Overview
-                  </Typography>
-                  <Divider sx={{ mb: 2 }} />
-                  
-                  <Box sx={{ mb: 2 }}>
-                    <Typography variant="body2" color="text.secondary">
-                      Plan Type
-                    </Typography>
-                    <Typography variant="h6" color="primary">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <Card>
+              <CardContent className="p-6">
+                <h2 className="text-xl font-bold mb-4">Subscription Overview</h2>
+                <div className="border-t pt-4 space-y-4">
+                  <div>
+                    <p className="text-sm text-muted-foreground">Plan Type</p>
+                    <p className="text-xl font-semibold text-primary">
                       {subscriptionAnalytics.subscription?.plan_type.toUpperCase()}
-                    </Typography>
-                  </Box>
+                    </p>
+                  </div>
                   
-                  <Box sx={{ mb: 2 }}>
-                    <Typography variant="body2" color="text.secondary">
-                      Monthly Amount
-                    </Typography>
-                    <Typography variant="h6">
+                  <div>
+                    <p className="text-sm text-muted-foreground">Monthly Amount</p>
+                    <p className="text-xl font-semibold">
                       {subscriptionAnalytics.subscription?.currency} {subscriptionAnalytics.subscription?.amount}
-                    </Typography>
-                  </Box>
+                    </p>
+                  </div>
                   
-                  <Box sx={{ mb: 2 }}>
-                    <Typography variant="body2" color="text.secondary">
-                      Next Billing Date
-                    </Typography>
-                    <Typography variant="body1">
+                  <div>
+                    <p className="text-sm text-muted-foreground">Next Billing Date</p>
+                    <p className="text-base">
                       {subscriptionAnalytics.subscription?.next_billing_date 
                         ? formatDate(subscriptionAnalytics.subscription.next_billing_date)
                         : 'N/A'
                       }
-                    </Typography>
-                  </Box>
+                    </p>
+                  </div>
                   
-                  <Box sx={{ mb: 2 }}>
-                    <Typography variant="body2" color="text.secondary">
-                      Status
-                    </Typography>
-                    <Chip
-                      label={subscriptionAnalytics.subscription?.status.toUpperCase()}
-                      color={subscriptionAnalytics.subscription?.status === 'active' ? 'success' : 'default'}
-                      variant="filled"
-                    />
-                  </Box>
-                </CardContent>
-              </Card>
-            </Grid>
+                  <div>
+                    <p className="text-sm text-muted-foreground mb-2">Status</p>
+                    <Badge
+                      className={
+                        subscriptionAnalytics.subscription?.status === 'active'
+                          ? 'bg-green-500'
+                          : 'bg-gray-500'
+                      }
+                    >
+                      {subscriptionAnalytics.subscription?.status.toUpperCase()}
+                    </Badge>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
             
-            <Grid size={{ xs: 12, md: 6 }}>
-              <Card>
-                <CardContent>
-                  <Typography variant="h6" fontWeight="bold" gutterBottom>
-                    Usage Statistics
-                  </Typography>
-                  <Divider sx={{ mb: 2 }} />
-                  
-                  <Box sx={{ mb: 2 }}>
-                    <Typography variant="body2" color="text.secondary">
-                      Total Payments Made
-                    </Typography>
-                    <Typography variant="h6" color="primary">
+            <Card>
+              <CardContent className="p-6">
+                <h2 className="text-xl font-bold mb-4">Usage Statistics</h2>
+                <div className="border-t pt-4 space-y-4">
+                  <div>
+                    <p className="text-sm text-muted-foreground">Total Payments Made</p>
+                    <p className="text-xl font-semibold text-primary">
                       {subscriptionAnalytics.analytics?.total_payments || 0}
-                    </Typography>
-                  </Box>
+                    </p>
+                  </div>
                   
-                  <Box sx={{ mb: 2 }}>
-                    <Typography variant="body2" color="text.secondary">
-                      Total Amount Paid
-                    </Typography>
-                    <Typography variant="h6">
+                  <div>
+                    <p className="text-sm text-muted-foreground">Total Amount Paid</p>
+                    <p className="text-xl font-semibold">
                       LKR {subscriptionAnalytics.analytics?.total_amount_paid?.toFixed(2) || '0.00'}
-                    </Typography>
-                  </Box>
+                    </p>
+                  </div>
                   
-                  <Box sx={{ mb: 2 }}>
-                    <Typography variant="body2" color="text.secondary">
-                      Subscription Age
-                    </Typography>
-                    <Typography variant="body1">
+                  <div>
+                    <p className="text-sm text-muted-foreground">Subscription Age</p>
+                    <p className="text-base">
                       {subscriptionAnalytics.analytics?.subscription_age_days 
                         ? `${subscriptionAnalytics.analytics.subscription_age_days} days`
                         : 'N/A'
                       }
-                    </Typography>
-                  </Box>
+                    </p>
+                  </div>
                   
                   {subscriptionAnalytics.analytics?.days_since_last_payment !== null && subscriptionAnalytics.analytics?.days_since_last_payment !== undefined && (
-                    <Box sx={{ mb: 2 }}>
-                      <Typography variant="body2" color="text.secondary">
-                        Days Since Last Payment
-                      </Typography>
-                      <Typography variant="body1">
+                    <div>
+                      <p className="text-sm text-muted-foreground">Days Since Last Payment</p>
+                      <p className="text-base">
                         {subscriptionAnalytics.analytics.days_since_last_payment} days
-                      </Typography>
-                    </Box>
+                      </p>
+                    </div>
                   )}
-                </CardContent>
-              </Card>
-            </Grid>
+                </div>
+              </CardContent>
+            </Card>
             
-            <Grid size={{ xs: 12 }}>
-              <Card>
-                <CardContent>
-                  <Typography variant="h6" fontWeight="bold" gutterBottom>
-                    Recent Payments
-                  </Typography>
-                  <Divider sx={{ mb: 2 }} />
-                  
+            <Card className="md:col-span-2">
+              <CardContent className="p-6">
+                <h2 className="text-xl font-bold mb-4">Recent Payments</h2>
+                <div className="border-t pt-4">
                   {subscriptionAnalytics.recent_payments && subscriptionAnalytics.recent_payments.length > 0 ? (
-                    <TableContainer>
-                      <Table size="small">
-                        <TableHead>
-                          <TableRow>
-                            <TableCell>Payment ID</TableCell>
-                            <TableCell>Date</TableCell>
-                            <TableCell>Amount</TableCell>
-                            <TableCell>Status</TableCell>
-                          </TableRow>
-                        </TableHead>
-                        <TableBody>
+                    <div className="overflow-x-auto">
+                      <table className="w-full">
+                        <thead className="bg-muted">
+                          <tr>
+                            <th className="text-left p-3 font-semibold">Payment ID</th>
+                            <th className="text-left p-3 font-semibold">Date</th>
+                            <th className="text-left p-3 font-semibold">Amount</th>
+                            <th className="text-left p-3 font-semibold">Status</th>
+                          </tr>
+                        </thead>
+                        <tbody>
                           {subscriptionAnalytics.recent_payments.map((payment, index) => (
-                            <TableRow key={index}>
-                              <TableCell>
-                                <Typography variant="body2" fontFamily="monospace">
+                            <tr key={index} className="border-t">
+                              <td className="p-3">
+                                <code className="text-xs bg-muted px-2 py-1 rounded">
                                   {payment.payment_id}
-                                </Typography>
-                              </TableCell>
-                              <TableCell>{formatDate(payment.date)}</TableCell>
-                              <TableCell>LKR {payment.amount}</TableCell>
-                              <TableCell>{getStatusChip(payment.status)}</TableCell>
-                            </TableRow>
+                                </code>
+                              </td>
+                              <td className="p-3">{formatDate(payment.date)}</td>
+                              <td className="p-3">LKR {payment.amount}</td>
+                              <td className="p-3">{getStatusChip(payment.status)}</td>
+                            </tr>
                           ))}
-                        </TableBody>
-                      </Table>
-                    </TableContainer>
+                        </tbody>
+                      </table>
+                    </div>
                   ) : (
-                    <Typography color="text.secondary">
-                      No recent payments found
-                    </Typography>
+                    <p className="text-muted-foreground">No recent payments found</p>
                   )}
-                </CardContent>
-              </Card>
-            </Grid>
-          </Grid>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
         ) : (
-          <Alert severity="info">
-            <Typography variant="h6">No Active Subscription</Typography>
-            <Typography>
-              You don't have an active subscription. Upgrade to Pro to access premium features.
-            </Typography>
-            <Button
-              variant="contained"
-              color="primary"
-              onClick={handleUpgradeClick}
-              sx={{ mt: 2 }}
-            >
-              Upgrade to Pro
-            </Button>
+          <Alert className="p-6">
+            <Info className="h-5 w-5" />
+            <div>
+              <h3 className="text-lg font-semibold mb-2">No Active Subscription</h3>
+              <p className="text-muted-foreground mb-4">
+                You don't have an active subscription. Upgrade to Pro to access premium features.
+              </p>
+              <Button onClick={handleUpgradeClick}>
+                Upgrade to Pro
+              </Button>
+            </div>
           </Alert>
         )}
       </TabPanel>
 
       {/* Upgrade Dialog */}
-      <Dialog open={showUpgradeDialog} onClose={() => setShowUpgradeDialog(false)} maxWidth="sm" fullWidth>
-        <DialogTitle>Upgrade to Pro Plan</DialogTitle>
-        <DialogContent>
-          <Typography variant="body1" gutterBottom>
-            Upgrade to Pro plan for LKR 2,500 per month and get access to:
-          </Typography>
-          <Box component="ul" sx={{ mt: 2 }}>
-            <Typography component="li">Advanced Analytics</Typography>
-            <Typography component="li">Unlimited Searches</Typography>
-            <Typography component="li">Priority Support</Typography>
-            <Typography component="li">Export Reports</Typography>
-          </Box>
-          
-          {error && (
-            <Alert severity="error" sx={{ mt: 2 }}>
-              {error}
-            </Alert>
-          )}
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setShowUpgradeDialog(false)}>
-            Cancel
-          </Button>
-          <Button
-            onClick={handleUpgrade}
-            variant="contained"
-            disabled={isUpgrading}
+      {showUpgradeDialog && (
+        <div 
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm"
+          onClick={() => setShowUpgradeDialog(false)}
+        >
+          <div 
+            className="relative w-full max-w-md mx-4 p-8 rounded-xl shadow-2xl"
+            style={{
+              backgroundColor: 'white',
+              border: '1px solid rgba(0, 0, 0, 0.1)',
+            }}
+            onClick={(e) => e.stopPropagation()}
           >
-            {isUpgrading ? 'Processing...' : 'Upgrade Now'}
-          </Button>
-        </DialogActions>
-      </Dialog>
-    </Box>
+            <div className="mb-6">
+              <h2 className="text-3xl font-bold mb-3 text-gray-900">Upgrade to Pro Plan</h2>
+              <p className="text-gray-600 text-base">
+                Upgrade to Pro plan for LKR 2,500 per month and get access to:
+              </p>
+            </div>
+            
+            <ul className="space-y-4 mb-8">
+              <li className="flex items-center gap-3">
+                <CheckCircle className="w-6 h-6 text-green-500 flex-shrink-0" />
+                <span className="text-gray-900 font-medium">Advanced Analytics</span>
+              </li>
+              <li className="flex items-center gap-3">
+                <CheckCircle className="w-6 h-6 text-green-500 flex-shrink-0" />
+                <span className="text-gray-900 font-medium">Unlimited Searches</span>
+              </li>
+              <li className="flex items-center gap-3">
+                <CheckCircle className="w-6 h-6 text-green-500 flex-shrink-0" />
+                <span className="text-gray-900 font-medium">Priority Support</span>
+              </li>
+              <li className="flex items-center gap-3">
+                <CheckCircle className="w-6 h-6 text-green-500 flex-shrink-0" />
+                <span className="text-gray-900 font-medium">Export Reports</span>
+              </li>
+            </ul>
+            
+            {error && (
+              <Alert variant="destructive" className="mb-6">
+                <AlertCircle className="h-4 w-4" />
+                <AlertDescription>{error}</AlertDescription>
+              </Alert>
+            )}
+            
+            <div className="flex gap-4">
+              <Button
+                variant="outline"
+                onClick={() => setShowUpgradeDialog(false)}
+                className="flex-1 h-12 text-base font-semibold"
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={handleUpgrade}
+                disabled={isUpgrading}
+                className="flex-1 h-12 text-base font-semibold gap-2"
+                style={{
+                  background: 'linear-gradient(135deg, #0062FF 0%, #6366F1 100%)',
+                }}
+              >
+                {isUpgrading && <Loader2 className="w-5 h-5 animate-spin" />}
+                {isUpgrading ? 'Processing...' : 'Upgrade Now'}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
   );
 };
 

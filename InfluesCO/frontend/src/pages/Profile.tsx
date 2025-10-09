@@ -1,37 +1,24 @@
 import React, { useState } from 'react';
 import {
-  Box,
-  Container,
-  Typography,
-  Card,
-  CardContent,
-  Button,
-  Grid,
-  Avatar,
-  Chip,
-  List,
-  ListItem,
-  ListItemText,
-  TextField,
-  Divider,
-  Alert,
-  IconButton,
-} from '@mui/material';
-import {
   Edit,
-  PhotoCamera,
-  AdminPanelSettings,
-  Business,
+  Camera,
+  ShieldCheck,
+  Building2,
   CheckCircle,
-  Warning,
-  CalendarToday,
-  Campaign,
+  AlertCircle,
+  Calendar,
+  Megaphone,
   TrendingUp,
-  People,
-  Analytics,
-} from '@mui/icons-material';
+  Users,
+  BarChart3,
+} from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useThemeContext } from '../contexts/ThemeContext';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 
 export const Profile: React.FC = () => {
   const { user } = useAuth();
@@ -58,337 +45,290 @@ export const Profile: React.FC = () => {
   };
 
   return (
-    <Box sx={{ 
-      minHeight: '100vh',
-      position: 'relative',
-      overflow: 'hidden',
-      '&::before': {
-        content: '""',
-        position: 'absolute',
-        top: '10%',
-        right: '5%',
-        width: '40%',
-        height: '60%',
-        background: themeMode === 'dark'
-          ? 'radial-gradient(circle, rgba(91, 141, 239, 0.08) 0%, rgba(91, 141, 239, 0) 70%)'
-          : 'radial-gradient(circle, rgba(0, 98, 255, 0.04) 0%, rgba(0, 98, 255, 0) 70%)',
-        zIndex: 0,
-        pointerEvents: 'none',
-      }
-    }}>
-      <Container maxWidth="lg" sx={{ py: 8, position: 'relative', zIndex: 1 }}>
+    <div className="min-h-screen relative overflow-hidden">
+      {/* Background gradient */}
+      <div 
+        className="absolute top-[10%] right-[5%] w-[40%] h-[60%] pointer-events-none z-0"
+        style={{
+          background: themeMode === 'dark'
+            ? 'radial-gradient(circle, rgba(91, 141, 239, 0.08) 0%, rgba(91, 141, 239, 0) 70%)'
+            : 'radial-gradient(circle, rgba(0, 98, 255, 0.04) 0%, rgba(0, 98, 255, 0) 70%)',
+        }}
+      />
+
+      <div className="container max-w-7xl mx-auto px-4 py-16 relative z-10">
         {/* Header Section */}
-        <Box sx={{ textAlign: 'center', mb: 6, animation: 'fadeIn 0.8s ease-out' }}>
-          <Typography
-            variant="h2"
-            component="h1"
-            gutterBottom
-            sx={{
-              fontWeight: 700,
+        <div className="text-center mb-12 animate-fadeIn">
+          <h1 
+            className="text-5xl font-bold mb-6"
+            style={{
               background: themeMode === 'dark'
                 ? 'linear-gradient(45deg, #ffffff 30%, #e3f2fd 90%)'
                 : 'linear-gradient(45deg, #1976d2 30%, #0d47a1 90%)',
               backgroundClip: 'text',
               WebkitBackgroundClip: 'text',
               WebkitTextFillColor: 'transparent',
-              textAlign: 'center',
-              mb: 3,
             }}
           >
             Profile
-          </Typography>
-          <Typography
-            variant="h6"
-            color="text.secondary"
-            sx={{
-              maxWidth: '600px',
-              mx: 'auto',
-              lineHeight: 1.6,
-            }}
-          >
+          </h1>
+          <p className="text-xl text-gray-600 dark:text-gray-400 max-w-[600px] mx-auto leading-relaxed">
             Manage your account information and preferences
-          </Typography>
-        </Box>
+          </p>
+        </div>
 
-        <Grid container spacing={4}>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           {/* Main Profile Section */}
-          <Grid size={{ xs: 12, lg: 8 }}>
+          <div className="lg:col-span-8">
             <Card
-              sx={{
-                borderRadius: 3,
-                border: '1px solid',
-                borderColor: 'divider',
-                transition: 'all 0.3s ease',
-                '&:hover': {
-                  boxShadow: themeMode === 'dark' 
-                    ? '0 8px 32px rgba(0,0,0,0.3)' 
-                    : '0 8px 32px rgba(0,0,0,0.1)',
-                },
-              }}
+              className="rounded-3xl border transition-all duration-300 hover:shadow-2xl"
             >
-              <CardContent sx={{ p: 4 }}>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4 }}>
-                  <Typography variant="h4" component="h2" sx={{ fontWeight: 700 }}>
+              <CardContent className="p-8">
+                <div className="flex justify-between items-center mb-8">
+                  <h2 className="text-3xl font-bold">
                     Account Information
-                  </Typography>
+                  </h2>
                   <Button
-                    variant={isEditing ? 'contained' : 'outlined'}
-                    startIcon={<Edit />}
+                    variant={isEditing ? 'default' : 'outline'}
                     onClick={isEditing ? handleSave : handleEditToggle}
-                    sx={{ borderRadius: 2 }}
+                    className="gap-2 rounded-xl"
                   >
+                    <Edit className="w-4 h-4" />
                     {isEditing ? 'Save Changes' : 'Edit Profile'}
                   </Button>
-                </Box>
+                </div>
 
-                <Grid container spacing={3}>
-                  <Grid size={{ xs: 12, md: 6 }}>
-                    <Box sx={{ mb: 3 }}>
-                      <Typography variant="subtitle2" color="text.secondary" gutterBottom>
-                        Full Name
-                      </Typography>
-                      {isEditing ? (
-                        <TextField
-                          fullWidth
-                          defaultValue={user.full_name}
-                          variant="outlined"
-                          sx={{ borderRadius: 2 }}
-                        />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="mb-6">
+                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                      Full Name
+                    </p>
+                    {isEditing ? (
+                      <Input
+                        defaultValue={user.full_name}
+                        className="rounded-xl"
+                      />
+                    ) : (
+                      <p className="text-base font-medium">
+                        {user.full_name}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="mb-6">
+                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                      Email Address
+                    </p>
+                    <div className="flex items-center gap-2">
+                      <p className="text-base font-medium">
+                        {user.email}
+                      </p>
+                      {user.is_verified ? (
+                        <Badge variant="outline" className="gap-1 bg-green-50 text-green-700 border-green-200">
+                          <CheckCircle className="w-3 h-3" />
+                          Verified
+                        </Badge>
                       ) : (
-                        <Typography variant="body1" sx={{ fontWeight: 500 }}>
-                          {user.full_name}
-                        </Typography>
+                        <Badge variant="outline" className="gap-1 bg-orange-50 text-orange-700 border-orange-200">
+                          <AlertCircle className="w-3 h-3" />
+                          Not Verified
+                        </Badge>
                       )}
-                    </Box>
-                  </Grid>
+                    </div>
+                  </div>
 
-                  <Grid size={{ xs: 12, md: 6 }}>
-                    <Box sx={{ mb: 3 }}>
-                      <Typography variant="subtitle2" color="text.secondary" gutterBottom>
-                        Email Address
-                      </Typography>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                        <Typography variant="body1" sx={{ fontWeight: 500 }}>
-                          {user.email}
-                        </Typography>
-                        {user.is_verified ? (
-                          <Chip 
-                            icon={<CheckCircle />} 
-                            label="Verified" 
-                            size="small" 
-                            color="success" 
-                            variant="outlined"
-                          />
-                        ) : (
-                          <Chip 
-                            icon={<Warning />} 
-                            label="Not Verified" 
-                            size="small" 
-                            color="warning" 
-                            variant="outlined"
-                          />
-                        )}
-                      </Box>
-                    </Box>
-                  </Grid>
+                  <div className="mb-6">
+                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                      Account Type
+                    </p>
+                    <Badge 
+                      className={`gap-1.5 font-semibold ${
+                        user.role === 'admin' 
+                          ? 'bg-red-500 text-white hover:bg-red-600' 
+                          : 'bg-blue-500 text-white hover:bg-blue-600'
+                      }`}
+                    >
+                      {user.role === 'admin' ? (
+                        <>
+                          <ShieldCheck className="w-4 h-4" />
+                          Administrator
+                        </>
+                      ) : (
+                        <>
+                          <Building2 className="w-4 h-4" />
+                          Brand Account
+                        </>
+                      )}
+                    </Badge>
+                  </div>
 
-                  <Grid size={{ xs: 12, md: 6 }}>
-                    <Box sx={{ mb: 3 }}>
-                      <Typography variant="subtitle2" color="text.secondary" gutterBottom>
-                        Account Type
-                      </Typography>
-                      <Chip
-                        icon={user.role === 'admin' ? <AdminPanelSettings /> : <Business />}
-                        label={user.role === 'admin' ? 'Administrator' : 'Brand Account'}
-                        color={user.role === 'admin' ? 'error' : 'primary'}
-                        sx={{ fontWeight: 600 }}
-                      />
-                    </Box>
-                  </Grid>
+                  <div className="mb-6">
+                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                      Account Status
+                    </p>
+                    <Badge 
+                      className={`font-semibold ${
+                        user.is_active 
+                          ? 'bg-green-500 text-white hover:bg-green-600' 
+                          : 'bg-red-500 text-white hover:bg-red-600'
+                      }`}
+                    >
+                      {user.is_active ? 'Active' : 'Inactive'}
+                    </Badge>
+                  </div>
 
-                  <Grid size={{ xs: 12, md: 6 }}>
-                    <Box sx={{ mb: 3 }}>
-                      <Typography variant="subtitle2" color="text.secondary" gutterBottom>
-                        Account Status
-                      </Typography>
-                      <Chip
-                        label={user.is_active ? 'Active' : 'Inactive'}
-                        color={user.is_active ? 'success' : 'error'}
-                        sx={{ fontWeight: 600 }}
-                      />
-                    </Box>
-                  </Grid>
-
-                  <Grid size={{ xs: 12 }}>
-                    <Box sx={{ mb: 3 }}>
-                      <Typography variant="subtitle2" color="text.secondary" gutterBottom>
-                        Member Since
-                      </Typography>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                        <CalendarToday sx={{ fontSize: 18, color: 'text.secondary' }} />
-                        <Typography variant="body1" sx={{ fontWeight: 500 }}>
-                          {new Date(user.created_at).toLocaleDateString('en-US', {
-                            year: 'numeric',
-                            month: 'long',
-                            day: 'numeric'
-                          })}
-                        </Typography>
-                      </Box>
-                    </Box>
-                  </Grid>
-                </Grid>
+                  <div className="mb-6 md:col-span-2">
+                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                      Member Since
+                    </p>
+                    <div className="flex items-center gap-2">
+                      <Calendar className="w-4 h-4 text-gray-600 dark:text-gray-400" />
+                      <p className="text-base font-medium">
+                        {new Date(user.created_at).toLocaleDateString('en-US', {
+                          year: 'numeric',
+                          month: 'long',
+                          day: 'numeric'
+                        })}
+                      </p>
+                    </div>
+                  </div>
+                </div>
 
                 {isEditing && (
-                  <Alert severity="info" sx={{ mt: 3 }}>
-                    Changes will be saved to your account. Some changes may require email verification.
+                  <Alert className="mt-6 bg-blue-50 border-blue-200">
+                    <AlertDescription className="text-blue-800">
+                      Changes will be saved to your account. Some changes may require email verification.
+                    </AlertDescription>
                   </Alert>
                 )}
               </CardContent>
             </Card>
-          </Grid>
+          </div>
 
           {/* Sidebar */}
-          <Grid size={{ xs: 12, lg: 4 }}>
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+          <div className="lg:col-span-4">
+            <div className="flex flex-col gap-6">
               {/* Profile Photo Card */}
-              <Card
-                sx={{
-                  borderRadius: 3,
-                  border: '1px solid',
-                  borderColor: 'divider',
-                  textAlign: 'center',
-                }}
-              >
-                <CardContent sx={{ p: 4 }}>
-                  <Box sx={{ position: 'relative', display: 'inline-block', mb: 3 }}>
-                    <Avatar
-                      sx={{ 
-                        width: 120, 
-                        height: 120, 
-                        mx: 'auto',
-                        fontSize: '3rem',
-                        border: '4px solid',
-                        borderColor: 'primary.main',
-                      }}
-                      src={user.profile_image}
-                    >
-                      {user.full_name.charAt(0).toUpperCase()}
-                    </Avatar>
-                    <IconButton
-                      onClick={handleUploadPhoto}
-                      sx={{
-                        position: 'absolute',
-                        bottom: 0,
-                        right: 0,
-                        backgroundColor: 'primary.main',
+              <Card className="rounded-3xl border text-center">
+                <CardContent className="p-8">
+                  <div className="relative inline-block mb-6">
+                    <div 
+                      className="w-32 h-32 rounded-full mx-auto flex items-center justify-center text-5xl font-bold border-4"
+                      style={{
+                        borderColor: '#1976d2',
+                        background: user.profile_image 
+                          ? `url(${user.profile_image}) center/cover` 
+                          : 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
                         color: 'white',
-                        '&:hover': {
-                          backgroundColor: 'primary.dark',
-                        },
                       }}
-                      size="small"
                     >
-                      <PhotoCamera fontSize="small" />
-                    </IconButton>
-                  </Box>
-                  <Typography variant="h5" gutterBottom sx={{ fontWeight: 600 }}>
+                      {!user.profile_image && user.full_name.charAt(0).toUpperCase()}
+                    </div>
+                    <button
+                      onClick={handleUploadPhoto}
+                      className="absolute bottom-0 right-0 w-10 h-10 rounded-full flex items-center justify-center text-white transition-colors"
+                      style={{
+                        backgroundColor: '#1976d2',
+                      }}
+                      onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#1565c0'}
+                      onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#1976d2'}
+                    >
+                      <Camera className="w-4 h-4" />
+                    </button>
+                  </div>
+                  <h3 className="text-2xl font-semibold mb-2">
                     {user.full_name}
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary" sx={{ textTransform: 'capitalize', mb: 2 }}>
+                  </h3>
+                  <p className="text-sm text-gray-600 dark:text-gray-400 capitalize mb-4">
                     {user.role}
-                  </Typography>
+                  </p>
                   <Button
-                    variant="outlined"
-                    fullWidth
-                    startIcon={<PhotoCamera />}
+                    variant="outline"
+                    className="w-full gap-2 rounded-xl"
                     onClick={handleUploadPhoto}
-                    sx={{ borderRadius: 2 }}
                   >
+                    <Camera className="w-4 h-4" />
                     Change Photo
                   </Button>
                 </CardContent>
               </Card>
 
               {/* Quick Stats Card */}
-              <Card
-                sx={{
-                  borderRadius: 3,
-                  border: '1px solid',
-                  borderColor: 'divider',
-                }}
-              >
-                <CardContent sx={{ p: 4 }}>
-                  <Typography variant="h5" gutterBottom sx={{ fontWeight: 600, mb: 3 }}>
+              <Card className="rounded-3xl border">
+                <CardContent className="p-8">
+                  <h3 className="text-xl font-semibold mb-6">
                     Quick Stats
-                  </Typography>
-                  <List disablePadding>
+                  </h3>
+                  <div className="space-y-4">
                     {user.role === 'brand' ? (
                       <>
-                        <ListItem disablePadding sx={{ mb: 2 }}>
-                          <Campaign sx={{ mr: 2, color: 'primary.main' }} />
-                          <ListItemText
-                            primary="Campaigns Created"
-                            secondary="0"
-                            secondaryTypographyProps={{
-                              sx: { fontWeight: 600, fontSize: '1.1rem', color: 'text.primary' }
-                            }}
-                          />
-                        </ListItem>
-                        <Divider sx={{ my: 2 }} />
-                        <ListItem disablePadding sx={{ mb: 2 }}>
-                          <People sx={{ mr: 2, color: 'success.main' }} />
-                          <ListItemText
-                            primary="Influencers Contacted"
-                            secondary="0"
-                            secondaryTypographyProps={{
-                              sx: { fontWeight: 600, fontSize: '1.1rem', color: 'text.primary' }
-                            }}
-                          />
-                        </ListItem>
-                        <Divider sx={{ my: 2 }} />
-                        <ListItem disablePadding>
-                          <TrendingUp sx={{ mr: 2, color: 'info.main' }} />
-                          <ListItemText
-                            primary="Total Reach"
-                            secondary="0"
-                            secondaryTypographyProps={{
-                              sx: { fontWeight: 600, fontSize: '1.1rem', color: 'text.primary' }
-                            }}
-                          />
-                        </ListItem>
+                        <div className="flex items-start gap-3 pb-4 border-b">
+                          <Megaphone className="w-5 h-5 text-blue-600 mt-1" />
+                          <div className="flex-1">
+                            <p className="text-sm text-gray-600 dark:text-gray-400">
+                              Campaigns Created
+                            </p>
+                            <p className="text-xl font-semibold">
+                              0
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex items-start gap-3 pb-4 border-b">
+                          <Users className="w-5 h-5 text-green-600 mt-1" />
+                          <div className="flex-1">
+                            <p className="text-sm text-gray-600 dark:text-gray-400">
+                              Influencers Contacted
+                            </p>
+                            <p className="text-xl font-semibold">
+                              0
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex items-start gap-3">
+                          <TrendingUp className="w-5 h-5 text-cyan-600 mt-1" />
+                          <div className="flex-1">
+                            <p className="text-sm text-gray-600 dark:text-gray-400">
+                              Total Reach
+                            </p>
+                            <p className="text-xl font-semibold">
+                              0
+                            </p>
+                          </div>
+                        </div>
                       </>
                     ) : (
                       <>
-                        <ListItem disablePadding sx={{ mb: 2 }}>
-                          <People sx={{ mr: 2, color: 'primary.main' }} />
-                          <ListItemText
-                            primary="Users Managed"
-                            secondary="0"
-                            secondaryTypographyProps={{
-                              sx: { fontWeight: 600, fontSize: '1.1rem', color: 'text.primary' }
-                            }}
-                          />
-                        </ListItem>
-                        <Divider sx={{ my: 2 }} />
-                        <ListItem disablePadding>
-                          <Analytics sx={{ mr: 2, color: 'success.main' }} />
-                          <ListItemText
-                            primary="System Uptime"
-                            secondary="100%"
-                            secondaryTypographyProps={{
-                              sx: { fontWeight: 600, fontSize: '1.1rem', color: 'text.primary' }
-                            }}
-                          />
-                        </ListItem>
+                        <div className="flex items-start gap-3 pb-4 border-b">
+                          <Users className="w-5 h-5 text-blue-600 mt-1" />
+                          <div className="flex-1">
+                            <p className="text-sm text-gray-600 dark:text-gray-400">
+                              Users Managed
+                            </p>
+                            <p className="text-xl font-semibold">
+                              0
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex items-start gap-3">
+                          <BarChart3 className="w-5 h-5 text-green-600 mt-1" />
+                          <div className="flex-1">
+                            <p className="text-sm text-gray-600 dark:text-gray-400">
+                              System Uptime
+                            </p>
+                            <p className="text-xl font-semibold">
+                              100%
+                            </p>
+                          </div>
+                        </div>
                       </>
                     )}
-                  </List>
+                  </div>
                 </CardContent>
               </Card>
-            </Box>
-          </Grid>
-        </Grid>
-      </Container>
-    </Box>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 };

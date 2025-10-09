@@ -6,6 +6,7 @@ from app.config import settings
 from psycopg_pool import ConnectionPool
 from app.models.user import User
 from app.models.payment import Payment, Subscription
+from app.models.channel import Channel, ChannelSummary, ChannelPrediction
 
 logger = logging.getLogger(__name__)
 
@@ -28,14 +29,22 @@ class Database:
             # Initialize Beanie with all document models
             await init_beanie(
                 database=cls.client[settings.database_name],
-                document_models=[User, Payment, Subscription]
+                document_models=[User, Payment, Subscription, Channel, ChannelSummary, ChannelPrediction]
             )
             logger.info("Beanie initialized successfully")
             
             # Initialize Postgres pool if DSN provided
             postgres_dsn = settings.effective_postgres_dsn
             if postgres_dsn:
-                cls.pg_pool = ConnectionPool(postgres_dsn, max_size=5)
+                cls.pg_pool = ConnectionPool(
+                    postgres_dsn,
+                    min_size=1,
+                    max_size=10,
+                    max_idle=300,  # Close connections idle for 5 minutes
+                    max_lifetime=1800,  # Recycle connections after 30 minutes
+                    timeout=30,  # Connection acquisition timeout
+                    check=ConnectionPool.check_connection,  # Check connection health
+                )
                 logger.info("Postgres connection pool initialized")
             else:
                 logger.warning("POSTGRES_DSN not set; Postgres features disabled")

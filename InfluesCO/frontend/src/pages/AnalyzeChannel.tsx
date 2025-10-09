@@ -1,702 +1,458 @@
 import React, { useState } from 'react';
-import {
-  Box,
-  Container,
-  Typography,
-  TextField,
-  Button,
-  Card,
-  CardContent,
-  Chip,
-  Grid,
-  Avatar,
-  Paper,
-  LinearProgress,
-  Divider,
-} from '@mui/material';
-import {
-  Analytics,
-  Share,
-  ThumbUp,
-  Chat,
-  YouTube,
-  Instagram,
-  Twitter,
-  PlayArrow,
-} from '@mui/icons-material';
+import { 
+  BarChart3, 
+  Download, 
+  X, 
+  FileText, 
+  Loader2 
+} from 'lucide-react';
 import { useThemeContext } from '../contexts/ThemeContext';
+import { Button } from '../components/ui/button';
+import { Input } from '../components/ui/input';
+import { Card, CardContent } from '../components/ui/card';
+import { Alert, AlertDescription } from '../components/ui/alert';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '../components/ui/dialog';
+import { channelService } from '../services/channelService';
+import type { 
+  ChannelAnalysisResponse, 
+  LookalikeChannelsResponse, 
+  BasicChannelInfo 
+} from '../services/channelService';
+import { ChannelBasicInfo } from '../components/ChannelBasicInfo';
+import { PredictionCharts } from '../components/PredictionCharts';
+import { TopicWordCloud } from '../components/TopicWordCloud';
+import { BrandingKeywords } from '../components/BrandingKeywords';
+import { LookalikeChannels } from '../components/LookalikeChannels';
+import toast from 'react-hot-toast';
 
 export const AnalyzeChannel: React.FC = () => {
   const { theme: themeMode } = useThemeContext();
-  const [channelUrl, setChannelUrl] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchResults, setSearchResults] = useState<BasicChannelInfo[]>([]);
+  const [selectedChannel, setSelectedChannel] = useState<BasicChannelInfo | null>(null);
+  const [analysisData, setAnalysisData] = useState<ChannelAnalysisResponse | null>(null);
+  const [lookalikeData, setLookalikeData] = useState<LookalikeChannelsResponse | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [downloadDialogOpen, setDownloadDialogOpen] = useState(false);
 
-  const handleAnalyze = () => {
-    // TODO: Implement channel analysis logic
-    console.log('Analyzing channel:', channelUrl);
+  // Helper function to filter out current channel from lookalike results
+  const filterCurrentChannelFromLookalikes = (
+    lookalikeResponse: LookalikeChannelsResponse, 
+    currentChannelId: string
+  ): LookalikeChannelsResponse => {
+    return {
+      ...lookalikeResponse,
+      channels: lookalikeResponse.channels.filter(
+        channel => channel.channel_id !== currentChannelId
+      )
+    };
+  };
+
+  const analyzeChannel = async (channelInfo: BasicChannelInfo) => {
+    try {
+      setSelectedChannel(channelInfo);
+      
+      // Get full analysis data
+      const analysis = await channelService.getChannelAnalysis(channelInfo.channel_id);
+      console.log('Analysis data received:', analysis);
+      setAnalysisData(analysis);
+
+      // Get lookalike channels if cluster_id is available
+      if (channelInfo.cluster_id) {
+        const lookalike = await channelService.getLookalikeChannels(
+          channelInfo.cluster_id
+        );
+        console.log('Lookalike data received:', lookalike);
+        
+        // Filter out current channel from lookalike results
+        const filteredLookalike = filterCurrentChannelFromLookalikes(lookalike, channelInfo.channel_id);
+        setLookalikeData(filteredLookalike);
+      } else {
+        console.log('No cluster_id available for lookalike channels');
+      }
+
+      toast.success('Channel analysis completed successfully!');
+      setError(null); // Clear any previous errors
+      
+    } catch (error) {
+      console.error('Analysis error:', error);
+      setError('Failed to analyze channel. Please try again.');
+      toast.error('Analysis failed. Please try again.');
+      throw error;
+    }
+  };
+
+  const handleAnalyzeChannel = async () => {
+    if (!searchQuery.trim()) {
+      toast.error('Please enter a channel name or URL');
+      return;
+    }
+
+    setLoading(true);
+    setError(null);
+    setAnalysisData(null);
+    setLookalikeData(null);
+
+    try {
+      // Check if it's a URL first
+      const channelId = channelService.extractChannelIdFromUrl(searchQuery);
+      
+      if (channelId) {
+        // Direct channel ID/URL - get basic info first, then analyze
+        const channelInfo = await channelService.getBasicChannelInfo(channelId);
+        await analyzeChannel(channelInfo);
+      } else {
+        // Channel name - use the new single endpoint
+        const analysis = await channelService.analyzeChannelByName(searchQuery);
+        console.log('Analysis data received:', analysis);
+        setAnalysisData(analysis);
+        
+        // Get lookalike channels if cluster_id is available
+        if (analysis.basic_details.cluster_id) {
+          const lookalike = await channelService.getLookalikeChannels(
+            analysis.basic_details.cluster_id
+          );
+          console.log('Lookalike data received:', lookalike);
+          
+          // Filter out current channel from lookalike results
+          const filteredLookalike = filterCurrentChannelFromLookalikes(lookalike, analysis.basic_details.channel_id);
+          setLookalikeData(filteredLookalike);
+        } else {
+          console.log('No cluster_id available for lookalike channels');
+        }
+
+        toast.success('Channel analysis completed successfully!');
+        setError(null);
+      }
+      
+    } catch (error) {
+      console.error('Search and analyze error:', error);
+      setError('Failed to find or analyze channel. Please try again.');
+      toast.error('Failed to find or analyze channel. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleChannelSelect = async (channelInfo: BasicChannelInfo) => {
+    setSelectedChannel(channelInfo);
+    setSearchResults([]);
+    setLoading(true);
+    await analyzeChannel(channelInfo);
+    setLoading(false);
+  };
+
+  const handleLookalikeChannelClick = (channelId: string) => {
+    const channel = lookalikeData?.channels.find(c => c.channel_id === channelId);
+    if (channel && lookalikeData) {
+      const basicInfo: BasicChannelInfo = {
+        channel_id: channel.channel_id,
+        title: channel.channel_name,
+        subscriber_count: channel.subscriber_count.toString(),
+        cluster_id: lookalikeData.cluster_id,
+        found_in_channels: true,
+        found_in_summaries: true,
+      };
+      handleChannelSelect(basicInfo);
+    }
+  };
+
+  const handleDownloadReport = () => {
+    setDownloadDialogOpen(true);
+  };
+
+  const generatePDFReport = () => {
+    toast.success('PDF download will be implemented with jsPDF library');
+    setDownloadDialogOpen(false);
   };
 
   return (
-    <Box sx={{ 
-      minHeight: '100vh',
-      position: 'relative',
-      overflow: 'hidden',
-      '&::before': {
-        content: '""',
-        position: 'absolute',
-        top: '10%',
-        right: '5%',
-        width: '40%',
-        height: '60%',
-        background: themeMode === 'dark'
-          ? 'radial-gradient(circle, rgba(91, 141, 239, 0.08) 0%, rgba(91, 141, 239, 0) 70%)'
-          : 'radial-gradient(circle, rgba(0, 98, 255, 0.04) 0%, rgba(0, 98, 255, 0) 70%)',
-        zIndex: 0,
-        pointerEvents: 'none',
-      }
-    }}>
-      <Container maxWidth="lg" sx={{ py: 8, position: 'relative', zIndex: 1 }}>
-      {/* Header Section */}
-        <Box sx={{ mb: 6, animation: 'fadeIn 0.8s ease-out' }}>
-          <Typography
-            variant="h2"
-            component="h1"
-            gutterBottom
-            sx={{
-              fontWeight: 'bold',
-              fontSize: { xs: '2.5rem', md: '3.5rem' },
-              mb: 3,
-            }}
-          >
-          Analyze Channel
-          </Typography>
-          <Typography
-            variant="h6"
-            color="text.secondary"
-            sx={{
-              maxWidth: 600,
-              lineHeight: 1.6,
-              animation: 'fadeIn 0.8s ease-out 0.2s both',
-            }}
-          >
-          Get deep insights into influencer performance and audience demographics
-          </Typography>
-        </Box>
+    <div className="min-h-screen relative overflow-hidden">
+      {/* Background gradient */}
+      <div 
+        className="absolute top-[10%] right-[5%] w-[40%] h-[60%] pointer-events-none z-0"
+        style={{
+          background: themeMode === 'dark'
+            ? 'radial-gradient(circle, rgba(91, 141, 239, 0.08) 0%, rgba(91, 141, 239, 0) 70%)'
+            : 'radial-gradient(circle, rgba(0, 98, 255, 0.04) 0%, rgba(0, 98, 255, 0) 70%)',
+        }}
+      />
 
-      {/* Search Section */}
-        <Paper
-          elevation={themeMode === 'dark' ? 6 : 4}
-          sx={{
-            p: { xs: 4, md: 6 },
-            mb: 6,
-            borderRadius: 4,
+      <div className="container mx-auto px-4 py-8 relative z-10 max-w-7xl">
+        {/* Header Section */}
+        <div className="mb-6 animate-fadeIn">
+          <h1 className="text-4xl md:text-5xl font-bold mb-3">
+            Channel Analysis
+          </h1>
+          <p className="text-lg text-gray-600 dark:text-gray-400 max-w-2xl leading-relaxed">
+            Get deep insights into YouTube channel performance, growth predictions, and discover similar channels
+          </p>
+        </div>
+
+        {/* Search Section */}
+        <div
+          className="p-6 md:p-8 mb-6 rounded-3xl shadow-2xl animate-scaleIn"
+          style={{
             background: themeMode === 'dark'
               ? 'linear-gradient(145deg, #121432 0%, #1A1F45 100%)'
               : 'linear-gradient(145deg, #FFFFFF 0%, #F8FAFF 100%)',
-            border: '1px solid',
-            borderColor: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.15)' : 'rgba(0, 98, 255, 0.08)',
+            border: themeMode === 'dark' 
+              ? '1px solid rgba(91, 141, 239, 0.15)' 
+              : '1px solid rgba(0, 98, 255, 0.08)',
             boxShadow: themeMode === 'dark'
               ? '0 20px 40px rgba(0, 0, 0, 0.2)'
               : '0 20px 40px rgba(0, 98, 255, 0.1)',
-            animation: 'scaleIn 0.5s ease-out',
           }}
         >
-          <Typography variant="h5" gutterBottom sx={{ fontWeight: 600, mb: 4 }}>
-          Enter Channel URL or Username
-          </Typography>
+          <h2 className="text-2xl font-semibold mb-4">
+            Enter Channel Name & Analyze
+          </h2>
           
-          <Grid container spacing={2} sx={{ mb: 4 }}>
-            <Grid size={{ xs: 12, md: 9 }}>
-              <TextField
-                fullWidth
-              placeholder="Enter YouTube, Instagram, or Twitter URL/username..."
-                value={channelUrl}
-                onChange={(e) => setChannelUrl(e.target.value)}
-                sx={{
-                  '& .MuiOutlinedInput-root': {
-                    borderRadius: 2,
-                    transition: 'all 0.3s ease',
-                    '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-                      borderColor: themeMode === 'dark' ? 'primary.light' : 'primary.main',
-                      borderWidth: '2px',
-                    },
-                  }
-                }}
-              />
-            </Grid>
-            <Grid size={{ xs: 12, md: 3 }}>
+          <div className="flex flex-col md:flex-row gap-4 mb-4">
+            <div className="flex-1">
+              {searchResults.length > 1 ? (
+                <select
+                  className="w-full px-4 py-3 border rounded-xl bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  value={selectedChannel?.channel_id || ''}
+                  onChange={(e) => {
+                    const channel = searchResults.find(r => r.channel_id === e.target.value);
+                    setSelectedChannel(channel || null);
+                  }}
+                >
+                  <option value="">Select a channel from search results</option>
+                  {searchResults.map((option) => (
+                    <option key={option.channel_id} value={option.channel_id}>
+                      {option.title} ({channelService.formatNumber(parseInt(option.subscriber_count))} subscribers)
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <Input
+                  type="text"
+                  placeholder="Enter channel name (e.g., 'Sirasa TV') or YouTube URL and click Analyze"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onKeyPress={(e) => e.key === 'Enter' && handleAnalyzeChannel()}
+                  className="w-full px-4 py-3 text-base"
+                />
+              )}
+            </div>
+            <div>
               <Button
-                fullWidth
-                variant="contained"
-                size="large"
-                onClick={handleAnalyze}
-                startIcon={<Analytics />}
-                sx={{
-                  py: 2,
-                  textTransform: 'none',
-                  fontSize: '1.1rem',
-                  fontWeight: 600,
-                  borderRadius: 2,
+                size="lg"
+                onClick={selectedChannel && searchResults.length > 1 ? () => handleChannelSelect(selectedChannel) : handleAnalyzeChannel}
+                disabled={loading}
+                className="py-3 px-6 text-lg font-semibold"
+                style={{
                   background: themeMode === 'dark'
                     ? 'linear-gradient(135deg, #5B8DEF 0%, #6366F1 100%)'
                     : 'linear-gradient(135deg, #0062FF 0%, #6366F1 100%)',
                   boxShadow: themeMode === 'dark'
                     ? '0 8px 20px rgba(91, 141, 239, 0.3)'
                     : '0 8px 20px rgba(0, 98, 255, 0.2)',
-                  transition: 'all 0.3s ease',
-                  '&:hover': {
-                    transform: 'translateY(-2px)',
-                    boxShadow: themeMode === 'dark'
-                      ? '0 12px 28px rgba(91, 141, 239, 0.4)'
-                      : '0 12px 28px rgba(0, 98, 255, 0.3)',
-                  }
                 }}
               >
-                Analyze
+                {loading ? (
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                ) : (
+                  <>
+                    <BarChart3 className="w-5 h-5 mr-2" />
+                    Analyze Channel
+                  </>
+                )}
               </Button>
-            </Grid>
-          </Grid>
+            </div>
+          </div>
 
-          <Divider sx={{ mb: 3 }}>
-            <Typography variant="body2" color="text.secondary">
-              Supported Platforms
-            </Typography>
-          </Divider>
-
-          <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
-            <Chip
-              icon={<YouTube />}
-              label="YouTube"
-              variant="outlined"
-              sx={{
-                borderColor: themeMode === 'dark' ? 'error.light' : 'error.main',
-                color: themeMode === 'dark' ? 'error.light' : 'error.main',
-                '&:hover': {
-                  backgroundColor: themeMode === 'dark' ? 'rgba(244, 67, 54, 0.1)' : 'rgba(244, 67, 54, 0.05)',
-                }
-              }}
-            />
-            <Chip
-              icon={<Instagram />}
-              label="Instagram"
-              variant="outlined"
-              sx={{
-                borderColor: themeMode === 'dark' ? 'secondary.light' : 'secondary.main',
-                color: themeMode === 'dark' ? 'secondary.light' : 'secondary.main',
-                '&:hover': {
-                  backgroundColor: themeMode === 'dark' ? 'rgba(233, 30, 99, 0.1)' : 'rgba(233, 30, 99, 0.05)',
-                }
-              }}
-            />
-            <Chip
-              icon={<Twitter />}
-              label="Twitter"
-              variant="outlined"
-              sx={{
-                borderColor: themeMode === 'dark' ? 'info.light' : 'info.main',
-                color: themeMode === 'dark' ? 'info.light' : 'info.main',
-                '&:hover': {
-                  backgroundColor: themeMode === 'dark' ? 'rgba(33, 150, 243, 0.1)' : 'rgba(33, 150, 243, 0.05)',
-                }
-              }}
-            />
-          </Box>
-        </Paper>
-
-      {/* Sample Analysis Results */}
-        <Box sx={{ mb: 4 }}>
-          <Typography variant="h4" sx={{ fontWeight: 'bold', mb: 2 }}>
-          Sample Analysis Report
-          </Typography>
-          <Typography variant="body1" color="text.secondary">
-            Here's an example of the comprehensive insights you'll receive
-          </Typography>
-        </Box>
-
-        <Grid container spacing={4} sx={{ mb: 6 }}>
-        {/* Channel Overview */}
-          <Grid size={{ xs: 12, lg: 4 }}>
-            <Card
-              elevation={themeMode === 'dark' ? 4 : 2}
-              sx={{
-                height: '100%',
-                background: themeMode === 'dark'
-                  ? 'linear-gradient(145deg, #121432 0%, #1A1F45 100%)'
-                  : 'linear-gradient(145deg, #FFFFFF 0%, #F8FAFF 100%)',
-                border: '1px solid',
-                borderColor: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.15)' : 'rgba(0, 98, 255, 0.08)',
-                borderRadius: 3,
-                transition: 'all 0.3s ease',
-                '&:hover': {
-                  transform: 'translateY(-4px)',
-                  boxShadow: themeMode === 'dark'
-                    ? '0 20px 40px rgba(0, 0, 0, 0.3)'
-                    : '0 20px 40px rgba(0, 98, 255, 0.15)',
-                }
-              }}
-            >
-              <CardContent sx={{ p: 4 }}>
-                <Typography variant="h6" gutterBottom sx={{ fontWeight: 600, mb: 3 }}>
-            Channel Overview
-                </Typography>
-                
-                <Box sx={{ display: 'flex', alignItems: 'center', mb: 4 }}>
-                  <Avatar
-                    sx={{
-                      width: 64,
-                      height: 64,
-                      mr: 3,
-                      background: 'linear-gradient(135deg, #FF4444 0%, #FF6666 100%)',
-                    }}
+          {/* Search Results */}
+          {searchResults.length > 1 && (
+            <div className="mb-3">
+              <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                Found {searchResults.length} channels. Select one to analyze:
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                {searchResults.map((result) => (
+                  <Card 
+                    key={result.channel_id}
+                    className="cursor-pointer transition-all hover:-translate-y-1 hover:shadow-lg"
+                    onClick={() => handleChannelSelect(result)}
                   >
-                    <YouTube />
-                  </Avatar>
-                  <Box>
-                    <Typography variant="h6" sx={{ fontWeight: 600 }}>
-                Sample Channel
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-                      @samplechannel
-                    </Typography>
-                    <Chip
-                      label="YouTube"
-                      size="small"
-                      sx={{
-                        bgcolor: themeMode === 'dark' ? 'error.dark' : 'error.light',
-                        color: themeMode === 'dark' ? 'error.light' : 'error.dark',
-                        fontSize: '0.75rem',
-                      }}
-                    />
-                  </Box>
-                </Box>
+                    <CardContent className="p-4">
+                      <p className="font-semibold text-sm mb-1">
+                        {result.title}
+                      </p>
+                      <p className="text-xs text-gray-600 dark:text-gray-400">
+                        {channelService.formatNumber(parseInt(result.subscriber_count))} subscribers
+                      </p>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            </div>
+          )}
 
-                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-                  <Box>
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-                      <Typography variant="body2" color="text.secondary">
-                        Subscribers
-                      </Typography>
-                      <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                        542K
-                      </Typography>
-                    </Box>
-                    <LinearProgress
-                      variant="determinate"
-                      value={75}
-                      sx={{
-                        height: 8,
-                        borderRadius: 4,
-                        bgcolor: themeMode === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)',
-                        '& .MuiLinearProgress-bar': {
-                          borderRadius: 4,
-                          bgcolor: 'primary.main',
-                        }
-                      }}
-                    />
-                  </Box>
-                  
-                  <Box>
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-                      <Typography variant="body2" color="text.secondary">
-                        Avg. Views
-                      </Typography>
-                      <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                        125K
-                      </Typography>
-                    </Box>
-                    <LinearProgress
-                      variant="determinate"
-                      value={60}
-                      sx={{
-                        height: 8,
-                        borderRadius: 4,
-                        bgcolor: themeMode === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)',
-                        '& .MuiLinearProgress-bar': {
-                          borderRadius: 4,
-                          bgcolor: 'success.main',
-                        }
-                      }}
-                    />
-                  </Box>
-                  
-                  <Box>
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-                      <Typography variant="body2" color="text.secondary">
-                        Engagement Rate
-                      </Typography>
-                      <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                        4.2%
-                      </Typography>
-                    </Box>
-                    <LinearProgress
-                      variant="determinate"
-                      value={84}
-                      sx={{
-                        height: 8,
-                        borderRadius: 4,
-                        bgcolor: themeMode === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)',
-                        '& .MuiLinearProgress-bar': {
-                          borderRadius: 4,
-                          bgcolor: 'warning.main',
-                        }
-                      }}
-                    />
-                  </Box>
-                </Box>
-              </CardContent>
-            </Card>
-          </Grid>
+          <p className="text-sm text-gray-600 dark:text-gray-400 italic">
+            Try searching for: "Sirasa TV", "TV Derana", "Lakai Sikai", "IRAJ", or "Sinhala Tech Show"
+          </p>
+        </div>
 
-        {/* Performance Metrics */}
-          <Grid size={{ xs: 12, lg: 8 }}>
-            <Card
-              elevation={themeMode === 'dark' ? 4 : 2}
-              sx={{
-                height: '100%',
-                background: themeMode === 'dark'
-                  ? 'linear-gradient(145deg, #121432 0%, #1A1F45 100%)'
-                  : 'linear-gradient(145deg, #FFFFFF 0%, #F8FAFF 100%)',
-                border: '1px solid',
-                borderColor: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.15)' : 'rgba(0, 98, 255, 0.08)',
-                borderRadius: 3,
-                transition: 'all 0.3s ease',
-                '&:hover': {
-                  transform: 'translateY(-4px)',
-                  boxShadow: themeMode === 'dark'
-                    ? '0 20px 40px rgba(0, 0, 0, 0.3)'
-                    : '0 20px 40px rgba(0, 98, 255, 0.15)',
-                }
-              }}
-            >
-              <CardContent sx={{ p: 4 }}>
-                <Typography variant="h6" gutterBottom sx={{ fontWeight: 600, mb: 4 }}>
-            Performance Metrics
-                </Typography>
-                
-                <Grid container spacing={3} sx={{ mb: 4 }}>
-                  <Grid size={{ xs: 6, md: 3 }}>
-                    <Paper
-                      elevation={0}
-                      sx={{
-                        p: 3,
-                        textAlign: 'center',
-                        background: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.1)' : 'rgba(0, 98, 255, 0.05)',
-                        border: '1px solid',
-                        borderColor: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.2)' : 'rgba(0, 98, 255, 0.1)',
-                        borderRadius: 2,
+        {/* Error Message */}
+        {error && (
+          <Alert variant="destructive" className="mb-4">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        )}
+
+        {/* Loading State */}
+        {loading && (
+          <div className="flex justify-center py-8">
+            <div className="text-center">
+              <Loader2 className="w-14 h-14 animate-spin mx-auto mb-2 text-blue-600" />
+              <p className="text-lg text-gray-600 dark:text-gray-400">
+                Analyzing channel data...
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* Analysis Results */}
+        {analysisData && !loading && (
+          <div className="animate-fadeIn">
+            {/* Header with Download Button */}
+            <div className="flex justify-between items-center mb-4">
+              <h2 className="text-3xl font-bold">
+                Analysis Report
+              </h2>
+              <Button
+                variant="outline"
+                onClick={handleDownloadReport}
+                className="font-semibold"
+              >
+                <Download className="w-4 h-4 mr-2" />
+                Download Report
+              </Button>
+            </div>
+
+            {/* Analysis Content in Flexible Layout */}
+            <div className="flex flex-col gap-6">
+              {/* Basic Info and Predictions Row */}
+              <div className="flex flex-col lg:flex-row gap-6">
+                <div className="flex-1 lg:w-1/3">
+                  <ChannelBasicInfo 
+                    channelData={analysisData.basic_details} 
+                    themeMode={themeMode}
+                  />
+                </div>
+                <div className="flex-1 lg:w-2/3">
+                  {analysisData.predictions ? (
+                    <PredictionCharts
+                      predictions={analysisData.predictions}
+                      currentSubscribers={analysisData.basic_details.subscriber_count}
+                      currentViews={analysisData.basic_details.total_view_count}
+                      themeMode={themeMode}
+                    />
+                  ) : (
+                    <Card
+                      className="rounded-2xl"
+                      style={{
+                        background: themeMode === 'dark'
+                          ? 'linear-gradient(145deg, #121432 0%, #1A1F45 100%)'
+                          : 'linear-gradient(145deg, #FFFFFF 0%, #F8FAFF 100%)',
+                        border: themeMode === 'dark' 
+                          ? '1px solid rgba(91, 141, 239, 0.15)' 
+                          : '1px solid rgba(0, 98, 255, 0.08)',
                       }}
                     >
-                      <Typography variant="h4" sx={{ fontWeight: 'bold', mb: 1, color: 'primary.main' }}>
-                        2.1M
-                      </Typography>
-                      <Typography variant="body2" color="text.secondary">
-                        Total Views
-                      </Typography>
-                    </Paper>
-                  </Grid>
-                  <Grid size={{ xs: 6, md: 3 }}>
-                    <Paper
-                      elevation={0}
-                      sx={{
-                        p: 3,
-                        textAlign: 'center',
-                        background: themeMode === 'dark' ? 'rgba(76, 175, 80, 0.1)' : 'rgba(76, 175, 80, 0.05)',
-                        border: '1px solid',
-                        borderColor: themeMode === 'dark' ? 'rgba(76, 175, 80, 0.2)' : 'rgba(76, 175, 80, 0.1)',
-                        borderRadius: 2,
-                      }}
-                    >
-                      <Typography variant="h4" sx={{ fontWeight: 'bold', mb: 1, color: 'success.main' }}>
-                        87K
-                      </Typography>
-                      <Typography variant="body2" color="text.secondary">
-                        Total Likes
-                      </Typography>
-                    </Paper>
-                  </Grid>
-                  <Grid size={{ xs: 6, md: 3 }}>
-                    <Paper
-                      elevation={0}
-                      sx={{
-                        p: 3,
-                        textAlign: 'center',
-                        background: themeMode === 'dark' ? 'rgba(156, 39, 176, 0.1)' : 'rgba(156, 39, 176, 0.05)',
-                        border: '1px solid',
-                        borderColor: themeMode === 'dark' ? 'rgba(156, 39, 176, 0.2)' : 'rgba(156, 39, 176, 0.1)',
-                        borderRadius: 2,
-                      }}
-                    >
-                      <Typography variant="h4" sx={{ fontWeight: 'bold', mb: 1, color: 'secondary.main' }}>
-                        12K
-                      </Typography>
-                      <Typography variant="body2" color="text.secondary">
-                        Total Shares
-                      </Typography>
-                    </Paper>
-                  </Grid>
-                  <Grid size={{ xs: 6, md: 3 }}>
-                    <Paper
-                      elevation={0}
-                      sx={{
-                        p: 3,
-                        textAlign: 'center',
-                        background: themeMode === 'dark' ? 'rgba(255, 152, 0, 0.1)' : 'rgba(255, 152, 0, 0.05)',
-                        border: '1px solid',
-                        borderColor: themeMode === 'dark' ? 'rgba(255, 152, 0, 0.2)' : 'rgba(255, 152, 0, 0.1)',
-                        borderRadius: 2,
-                      }}
-                    >
-                      <Typography variant="h4" sx={{ fontWeight: 'bold', mb: 1, color: 'warning.main' }}>
-                        +15%
-                      </Typography>
-                      <Typography variant="body2" color="text.secondary">
-                        Growth Rate
-                      </Typography>
-                    </Paper>
-                  </Grid>
-                </Grid>
+                      <CardContent className="p-8 text-center">
+                        <p className="text-lg text-gray-600 dark:text-gray-400">
+                          No prediction data available for this channel
+                        </p>
+                      </CardContent>
+                    </Card>
+                  )}
+                </div>
+              </div>
 
-                <Divider sx={{ my: 4 }} />
+              {/* Topics and Keywords Row */}
+              <div className="flex flex-col md:flex-row gap-6">
+                <div className="flex-1">
+                  <TopicWordCloud 
+                    topics={analysisData.topic_categories} 
+                    themeMode={themeMode}
+                  />
+                </div>
+                <div className="flex-1">
+                  <BrandingKeywords 
+                    keywords={analysisData.branding_keywords} 
+                    themeMode={themeMode}
+                  />
+                </div>
+              </div>
 
-                <Typography variant="h6" gutterBottom sx={{ fontWeight: 600, mb: 3 }}>
-            Audience Demographics
-                </Typography>
-                
-                <Grid container spacing={4}>
-                  <Grid size={{ xs: 12, md: 6 }}>
-                    <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 2, fontWeight: 600 }}>
-                      Top Countries
-                    </Typography>
-                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <Typography variant="body2">United States</Typography>
-                        <Box sx={{ display: 'flex', alignItems: 'center', minWidth: 100 }}>
-                          <LinearProgress
-                            variant="determinate"
-                            value={45}
-                            sx={{
-                              flexGrow: 1,
-                              height: 8,
-                              borderRadius: 4,
-                              mr: 2,
-                              bgcolor: themeMode === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)',
-                              '& .MuiLinearProgress-bar': {
-                                borderRadius: 4,
-                                bgcolor: 'primary.main',
-                              }
-                            }}
-                          />
-                          <Typography variant="body2" sx={{ fontWeight: 600, minWidth: 30 }}>
-                            45%
-                          </Typography>
-                        </Box>
-                      </Box>
-                      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <Typography variant="body2">United Kingdom</Typography>
-                        <Box sx={{ display: 'flex', alignItems: 'center', minWidth: 100 }}>
-                          <LinearProgress
-                            variant="determinate"
-                            value={22}
-                            sx={{
-                              flexGrow: 1,
-                              height: 8,
-                              borderRadius: 4,
-                              mr: 2,
-                              bgcolor: themeMode === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)',
-                              '& .MuiLinearProgress-bar': {
-                                borderRadius: 4,
-                                bgcolor: 'success.main',
-                              }
-                            }}
-                          />
-                          <Typography variant="body2" sx={{ fontWeight: 600, minWidth: 30 }}>
-                            22%
-                          </Typography>
-                        </Box>
-                      </Box>
-                      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <Typography variant="body2">Canada</Typography>
-                        <Box sx={{ display: 'flex', alignItems: 'center', minWidth: 100 }}>
-                          <LinearProgress
-                            variant="determinate"
-                            value={18}
-                            sx={{
-                              flexGrow: 1,
-                              height: 8,
-                              borderRadius: 4,
-                              mr: 2,
-                              bgcolor: themeMode === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)',
-                              '& .MuiLinearProgress-bar': {
-                                borderRadius: 4,
-                                bgcolor: 'warning.main',
-                              }
-                            }}
-                          />
-                          <Typography variant="body2" sx={{ fontWeight: 600, minWidth: 30 }}>
-                            18%
-                          </Typography>
-                        </Box>
-                      </Box>
-                    </Box>
-                  </Grid>
-                  
-                  <Grid size={{ xs: 12, md: 6 }}>
-                    <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 2, fontWeight: 600 }}>
-                      Age Groups
-                    </Typography>
-                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <Typography variant="body2">25-34</Typography>
-                        <Box sx={{ display: 'flex', alignItems: 'center', minWidth: 100 }}>
-                          <LinearProgress
-                            variant="determinate"
-                            value={38}
-                            sx={{
-                              flexGrow: 1,
-                              height: 8,
-                              borderRadius: 4,
-                              mr: 2,
-                              bgcolor: themeMode === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)',
-                              '& .MuiLinearProgress-bar': {
-                                borderRadius: 4,
-                                bgcolor: 'primary.main',
-                              }
-                            }}
-                          />
-                          <Typography variant="body2" sx={{ fontWeight: 600, minWidth: 30 }}>
-                            38%
-                          </Typography>
-                        </Box>
-                      </Box>
-                      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <Typography variant="body2">18-24</Typography>
-                        <Box sx={{ display: 'flex', alignItems: 'center', minWidth: 100 }}>
-                          <LinearProgress
-                            variant="determinate"
-                            value={29}
-                            sx={{
-                              flexGrow: 1,
-                              height: 8,
-                              borderRadius: 4,
-                              mr: 2,
-                              bgcolor: themeMode === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)',
-                              '& .MuiLinearProgress-bar': {
-                                borderRadius: 4,
-                                bgcolor: 'success.main',
-                              }
-                            }}
-                          />
-                          <Typography variant="body2" sx={{ fontWeight: 600, minWidth: 30 }}>
-                            29%
-                          </Typography>
-                        </Box>
-                      </Box>
-                      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <Typography variant="body2">35-44</Typography>
-                        <Box sx={{ display: 'flex', alignItems: 'center', minWidth: 100 }}>
-                          <LinearProgress
-                            variant="determinate"
-                            value={21}
-                            sx={{
-                              flexGrow: 1,
-                              height: 8,
-                              borderRadius: 4,
-                              mr: 2,
-                              bgcolor: themeMode === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)',
-                              '& .MuiLinearProgress-bar': {
-                                borderRadius: 4,
-                                bgcolor: 'warning.main',
-                              }
-                            }}
-                          />
-                          <Typography variant="body2" sx={{ fontWeight: 600, minWidth: 30 }}>
-                            21%
-                          </Typography>
-                        </Box>
-                      </Box>
-                    </Box>
-                  </Grid>
-                </Grid>
-              </CardContent>
-            </Card>
-          </Grid>
-        </Grid>
+              {/* Lookalike Channels */}
+              {lookalikeData && (
+                <div>
+                  <LookalikeChannels 
+                    lookalikeData={lookalikeData} 
+                    themeMode={themeMode}
+                    onChannelClick={handleLookalikeChannelClick}
+                  />
+                </div>
+              )}
+            </div>
+          </div>
+        )}
 
-      {/* Recent Videos/Posts */}
-        <Box>
-          <Typography variant="h5" sx={{ fontWeight: 'bold', mb: 4 }}>
-          Recent Content Performance
-          </Typography>
-          <Grid container spacing={3}>
-          {[1, 2, 3, 4].map((item) => (
-              <Grid size={{ xs: 12, md: 6, lg: 3 }} key={item}>
-                <Card
-                  elevation={themeMode === 'dark' ? 4 : 2}
-                  sx={{
-                    height: '100%',
-                    background: themeMode === 'dark'
-                      ? 'linear-gradient(145deg, #121432 0%, #1A1F45 100%)'
-                      : 'linear-gradient(145deg, #FFFFFF 0%, #F8FAFF 100%)',
-                    border: '1px solid',
-                    borderColor: themeMode === 'dark' ? 'rgba(91, 141, 239, 0.15)' : 'rgba(0, 98, 255, 0.08)',
-                    borderRadius: 3,
-                    transition: 'all 0.3s ease',
-                    '&:hover': {
-                      transform: 'translateY(-4px)',
-                      boxShadow: themeMode === 'dark'
-                        ? '0 20px 40px rgba(0, 0, 0, 0.3)'
-                        : '0 20px 40px rgba(0, 98, 255, 0.15)',
-                    }
-                  }}
+        {/* Download Dialog */}
+        <Dialog
+          open={downloadDialogOpen}
+          onOpenChange={setDownloadDialogOpen}
+        >
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle className="flex justify-between items-center">
+                Download Analysis Report
+                <button 
+                  onClick={() => setDownloadDialogOpen(false)}
+                  className="hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full p-1"
                 >
-                  <CardContent sx={{ p: 3 }}>
-                    <Paper
-                      elevation={0}
-                      sx={{
-                        width: '100%',
-                        height: 96,
-                        mb: 2,
-                        borderRadius: 2,
-                        background: 'linear-gradient(135deg, #5B8DEF 0%, #9C27B0 100%)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                    >
-                      <PlayArrow sx={{ fontSize: 40, color: 'white' }} />
-                    </Paper>
-                    <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1, lineHeight: 1.3 }}>
-                Video Title {item}
-                    </Typography>
-                    <Typography variant="caption" color="text.secondary" sx={{ mb: 2, display: 'block' }}>
-                {Math.floor(Math.random() * 500 + 50)}K views • 2 days ago
-                    </Typography>
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                        <ThumbUp sx={{ fontSize: 14, color: 'success.main' }} />
-                        <Typography variant="caption" color="success.main" sx={{ fontWeight: 600 }}>
-                          {Math.floor(Math.random() * 20 + 5)}K
-                        </Typography>
-                      </Box>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                        <Chat sx={{ fontSize: 14, color: 'primary.main' }} />
-                        <Typography variant="caption" color="primary.main" sx={{ fontWeight: 600 }}>
-                          {Math.floor(Math.random() * 1000 + 100)}
-                        </Typography>
-                      </Box>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                        <Share sx={{ fontSize: 14, color: 'secondary.main' }} />
-                        <Typography variant="caption" color="secondary.main" sx={{ fontWeight: 600 }}>
-                          {Math.floor(Math.random() * 500 + 50)}
-                        </Typography>
-                      </Box>
-                    </Box>
-                  </CardContent>
-                </Card>
-              </Grid>
-            ))}
-          </Grid>
-        </Box>
-      </Container>
-    </Box>
+                  <X className="w-4 h-4" />
+                </button>
+              </DialogTitle>
+            </DialogHeader>
+            <div className="py-4">
+              <p className="mb-4">
+                Choose the format for your channel analysis report:
+              </p>
+              <Button
+                variant="outline"
+                onClick={generatePDFReport}
+                className="w-full justify-start p-4 h-auto"
+              >
+                <FileText className="w-5 h-5 mr-3" />
+                <div className="text-left">
+                  <p className="font-semibold">PDF Report</p>
+                  <p className="text-sm text-gray-600 dark:text-gray-400">
+                    Complete analysis with charts and insights
+                  </p>
+                </div>
+              </Button>
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setDownloadDialogOpen(false)}>
+                Cancel
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </div>
+    </div>
   );
 };

@@ -285,7 +285,8 @@ async def main():
             continue
 
         # 4. Assign cluster ID
-        embedding_np = np.array([embedding]).astype(np.float64)
+        # Ensure embedding is properly shaped and typed for K-means prediction
+        embedding_np = np.array(embedding, dtype=np.float64).reshape(1, -1)
         cluster_id = kmeans_model.predict(embedding_np)[0]
         logger.info(f"Assigned cluster ID {cluster_id} to {channel_id}.")
 

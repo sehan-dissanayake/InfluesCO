@@ -143,7 +143,9 @@ class EmbeddingService:
         for attempt in range(self.max_retries):
             try:
                 result = await self.client.feature_extraction(text=text, model=self.model_name)
-                return result.tolist()
+                # Ensure the result is converted to float64 before returning
+                embedding_array = np.array(result, dtype=np.float64)
+                return embedding_array.tolist()
             except Exception as e:
                 logger.warning(f"Embedding attempt {attempt + 1} failed. Retrying... Error: {e}")
                 if attempt < self.max_retries - 1:
@@ -285,8 +287,14 @@ async def main():
             continue
 
         # 4. Assign cluster ID
+        # Debug: Check embedding type and convert properly
+        logger.info(f"Embedding type: {type(embedding)}, length: {len(embedding) if hasattr(embedding, '__len__') else 'N/A'}")
+        
         # Ensure embedding is properly shaped and typed for K-means prediction
+        # Convert to numpy array with explicit float64 dtype
         embedding_np = np.array(embedding, dtype=np.float64).reshape(1, -1)
+        logger.info(f"Converted embedding shape: {embedding_np.shape}, dtype: {embedding_np.dtype}")
+        
         cluster_id = kmeans_model.predict(embedding_np)[0]
         logger.info(f"Assigned cluster ID {cluster_id} to {channel_id}.")
 

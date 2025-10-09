@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { 
   BarChart3, 
   Download, 
@@ -33,6 +34,7 @@ import toast from 'react-hot-toast';
 
 export const AnalyzeChannel: React.FC = () => {
   const { theme: themeMode } = useThemeContext();
+  const [searchParams] = useSearchParams();
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<BasicChannelInfo[]>([]);
   const [selectedChannel, setSelectedChannel] = useState<BasicChannelInfo | null>(null);
@@ -41,6 +43,41 @@ export const AnalyzeChannel: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [downloadDialogOpen, setDownloadDialogOpen] = useState(false);
+
+  // Handle channelId from URL parameters
+  useEffect(() => {
+    const channelId = searchParams.get('channelId');
+    if (channelId) {
+      // Automatically analyze the channel when channelId is provided
+      handleChannelIdAnalysis(channelId);
+    }
+  }, [searchParams]);
+
+  // Helper function to analyze channel by ID from URL
+  const handleChannelIdAnalysis = async (channelId: string) => {
+    setLoading(true);
+    setError(null);
+    setAnalysisData(null);
+    setLookalikeData(null);
+    setSearchQuery(channelId);
+
+    try {
+      // Get basic channel info first
+      const channelInfo = await channelService.getBasicChannelInfo(channelId);
+      setSelectedChannel(channelInfo);
+      
+      // Then perform full analysis
+      await analyzeChannel(channelInfo);
+      
+      toast.success('Channel analysis completed successfully!');
+    } catch (error) {
+      console.error('Channel ID analysis error:', error);
+      setError('Failed to analyze channel. Please try again.');
+      toast.error('Failed to analyze channel. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   // Helper function to filter out current channel from lookalike results
   const filterCurrentChannelFromLookalikes = (

@@ -143,12 +143,21 @@ class ChannelService:
     @staticmethod
     async def get_lookalike_channels(cluster_id: int, exclude_channel_id: Optional[str] = None) -> LookalikeChannelsResponse:
         try:
-            # Find all channel summaries with the same cluster_id
-            query = ChannelSummary.cluster_id == cluster_id
-            if exclude_channel_id:
-                query = query & (ChannelSummary.channel_id != exclude_channel_id)
+            # Find all channel summaries with the same cluster_id using raw MongoDB query
+            # to avoid Pydantic validation issues with missing fields
+            from app.database import db
+            from app.config import settings
             
-            channel_summaries = await ChannelSummary.find(query).to_list()
+            collection = db.client[settings.database_name].channel_summaries
+            
+            # Build query
+            query = {"cluster_id": cluster_id}
+            if exclude_channel_id:
+                query["channel_id"] = {"$ne": exclude_channel_id}
+            
+            # Get channel summaries using raw MongoDB query
+            channel_summaries_cursor = collection.find(query)
+            channel_summaries = await channel_summaries_cursor.to_list(length=None)
             
             if not channel_summaries:
                 return LookalikeChannelsResponse(
@@ -160,16 +169,20 @@ class ChannelService:
             lookalike_channels = []
             
             # Get detailed information for each channel
-            for summary in channel_summaries:
+            for summary_doc in channel_summaries:
                 try:
-                    channel_data = await Channel.find_one(Channel.id == summary.channel_id)
+                    channel_id = summary_doc.get("channel_id")
+                    if not channel_id:
+                        continue
+                        
+                    channel_data = await Channel.find_one(Channel.id == channel_id)
                     if channel_data:
                         channel_info = channel_data.data.channel_info
                         statistics = channel_info.statistics
                         subscriber_count = int(statistics.subscriberCount)
                         
                         lookalike_channel = LookalikeChannelItem(
-                            channel_id=summary.channel_id,
+                            channel_id=channel_id,
                             channel_name=channel_info.snippet.title,
                             picture=channel_info.snippet.thumbnails.high.url,
                             subscriber_count=subscriber_count,
@@ -178,7 +191,7 @@ class ChannelService:
                         )
                         lookalike_channels.append(lookalike_channel)
                 except Exception as e:
-                    logger.warning(f"Failed to get data for channel {summary.channel_id}: {str(e)}")
+                    logger.warning(f"Failed to get data for channel {summary_doc.get('channel_id', 'unknown')}: {str(e)}")
                     continue
             
             # Sort by subscriber count (descending)

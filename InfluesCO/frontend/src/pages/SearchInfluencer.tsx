@@ -10,9 +10,14 @@ import {
   AlertCircle,
   Wand2,
   Loader2,
+  Bookmark,
+  Trash2,
+  RefreshCw,
 } from 'lucide-react';
 import { useThemeContext } from '../contexts/ThemeContext';
 import api from '../services/api';
+import { savedSearchService } from '../services/savedSearchService';
+import type { SavedSearch } from '../services/savedSearchService';
 import ProductDescriptionRefinement from '../components/ProductDescriptionRefinement';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -38,6 +43,13 @@ export const SearchInfluencer: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [items, setItems] = useState<Item[]>([]);
   const [showRefinement, setShowRefinement] = useState(false);
+  
+  // Saved searches state
+  const [savedSearches, setSavedSearches] = useState<SavedSearch[]>([]);
+  const [showSavedSearches, setShowSavedSearches] = useState(false);
+  const [loadingSavedSearches, setLoadingSavedSearches] = useState(false);
+  const [autoSaving, setAutoSaving] = useState(false);
+  const [lastSavedSearchId, setLastSavedSearchId] = useState<string | null>(null);
 
   const onSearch = async () => {
     if (query.trim().length < 20) return;
@@ -51,7 +63,14 @@ export const SearchInfluencer: React.FC = () => {
         top_k: 12,
         strategy: 'smoothed',
       });
-      setItems(res.data.items || []);
+      const searchResults = res.data.items || [];
+      setItems(searchResults);
+      
+      // Auto-save the search
+      await autoSaveSearch(searchResults, {
+        top_k: 12,
+        strategy: 'smoothed',
+      });
     } catch (e: any) {
       setError(e.response?.data?.detail || 'Search failed');
     } finally {
@@ -88,7 +107,14 @@ export const SearchInfluencer: React.FC = () => {
         top_k: 12,
         strategy: 'smoothed',
       });
-      setItems(res.data.items || []);
+      const searchResults = res.data.items || [];
+      setItems(searchResults);
+      
+      // Auto-save the search
+      await autoSaveSearch(searchResults, {
+        top_k: 12,
+        strategy: 'smoothed',
+      });
     } catch (e: any) {
       setError(e.response?.data?.detail || 'Search failed');
     } finally {
@@ -98,6 +124,75 @@ export const SearchInfluencer: React.FC = () => {
 
   const handleCancelRefinement = () => {
     setShowRefinement(false);
+  };
+
+  // Auto-save search function
+  const autoSaveSearch = async (searchResults: Item[], searchParams: any) => {
+    if (searchResults.length === 0) return;
+
+    setAutoSaving(true);
+    try {
+      // Generate a default name based on the search query
+      const defaultName = query.length > 50 
+        ? `${query.substring(0, 47)}...` 
+        : query;
+      
+      const savedSearch = await savedSearchService.saveSearch({
+        search_name: `Search: ${defaultName}`,
+        brand_description: query,
+        search_results: searchResults,
+        search_params: searchParams
+      });
+      
+      setLastSavedSearchId(savedSearch.id);
+      // Reload saved searches to show the new one
+      await loadSavedSearches();
+    } catch (e: any) {
+      console.error('Failed to auto-save search:', e);
+      // Don't show error to user for auto-save failures
+    } finally {
+      setAutoSaving(false);
+    }
+  };
+
+  // Saved searches functions
+  const loadSavedSearches = async () => {
+    setLoadingSavedSearches(true);
+    try {
+      const response = await savedSearchService.getSavedSearches();
+      setSavedSearches(response.searches);
+    } catch (e: any) {
+      setError(e.response?.data?.detail || 'Failed to load saved searches');
+    } finally {
+      setLoadingSavedSearches(false);
+    }
+  };
+
+  const handleLoadSavedSearch = async (savedSearch: SavedSearch) => {
+    setQuery(savedSearch.brand_description);
+    setItems(savedSearch.search_results);
+    setShowSavedSearches(false);
+    setError(null);
+    setLastSavedSearchId(savedSearch.id);
+  };
+
+  const handleDeleteSavedSearch = async (searchId: string) => {
+    try {
+      await savedSearchService.deleteSavedSearch(searchId);
+      await loadSavedSearches();
+    } catch (e: any) {
+      setError(e.response?.data?.detail || 'Failed to delete search');
+    }
+  };
+
+  const handleRerunSavedSearch = async (searchId: string) => {
+    try {
+      const response = await savedSearchService.rerunSavedSearch(searchId);
+      setItems(response.results);
+      await loadSavedSearches(); // Refresh the saved searches list
+    } catch (e: any) {
+      setError(e.response?.data?.detail || 'Failed to rerun search');
+    }
   };
 
   return (
@@ -195,6 +290,24 @@ export const SearchInfluencer: React.FC = () => {
                 <Wand2 className="w-5 h-5 mr-2" />
                 Refine with AI
               </Button>
+              
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setShowSavedSearches(true);
+                  loadSavedSearches();
+                }}
+                className="py-6 px-6 text-base font-semibold rounded-lg border-2 transition-all hover:-translate-y-0.5"
+                style={{
+                  borderColor: themeMode === 'dark' ? '#5B8DEF' : '#0062FF',
+                  color: themeMode === 'dark' ? '#5B8DEF' : '#0062FF',
+                }}
+                title="View your saved searches"
+              >
+                <Bookmark className="w-5 h-5 mr-2" />
+                Saved Searches
+              </Button>
+              
               <Button
                 className="flex-1 py-6 text-lg font-semibold rounded-lg transition-all hover:-translate-y-0.5"
                 onClick={onSearch}
@@ -289,16 +402,44 @@ export const SearchInfluencer: React.FC = () => {
               <h2 className="text-3xl md:text-4xl font-bold">
                 Recommended Influencers ({items.length})
               </h2>
-              <Badge
-                variant="outline"
-                className="text-sm"
-                style={{
-                  borderColor: themeMode === 'dark' ? '#5B8DEF' : '#0062FF',
-                  color: themeMode === 'dark' ? '#5B8DEF' : '#0062FF',
-                }}
-              >
-                Sorted by relevance
-              </Badge>
+              <div className="flex items-center gap-4">
+                <Badge
+                  variant="outline"
+                  className="text-sm"
+                  style={{
+                    borderColor: themeMode === 'dark' ? '#5B8DEF' : '#0062FF',
+                    color: themeMode === 'dark' ? '#5B8DEF' : '#0062FF',
+                  }}
+                >
+                  Sorted by relevance
+                </Badge>
+                
+                {autoSaving ? (
+                  <Badge
+                    variant="outline"
+                    className="text-sm"
+                    style={{
+                      borderColor: themeMode === 'dark' ? '#10B981' : '#059669',
+                      color: themeMode === 'dark' ? '#10B981' : '#059669',
+                    }}
+                  >
+                    <Loader2 className="w-3 h-3 mr-1 animate-spin" />
+                    Auto-saving...
+                  </Badge>
+                ) : lastSavedSearchId ? (
+                  <Badge
+                    variant="outline"
+                    className="text-sm"
+                    style={{
+                      borderColor: themeMode === 'dark' ? '#10B981' : '#059669',
+                      color: themeMode === 'dark' ? '#10B981' : '#059669',
+                    }}
+                  >
+                    <CheckCircle className="w-3 h-3 mr-1" />
+                    Auto-saved
+                  </Badge>
+                ) : null}
+              </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -481,6 +622,116 @@ export const SearchInfluencer: React.FC = () => {
             onAutoSearch={handleAutoSearch}
             onCancel={handleCancelRefinement}
           />
+        </SheetContent>
+      </Sheet>
+
+      {/* Saved Searches Sheet */}
+      <Sheet open={showSavedSearches} onOpenChange={setShowSavedSearches}>
+        <SheetContent
+          side="right"
+          className="w-[400px] sm:w-[540px] overflow-y-auto bg-background border-l"
+          style={{
+            backgroundColor: themeMode === 'dark' 
+              ? 'rgba(15, 15, 23, 0.95)' 
+              : 'rgba(255, 255, 255, 0.95)',
+            backdropFilter: 'blur(10px)',
+          }}
+        >
+          <div className="space-y-6">
+            <div className="flex items-center justify-between">
+              <h2 className="text-2xl font-bold">Saved Searches</h2>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={loadSavedSearches}
+                disabled={loadingSavedSearches}
+              >
+                {loadingSavedSearches ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <RefreshCw className="w-4 h-4" />
+                )}
+              </Button>
+            </div>
+
+            {loadingSavedSearches ? (
+              <div className="flex items-center justify-center py-8">
+                <Loader2 className="w-6 h-6 animate-spin mr-2 text-foreground" />
+                <span className="text-foreground">Loading saved searches...</span>
+              </div>
+            ) : savedSearches.length === 0 ? (
+              <div className="text-center py-8">
+                <Bookmark className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
+                <h3 className="text-lg font-semibold mb-2 text-foreground">No saved searches</h3>
+                <p className="text-sm text-muted-foreground">
+                  Your searches are automatically saved here.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {savedSearches.map((search) => (
+                  <Card 
+                    key={search.id} 
+                    className="p-4 border-2"
+                    style={{
+                      backgroundColor: themeMode === 'dark' 
+                        ? 'rgba(28, 33, 70, 0.8)' 
+                        : 'rgba(248, 250, 255, 0.9)',
+                      borderColor: themeMode === 'dark' 
+                        ? 'rgba(91, 141, 239, 0.3)' 
+                        : 'rgba(0, 98, 255, 0.2)',
+                      backdropFilter: 'blur(5px)',
+                    }}
+                  >
+                    <div className="space-y-3">
+                      <div className="flex items-start justify-between">
+                        <h3 className="font-semibold text-lg">{search.search_name}</h3>
+                        <div className="flex gap-2">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => handleRerunSavedSearch(search.id)}
+                            title="Rerun this search"
+                          >
+                            <RefreshCw className="w-4 h-4" />
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => handleDeleteSavedSearch(search.id)}
+                            title="Delete this search"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      </div>
+                      
+                      <p className="text-sm text-muted-foreground line-clamp-2">
+                        {search.brand_description}
+                      </p>
+                      
+                      <div className="flex items-center justify-between text-xs text-muted-foreground">
+                        <span>{search.search_results.length} results</span>
+                        <span>{new Date(search.created_at).toLocaleDateString()}</span>
+                      </div>
+                      
+                      <Button
+                        className="w-full"
+                        onClick={() => handleLoadSavedSearch(search)}
+                        style={{
+                          background: themeMode === 'dark'
+                            ? 'linear-gradient(135deg, #5B8DEF 0%, #6366F1 100%)'
+                            : 'linear-gradient(135deg, #0062FF 0%, #6366F1 100%)',
+                        }}
+                      >
+                        Load Search
+                      </Button>
+                    </div>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </div>
         </SheetContent>
       </Sheet>
     </div>

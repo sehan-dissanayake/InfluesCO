@@ -127,7 +127,7 @@ export const Home: React.FC = () => {
   const y = useTransform(scrollYProgress, [0, 1], [0, -50]);
   
   // Vite-friendly asset URL for the hero video located next to this file
-  const videoSrc = new URL('./hero-video.mp4', import.meta.url).href;
+  const videoSrc = new URL('../../public/hero-video.mp4', import.meta.url).href;
   
   // Handle video playback
   useEffect(() => {

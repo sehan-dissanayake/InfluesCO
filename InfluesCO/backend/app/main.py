@@ -7,6 +7,7 @@ from contextlib import asynccontextmanager
 from app.config import settings
 from app.database import db
 from app.routes import auth_router, recommendations_router, payments_router, channels_router
+from app.routes.saved_searches import router as saved_searches_router
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -54,6 +55,7 @@ app.include_router(auth_router)
 app.include_router(recommendations_router)
 app.include_router(payments_router)
 app.include_router(channels_router)
+app.include_router(saved_searches_router)
 
 # Global exception handler
 @app.exception_handler(Exception)

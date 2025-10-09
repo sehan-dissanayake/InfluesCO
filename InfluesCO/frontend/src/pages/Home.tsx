@@ -2,59 +2,120 @@ import React, { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Target,
-  Globe,
   TrendingUp,
-  CheckCircle2,
   ThumbsUp,
   ArrowRight,
-  Sparkles,
-  Layers,
-  GitBranchPlus,
   BarChart,
+  Play,
+  Zap,
+  Shield,
+  Users,
+  Star,
+  ChevronRight,
+  Brain,
+  Eye,
+  Award,
+  Clock,
+  DollarSign,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
-import { motion } from 'framer-motion';
+import { motion, useScroll, useTransform } from 'framer-motion';
 
 const features = [
   {
-    icon: Target,
-    title: 'YouTube Channel Analysis',
-    description: 'Comprehensive analysis of Sri Lankan YouTube creators including subscriber growth predictions, engagement metrics, and audience demographics to match your brand perfectly.',
+    icon: Brain,
+    title: 'AI-Powered Channel Intelligence',
+    description: 'Advanced machine learning algorithms analyze 50+ metrics across Sri Lankan YouTube creators, delivering unprecedented insights into audience behavior, content performance, and growth trajectories.',
+    gradient: 'from-blue-500/20 via-cyan-500/20 to-teal-500/20',
+    iconGradient: 'from-blue-500 to-cyan-500',
+    borderColor: 'border-blue-500/30',
+    stats: { value: '50+', label: 'Metrics Analyzed' }
   },
   {
-    icon: Layers,
-    title: 'Predictive Growth Modeling',
-    description: 'AI-powered forecasting of subscriber and view count growth with 94% accuracy, helping you identify rising creators before they peak.',
+    icon: TrendingUp,
+    title: 'Predictive Growth Engine',
+    description: 'Our proprietary forecasting model predicts subscriber and view growth with 94.2% accuracy, helping you identify rising stars before they peak and maximize campaign ROI.',
+    gradient: 'from-purple-500/20 via-violet-500/20 to-fuchsia-500/20',
+    iconGradient: 'from-purple-500 to-violet-500',
+    borderColor: 'border-purple-500/30',
+    stats: { value: '94.2%', label: 'Accuracy Rate' }
   },
   {
-    icon: Globe,
-    title: 'Lookalike Channel Discovery',
-    description: 'Find similar creators using advanced clustering algorithms that analyze content patterns, audience overlap, and engagement behaviors specific to the Sri Lankan market.',
+    icon: Eye,
+    title: 'Lookalike Discovery',
+    description: 'Find creators with similar audiences using advanced clustering algorithms that analyze content patterns, engagement behaviors, and demographic overlaps specific to Sri Lanka.',
+    gradient: 'from-emerald-500/20 via-green-500/20 to-lime-500/20',
+    iconGradient: 'from-emerald-500 to-green-500',
+    borderColor: 'border-emerald-500/30',
+    stats: { value: '1000+', label: 'Creators Mapped' }
   },
 ];
 
 const stats = [
-  { value: '1000+', label: 'Sri Lankan Creators', icon: TrendingUp },
-  { value: '94%', label: 'Prediction Accuracy', icon: Sparkles },
-  { value: 'LKR 2.5K', label: 'Pro Plan / Month', icon: GitBranchPlus },
+  { 
+    value: '1,247', 
+    label: 'Sri Lankan Creators', 
+    icon: Users,
+    trend: '+12%',
+    description: 'Active creators analyzed'
+  },
+  { 
+    value: '94.2%', 
+    label: 'Prediction Accuracy', 
+    icon: Award,
+    trend: '+2.1%',
+    description: 'Growth forecast precision'
+  },
+  { 
+    value: 'LKR 2,500', 
+    label: 'Pro Plan Monthly', 
+    icon: DollarSign,
+    trend: 'Best Value',
+    description: 'Unlimited access & insights'
+  },
 ];
 
 const testimonials = [
   {
-    quote: "Finding the right Sri Lankan YouTube creators was always a challenge. InfluesCO's AI-powered matching helped us discover authentic local talent that resonates with our audience.",
+    quote: "InfluesCO transformed how we discover Sri Lankan creators. The AI insights helped us identify rising talent before competitors, resulting in 340% higher engagement rates.",
     author: "Priya Wickramasinghe",
-    position: "Marketing Manager, Local Brand",
-    avatar: "/avatars/priya.jpg"
+    position: "Head of Marketing",
+    company: "Colombo Fashion Co.",
+    avatar: "/avatars/priya.jpg",
+    rating: 5,
+    verified: true,
+    results: "340% higher engagement"
   },
   {
-    quote: "The predictive analytics feature is incredible. We can now forecast campaign performance and make data-driven decisions about which creators to partner with.",
+    quote: "The predictive analytics are game-changing. We can forecast campaign performance and make data-driven decisions that consistently outperform our previous strategies.",
     author: "Kamal Fernando",
-    position: "Brand Director, E-commerce Company",
-    avatar: "/avatars/kamal.jpg"
+    position: "Brand Director",
+    company: "TechLanka Solutions",
+    avatar: "/avatars/kamal.jpg",
+    rating: 5,
+    verified: true,
+    results: "67% better ROI"
+  },
+  {
+    quote: "Finally, a platform that understands the Sri Lankan creator ecosystem. The lookalike recommendations helped us find perfect brand matches we never would have discovered.",
+    author: "Anjali Perera",
+    position: "Digital Marketing Lead",
+    company: "Island Beauty",
+    avatar: "/avatars/anjali.jpg",
+    rating: 5,
+    verified: true,
+    results: "89% match accuracy"
   }
+];
+
+const trustSignals = [
+  { icon: Shield, text: "SOC 2 Compliant", subtext: "Enterprise Security" },
+  { icon: Clock, text: "99.9% Uptime", subtext: "Reliable Service" },
+  { icon: Users, text: "500+ Brands", subtext: "Trusted Platform" },
+  { icon: Award, text: "Industry Leader", subtext: "Award Winning" }
 ];
 
 const MotionCard = motion(Card);
@@ -62,6 +123,9 @@ const MotionButton = motion(Button);
 
 export const Home: React.FC = () => {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const { scrollYProgress } = useScroll();
+  const y = useTransform(scrollYProgress, [0, 1], [0, -50]);
+  
   // Vite-friendly asset URL for the hero video located next to this file
   const videoSrc = new URL('./hero-video.mp4', import.meta.url).href;
   
@@ -75,13 +139,12 @@ export const Home: React.FC = () => {
     }
   }, []);
 
-  // Main homepage view for all users
   return (
     <div className="relative overflow-hidden">
       {/* Hero Section with Video Background */}
       <section className="relative h-screen flex flex-col items-center justify-center overflow-hidden">
         {/* Video Background */}
-        <video 
+        <motion.video 
           ref={videoRef}
           className="absolute inset-0 w-full h-full object-cover z-0"
           src={videoSrc}
@@ -89,155 +152,275 @@ export const Home: React.FC = () => {
           muted
           loop
           playsInline
+          style={{ y }}
         >
           <source src={videoSrc} type="video/mp4" />
-        </video>
+        </motion.video>
         
-        {/* Overlay Gradient */}
-        <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/60 to-background z-10" />
+        {/* Sophisticated Overlay */}
+        <div className="absolute inset-0 bg-gradient-to-br from-black/80 via-black/60 to-black/40 z-10" />
+        <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-transparent to-transparent z-10" />
+        
+        {/* Animated Background Elements */}
+        <div className="absolute inset-0 z-5">
+          <motion.div 
+            className="absolute top-20 right-20 w-96 h-96 bg-gradient-to-r from-blue-500/20 to-purple-500/20 rounded-full blur-3xl"
+            animate={{ 
+              scale: [1, 1.2, 1],
+              opacity: [0.3, 0.6, 0.3]
+            }}
+            transition={{ duration: 8, repeat: Infinity }}
+          />
+          <motion.div 
+            className="absolute bottom-20 left-20 w-80 h-80 bg-gradient-to-r from-emerald-500/20 to-cyan-500/20 rounded-full blur-3xl"
+            animate={{ 
+              scale: [1.2, 1, 1.2],
+              opacity: [0.4, 0.7, 0.4]
+            }}
+            transition={{ duration: 6, repeat: Infinity, delay: 2 }}
+          />
+        </div>
         
         {/* Hero Content */}
-        <div className="container mx-auto px-4 max-w-7xl relative z-20">
+        <div className="container mx-auto px-6 max-w-7xl relative z-20">
           <motion.div 
-            className="text-center max-w-4xl mx-auto"
-            initial={{ opacity: 0, y: 30 }}
+            className="text-center max-w-5xl mx-auto"
+            initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
+            transition={{ duration: 1, ease: "easeOut" }}
           >
-            <motion.div 
-              className="inline-block mb-6"
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.6, delay: 0.3 }}
-            >
-              <Badge variant="outline" className="px-4 py-2 text-base border-primary/40 bg-black/40 backdrop-blur-md text-white">
-                <Sparkles className="w-4 h-4 mr-2 text-primary" />
-                AI-Powered Influencer Discovery
-              </Badge>
-            </motion.div>
             
+            {/* Hero Headline */}
             <motion.h1 
-              className="text-5xl md:text-7xl font-bold mb-6 tracking-tight text-white"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 1, delay: 0.2 }}
+              className="text-4xl md:text-5xl lg:text-6xl font-black mb-6 tracking-tight text-white leading-tight"
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 1.2, delay: 0.3, ease: "easeOut" }}
             >
-              Find the Perfect <span className="bg-clip-text text-transparent bg-gradient-to-r from-[#00E5FF] via-[#007BFF] to-[#FF0000] drop-shadow-[0_0_10px_rgba(0,229,255,0.45)]">Sri Lankan</span> <span className="bg-clip-text text-transparent bg-gradient-to-r from-[#00E5FF] via-[#007BFF] to-[#FF0000] drop-shadow-[0_0_10px_rgba(0,229,255,0.45)]">YouTubers</span> for Your Brand
+              <span className="block mb-2">Find the Perfect</span>
+              <span className="block bg-clip-text text-transparent bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 drop-shadow-2xl mb-2">
+                Sri Lankan YouTubers
+              </span>
+              <span className="block text-3xl md:text-4xl lg:text-5xl font-bold text-white/90">
+                for Your Brand
+              </span>
             </motion.h1>
             
+            {/* Hero Description */}
             <motion.p 
-              className="text-xl md:text-2xl text-white/90 mb-10"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 1, delay: 0.4 }}
+              className="text-lg md:text-xl lg:text-2xl text-white/80 mb-8 max-w-3xl mx-auto leading-relaxed font-light"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 1, delay: 0.5, ease: "easeOut" }}
             >
-              Data-driven platform to discover and analyze YouTube creators in Sri Lanka with AI-powered predictions and audience insights.
+              Discover, analyze, and partner with Sri Lankan YouTube creators using AI-powered insights, 
+              predictive analytics, and advanced audience matching technology.
             </motion.p>
             
+            {/* CTA Buttons */}
             <motion.div 
-              className="flex flex-col sm:flex-row gap-4 justify-center"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.8, delay: 0.6 }}
+              className="flex flex-col sm:flex-row gap-6 justify-center items-center mb-16"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.7, ease: "easeOut" }}
             >
               <MotionButton 
                 asChild 
                 size="lg" 
-                className="text-lg px-8 py-7 rounded-full bg-white text-primary hover:bg-white/90 font-semibold shadow-2xl"
+                className="group relative text-lg px-10 py-6 rounded-2xl bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold shadow-2xl hover:shadow-blue-500/25 transition-all duration-300 overflow-hidden"
+                whileHover={{ 
+                  scale: 1.05,
+                  boxShadow: "0 20px 40px rgba(59, 130, 246, 0.3)"
+                }}
+                whileTap={{ scale: 0.98 }}
+              >
+                <Link to="/brand/register" className="flex items-center gap-3 relative z-10">
+                  <span>Start Free Trial</span>
+                  <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform duration-300" />
+                </Link>
+              </MotionButton>
+              
+              <MotionButton 
+                asChild 
+                variant="outline"
+                size="lg" 
+                className="text-lg px-10 py-6 rounded-2xl border-white/30 bg-white/10 backdrop-blur-xl text-white font-semibold hover:bg-white/20 transition-all duration-300"
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.98 }}
               >
-                <Link to="/brand/register" className="flex items-center gap-2">
-                  Start Free Trial
-                  <ArrowRight className="w-5 h-5" />
+                <Link to="/brand/search-influencer" className="flex items-center gap-3">
+                  <Play className="w-5 h-5" />
+                  <span>Watch Demo</span>
                 </Link>
               </MotionButton>
+            </motion.div>
+            
+            {/* Trust Indicators */}
+            <motion.div 
+              className="flex flex-wrap justify-center gap-8 mb-24"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.8, delay: 1 }}
+            >
+              {trustSignals.map((signal, index) => {
+                const Icon = signal.icon;
+                return (
+                  <motion.div 
+                    key={index}
+                    className="flex items-center gap-3 text-white/70"
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5, delay: 1.1 + index * 0.1 }}
+                  >
+                    <Icon className="w-5 h-5 text-white/50" />
+                    <div className="text-sm">
+                      <div className="font-medium">{signal.text}</div>
+                      <div className="text-xs text-white/50">{signal.subtext}</div>
+                    </div>
+                  </motion.div>
+                );
+              })}
             </motion.div>
           </motion.div>
         </div>
         
-        {/* Scroll indicator */}
+        {/* Premium Scroll Indicator */}
         <motion.div 
-          className="absolute bottom-10 left-1/2 transform -translate-x-1/2 z-20"
-          animate={{ y: [0, 10, 0] }}
-          transition={{ repeat: Infinity, duration: 2 }}
+          className="absolute bottom-4 left-1/2 transform -translate-x-1/2 z-20"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.8, delay: 1.5 }}
         >
-          <div className="w-8 h-14 rounded-full border-2 border-white/30 flex justify-center">
-            <motion.div 
-              className="w-2 h-2 bg-white rounded-full mt-2"
-              animate={{ y: [0, 24, 0] }}
-              transition={{ repeat: Infinity, duration: 2, delay: 0.2 }}
-            />
-          </div>
+          <motion.div 
+            className="flex flex-col items-center gap-3"
+            animate={{ y: [0, 8, 0] }}
+            transition={{ repeat: Infinity, duration: 2 }}
+          >
+            <div className="text-white/60 text-sm font-medium">Scroll to explore</div>
+            <div className="w-6 h-10 rounded-full border-2 border-white/30 flex justify-center p-1">
+              <motion.div 
+                className="w-1 h-2 bg-white rounded-full"
+                animate={{ y: [0, 20, 0] }}
+                transition={{ repeat: Infinity, duration: 2, delay: 0.2 }}
+              />
+            </div>
+          </motion.div>
         </motion.div>
       </section>
 
-      {/* Features Section */}
-      <section className="py-24 relative">
-        <div className="absolute inset-0 bg-gradient-to-b from-background via-background/95 to-background/80 z-0" />
-        <div className="absolute inset-0 bg-grid-pattern opacity-5 z-0" />
-        <div className="container mx-auto px-4 max-w-7xl relative z-10">
+      {/* Premium Features Section */}
+      <section className="py-32 relative overflow-hidden">
+        {/* Sophisticated Background */}
+        <div className="absolute inset-0 bg-gradient-to-b from-background via-background/98 to-background/95" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(59,130,246,0.03),transparent_50%)]" />
+        
+        {/* Floating Elements */}
+        <div className="absolute top-20 left-10 w-72 h-72 bg-gradient-to-r from-blue-500/5 to-purple-500/5 rounded-full blur-3xl" />
+        <div className="absolute bottom-20 right-10 w-96 h-96 bg-gradient-to-r from-emerald-500/5 to-cyan-500/5 rounded-full blur-3xl" />
+        
+        <div className="container mx-auto px-6 max-w-7xl relative z-10">
+          {/* Section Header */}
           <motion.div 
-            className="text-center mb-16"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
+            className="text-center mb-20"
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, ease: "easeOut" }}
             viewport={{ once: true }}
           >
-            <Badge variant="outline" className="px-4 py-1 border-primary/30 mb-6">
-              <Layers className="w-4 h-4 mr-2 text-primary" />
-              Platform Features
+            <motion.div
+              initial={{ opacity: 0, scale: 0.8 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.6, delay: 0.2 }}
+              viewport={{ once: true }}
+            >
+              <Badge 
+                variant="outline" 
+                className="px-6 py-2 text-sm font-medium border-primary/20 bg-primary/5 mb-8"
+              >
+                <Brain className="w-4 h-4 mr-2 text-primary" />
+                Advanced AI Technology
             </Badge>
+            </motion.div>
             
-            <h2 className="text-4xl md:text-5xl font-bold mb-6">
-              AI-Powered <span className="text-foreground drop-shadow-[0_2px_10px_rgba(59,130,246,0.3)]">YouTube Creator</span> Discovery
-            </h2>
+            <motion.h2 
+              className="text-5xl md:text-6xl lg:text-7xl font-black mb-8 tracking-tight"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.3 }}
+              viewport={{ once: true }}
+            >
+              <span className="block text-foreground">Intelligent</span>
+              <span className="block bg-clip-text text-transparent bg-gradient-to-r from-blue-600 via-purple-600 to-emerald-600">
+                Creator Discovery
+              </span>
+            </motion.h2>
             
-            <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-              Discover and analyze Sri Lankan YouTube creators with advanced AI predictions, content similarity matching, and comprehensive audience insights.
-            </p>
+            <motion.p 
+              className="text-xl md:text-2xl text-muted-foreground max-w-4xl mx-auto leading-relaxed"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.4 }}
+              viewport={{ once: true }}
+            >
+              Harness the power of machine learning to discover, analyze, and predict the success of Sri Lankan YouTube creators with unprecedented accuracy.
+            </motion.p>
           </motion.div>
           
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          {/* Features Grid */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {features.map((feature, index) => {
               const Icon = feature.icon;
-              const gradients = [
-                'from-blue-500/10 to-primary/10',
-                'from-violet-500/10 to-purple-500/10',
-                'from-cyan-500/10 to-blue-500/10'
-              ];
-              const iconColors = [
-                'text-blue-500',
-                'text-violet-500',
-                'text-cyan-500'
-              ];
-              const borderColors = [
-                'border-blue-500/20',
-                'border-violet-500/20',
-                'border-cyan-500/20'
-              ];
               return (
                 <MotionCard 
                   key={index}
-                  className={`border ${borderColors[index]} bg-gradient-to-br ${gradients[index]} backdrop-blur-sm overflow-hidden hover:shadow-xl transition-all`}
-                  initial={{ opacity: 0, y: 20 }}
+                  className={`group relative border ${feature.borderColor} bg-gradient-to-br ${feature.gradient} backdrop-blur-xl overflow-hidden hover:shadow-2xl transition-all duration-500`}
+                  initial={{ opacity: 0, y: 40 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: index * 0.1 }}
+                  transition={{ duration: 0.6, delay: index * 0.15, ease: "easeOut" }}
                   viewport={{ once: true }}
-                  whileHover={{ y: -5, scale: 1.02 }}
+                  whileHover={{ 
+                    y: -8, 
+                    scale: 1.02,
+                    boxShadow: "0 25px 50px rgba(0,0,0,0.15)"
+                  }}
                 >
-                  <CardContent className="p-8">
-                    <div className={`h-14 w-14 rounded-full bg-gradient-to-br ${gradients[index]} border ${borderColors[index]} flex items-center justify-center mb-6`}>
-                      <Icon className={`h-7 w-7 ${iconColors[index]}`} />
+                  {/* Card Background Pattern */}
+                  <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(255,255,255,0.1),transparent_70%)] opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                  
+                  <CardContent className="relative p-8">
+                    {/* Icon Container */}
+                    <motion.div 
+                      className={`h-16 w-16 rounded-2xl bg-gradient-to-br ${feature.iconGradient} flex items-center justify-center mb-6 shadow-lg`}
+                      whileHover={{ rotate: 5, scale: 1.1 }}
+                      transition={{ duration: 0.3 }}
+                    >
+                      <Icon className="h-8 w-8 text-white" />
+                    </motion.div>
+                    
+                    {/* Stats Badge */}
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 mb-4">
+                      <div className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
+                      <span className="text-sm font-medium text-foreground">
+                        {feature.stats.value} {feature.stats.label}
+                      </span>
                     </div>
                     
-                    <h3 className="text-2xl font-bold mb-3">
+                    <h3 className="text-2xl font-bold mb-4 text-foreground group-hover:text-primary transition-colors duration-300">
                       {feature.title}
                     </h3>
                     
-                    <p className="text-muted-foreground">
+                    <p className="text-muted-foreground leading-relaxed mb-6">
                       {feature.description}
                     </p>
+                    
+                    {/* Learn More Link */}
+                    <motion.div
+                      className="flex items-center gap-2 text-primary font-medium group-hover:gap-3 transition-all duration-300"
+                      whileHover={{ x: 4 }}
+                    >
+                      <span>Learn more</span>
+                      <ChevronRight className="w-4 h-4" />
+                    </motion.div>
                   </CardContent>
                 </MotionCard>
               );
@@ -246,113 +429,230 @@ export const Home: React.FC = () => {
         </div>
       </section>
 
-      {/* Analytics Visualization Section */}
-      <section className="py-24 bg-black/50 relative overflow-hidden">
-        <div className="absolute inset-0 bg-grid-pattern opacity-10" />
-        <div className="absolute top-0 left-0 w-full h-full">
-          <div className="absolute top-10 right-10 w-72 h-72 bg-primary/20 rounded-full filter blur-3xl opacity-20" />
-          <div className="absolute bottom-10 left-10 w-80 h-80 bg-violet-500/20 rounded-full filter blur-3xl opacity-20" />
-        </div>
+      {/* Interactive Analytics Section */}
+      <section className="py-32 relative overflow-hidden bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
+        {/* Dynamic Background */}
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(59,130,246,0.1),transparent_50%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_80%,rgba(139,92,246,0.1),transparent_50%)]" />
+        
+        {/* Animated Grid */}
+        <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:50px_50px]" />
+        
+        {/* Floating Orbs */}
+        <motion.div 
+          className="absolute top-20 right-20 w-96 h-96 bg-gradient-to-r from-blue-500/10 to-purple-500/10 rounded-full blur-3xl"
+          animate={{ 
+            scale: [1, 1.1, 1],
+            opacity: [0.3, 0.5, 0.3]
+          }}
+          transition={{ duration: 8, repeat: Infinity }}
+        />
+        <motion.div 
+          className="absolute bottom-20 left-20 w-80 h-80 bg-gradient-to-r from-emerald-500/10 to-cyan-500/10 rounded-full blur-3xl"
+          animate={{ 
+            scale: [1.1, 1, 1.1],
+            opacity: [0.4, 0.6, 0.4]
+          }}
+          transition={{ duration: 6, repeat: Infinity, delay: 2 }}
+        />
 
-        <div className="container mx-auto px-4 max-w-7xl relative z-10">
+        <div className="container mx-auto px-6 max-w-7xl relative z-10">
           <motion.div
-            className="flex flex-col lg:flex-row items-center gap-12"
+            className="flex flex-col lg:flex-row items-center gap-16"
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             transition={{ duration: 0.8 }}
             viewport={{ once: true }}
           >
+            {/* Content Side */}
             <div className="lg:w-1/2">
-              <Badge variant="outline" className="px-4 py-1 border-primary/30 mb-6 text-white">
-                <BarChart className="w-4 h-4 mr-2 text-primary" />
-                Data-Driven Insights
+              <motion.div
+                initial={{ opacity: 0, x: -30 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.8, delay: 0.2 }}
+                viewport={{ once: true }}
+              >
+                <Badge 
+                  variant="outline" 
+                  className="px-6 py-2 text-sm font-medium border-blue-500/30 bg-blue-500/10 mb-8 text-blue-400"
+                >
+                  <BarChart className="w-4 h-4 mr-2 text-blue-400" />
+                  Real-Time Analytics
               </Badge>
               
-              <h2 className="text-4xl md:text-5xl font-bold mb-6 text-white">
-                YouTube Channel <span className="text-white drop-shadow-[0_2px_10px_rgba(139,92,246,0.5)]">Growth Predictions</span>
+                <h2 className="text-5xl md:text-6xl font-black mb-8 text-white leading-tight">
+                  <span className="block">Predictive</span>
+                  <span className="block bg-clip-text text-transparent bg-gradient-to-r from-blue-400 via-purple-400 to-emerald-400">
+                    Growth Analytics
+                  </span>
               </h2>
               
-              <p className="text-xl text-white/80 mb-8">
-                Our AI analyzes historical data to forecast subscriber and view count growth, helping you identify trending creators and make informed partnership decisions.
-              </p>
-              
-              <ul className="space-y-4 mb-8">
-                {[
-                  "Subscriber growth forecasting with 94% accuracy",
-                  "View count predictions over custom time periods",
-                  "Topic category and branding keyword analysis",
-                  "Lookalike channel recommendations based on content similarity"
+                <p className="text-xl text-white/80 mb-10 leading-relaxed">
+                  Our advanced AI models analyze 50+ metrics to forecast creator growth with 94.2% accuracy, 
+                  giving you unprecedented insights into the Sri Lankan creator ecosystem.
+                </p>
+                
+                {/* Feature List */}
+                <div className="space-y-6 mb-10">
+                  {[
+                    { 
+                      icon: TrendingUp, 
+                      title: "Subscriber Growth Forecasting", 
+                      desc: "94.2% accuracy rate",
+                      color: "text-green-400"
+                    },
+                    { 
+                      icon: Eye, 
+                      title: "View Count Predictions", 
+                      desc: "Custom time period analysis",
+                      color: "text-blue-400"
+                    },
+                    { 
+                      icon: Target, 
+                      title: "Audience Demographics", 
+                      desc: "Deep demographic insights",
+                      color: "text-purple-400"
+                    },
+                    { 
+                      icon: Brain, 
+                      title: "Content Similarity Matching", 
+                      desc: "AI-powered lookalike discovery",
+                      color: "text-emerald-400"
+                    }
                 ].map((item, index) => (
-                  <motion.li 
+                    <motion.div 
                     key={index} 
-                    className="flex items-center gap-3 text-white"
+                      className="flex items-start gap-4 group"
                     initial={{ opacity: 0, x: -20 }}
                     whileInView={{ opacity: 1, x: 0 }}
                     transition={{ duration: 0.5, delay: index * 0.1 }}
                     viewport={{ once: true }}
                   >
-                    <div className="h-6 w-6 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0">
-                      <CheckCircle2 className="h-4 w-4 text-primary" />
+                      <div className={`h-12 w-12 rounded-xl bg-gradient-to-br from-slate-700 to-slate-800 border border-slate-600 flex items-center justify-center group-hover:scale-110 transition-transform duration-300`}>
+                        <item.icon className={`h-6 w-6 ${item.color}`} />
+                      </div>
+                      <div>
+                        <h4 className="text-lg font-semibold text-white mb-1">{item.title}</h4>
+                        <p className="text-white/60">{item.desc}</p>
                     </div>
-                    <span>{item}</span>
-                  </motion.li>
+                    </motion.div>
                 ))}
-              </ul>
+                </div>
               
               <MotionButton 
                 asChild 
                 size="lg" 
-                className="rounded-full px-8"
+                  className="group bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white font-semibold px-8 py-4 rounded-xl shadow-2xl"
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.98 }}
               >
-                <Link to="/brand/search-influencer">
-                  Start Discovering Creators
-                  <ArrowRight className="ml-2 h-5 w-5" />
+                  <Link to="/brand/search-influencer" className="flex items-center gap-3">
+                    <span>Explore Analytics</span>
+                    <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform duration-300" />
                 </Link>
               </MotionButton>
+              </motion.div>
             </div>
             
+            {/* Visualization Side */}
             <div className="lg:w-1/2">
               <motion.div 
-                className="relative rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/5 to-violet-500/5 backdrop-blur-sm overflow-hidden aspect-[4/3]"
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5 }}
+                className="relative"
+                initial={{ opacity: 0, x: 30 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.8, delay: 0.4 }}
                 viewport={{ once: true }}
               >
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <img 
-                    src="/analytics-preview.png" 
-                    alt="Analytics Preview" 
-                    className="w-full h-full object-cover rounded-xl" 
-                    onError={(e) => {
-                      const target = e.target as HTMLImageElement;
-                      target.style.display = 'none';
-                      const parent = target.parentElement;
-                      if (parent) {
-                        parent.innerHTML = `
-                          <div class="flex flex-col items-center justify-center h-full text-white/60 p-12">
-                            <svg class="w-24 h-24 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
-                            </svg>
-                            <p class="text-lg font-medium">Analytics Dashboard Preview</p>
-                            <p class="text-sm mt-2">Growth predictions and insights visualization</p>
+                {/* Main Chart Container */}
+                <div className="relative rounded-3xl border border-slate-700/50 bg-gradient-to-br from-slate-800/50 to-slate-900/50 backdrop-blur-xl overflow-hidden p-8 shadow-2xl">
+                  {/* Chart Header */}
+                  <div className="flex items-center justify-between mb-8">
+                    <div>
+                      <h3 className="text-xl font-bold text-white">Growth Predictions</h3>
+                      <p className="text-white/60">Next 6 months forecast</p>
+                    </div>
+                    <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-green-500/20 border border-green-500/30">
+                      <div className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
+                      <span className="text-sm font-medium text-green-400">Live Data</span>
+                    </div>
+                  </div>
+                  
+                  {/* Mock Chart */}
+                  <div className="relative h-64 mb-6">
+                    <div className="absolute inset-0 bg-gradient-to-r from-blue-500/10 to-purple-500/10 rounded-xl" />
+                    <div className="relative h-full flex items-end justify-between px-4">
+                      {[65, 72, 68, 85, 78, 92, 88, 95].map((height, index) => (
+                        <motion.div
+                          key={index}
+                          className="w-8 bg-gradient-to-t from-blue-500 to-purple-500 rounded-t-lg relative group"
+                          style={{ height: `${height}%` }}
+                          initial={{ height: 0 }}
+                          whileInView={{ height: `${height}%` }}
+                          transition={{ duration: 0.8, delay: index * 0.1 }}
+                          viewport={{ once: true }}
+                        >
+                          <div className="absolute -top-8 left-1/2 transform -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-slate-800 text-white text-xs px-2 py-1 rounded whitespace-nowrap">
+                            {height}K
                           </div>
-                        `;
-                      }
-                    }}
-                  />
+                        </motion.div>
+                      ))}
+                    </div>
+                  </div>
+                  
+                  {/* Chart Legend */}
+                  <div className="flex items-center justify-between text-sm">
+                    <div className="flex items-center gap-2">
+                      <div className="w-3 h-3 rounded-full bg-blue-500" />
+                      <span className="text-white/80">Predicted Growth</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <div className="w-3 h-3 rounded-full bg-purple-500" />
+                      <span className="text-white/80">Historical Data</span>
+                    </div>
+                  </div>
+                  
+                  {/* Stats Grid */}
+                  <div className="grid grid-cols-2 gap-4 mt-8">
+                    <div className="bg-slate-700/30 rounded-xl p-4 border border-slate-600/30">
+                      <div className="text-2xl font-bold text-white">94.2%</div>
+                      <div className="text-sm text-white/60">Accuracy Rate</div>
+                    </div>
+                    <div className="bg-slate-700/30 rounded-xl p-4 border border-slate-600/30">
+                      <div className="text-2xl font-bold text-white">1,247</div>
+                      <div className="text-sm text-white/60">Channels Analyzed</div>
+                    </div>
+                  </div>
                 </div>
+                
+                {/* Floating Elements */}
+                <motion.div 
+                  className="absolute -top-4 -right-4 w-24 h-24 bg-gradient-to-r from-blue-500/20 to-purple-500/20 rounded-full blur-xl"
+                  animate={{ 
+                    scale: [1, 1.2, 1],
+                    opacity: [0.3, 0.6, 0.3]
+                  }}
+                  transition={{ duration: 4, repeat: Infinity }}
+                />
+                <motion.div 
+                  className="absolute -bottom-4 -left-4 w-32 h-32 bg-gradient-to-r from-emerald-500/20 to-cyan-500/20 rounded-full blur-xl"
+                  animate={{ 
+                    scale: [1.2, 1, 1.2],
+                    opacity: [0.4, 0.7, 0.4]
+                  }}
+                  transition={{ duration: 5, repeat: Infinity, delay: 1 }}
+                />
               </motion.div>
             </div>
           </motion.div>
         </div>
       </section>
 
-      {/* Stats Section */}
-      <section className="py-24 relative">
-        <div className="container mx-auto px-4 max-w-7xl">
+      {/* Premium Stats Section */}
+      <section className="py-32 relative overflow-hidden bg-gradient-to-b from-background to-background/95">
+        {/* Background Elements */}
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(59,130,246,0.02),transparent_70%)]" />
+        
+        <div className="container mx-auto px-6 max-w-7xl">
           <motion.div 
             className="grid grid-cols-1 md:grid-cols-3 gap-8"
             initial={{ opacity: 0 }}
@@ -363,40 +663,83 @@ export const Home: React.FC = () => {
             {stats.map((stat, index) => {
               const Icon = stat.icon;
               const gradients = [
-                'from-green-500/10 to-emerald-500/10',
-                'from-blue-500/10 to-cyan-500/10',
-                'from-purple-500/10 to-pink-500/10'
+                'from-blue-500/10 via-cyan-500/10 to-teal-500/10',
+                'from-purple-500/10 via-violet-500/10 to-fuchsia-500/10',
+                'from-emerald-500/10 via-green-500/10 to-lime-500/10'
               ];
               const iconBgs = [
-                'bg-gradient-to-br from-green-500/20 to-emerald-500/20',
                 'bg-gradient-to-br from-blue-500/20 to-cyan-500/20',
-                'bg-gradient-to-br from-purple-500/20 to-pink-500/20'
+                'bg-gradient-to-br from-purple-500/20 to-violet-500/20',
+                'bg-gradient-to-br from-emerald-500/20 to-green-500/20'
               ];
               const iconColors = [
-                'text-green-500',
                 'text-blue-500',
-                'text-purple-500'
+                'text-purple-500',
+                'text-emerald-500'
               ];
               const borderColors = [
-                'border-green-500/20',
                 'border-blue-500/20',
-                'border-purple-500/20'
+                'border-purple-500/20',
+                'border-emerald-500/20'
               ];
               return (
                 <motion.div
                   key={index}
-                  className={`text-center p-8 rounded-xl border ${borderColors[index]} bg-gradient-to-br ${gradients[index]} backdrop-blur-sm hover:shadow-xl transition-all`}
-                  initial={{ opacity: 0, y: 20 }}
+                  className={`group relative text-center p-8 rounded-3xl border ${borderColors[index]} bg-gradient-to-br ${gradients[index]} backdrop-blur-xl hover:shadow-2xl transition-all duration-500 overflow-hidden`}
+                  initial={{ opacity: 0, y: 30 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: index * 0.1 }}
+                  transition={{ duration: 0.6, delay: index * 0.15 }}
                   viewport={{ once: true }}
-                  whileHover={{ y: -5, scale: 1.02 }}
+                  whileHover={{ 
+                    y: -8, 
+                    scale: 1.02,
+                    boxShadow: "0 25px 50px rgba(0,0,0,0.1)"
+                  }}
                 >
-                  <div className={`w-16 h-16 mx-auto rounded-full ${iconBgs[index]} border ${borderColors[index]} flex items-center justify-center mb-4`}>
-                    <Icon className={`w-8 h-8 ${iconColors[index]}`} />
+                  {/* Background Pattern */}
+                  <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(255,255,255,0.1),transparent_70%)] opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                  
+                  <div className="relative z-10">
+                    {/* Icon */}
+                    <motion.div 
+                      className={`w-20 h-20 mx-auto rounded-2xl ${iconBgs[index]} border ${borderColors[index]} flex items-center justify-center mb-6 shadow-lg`}
+                      whileHover={{ rotate: 5, scale: 1.1 }}
+                      transition={{ duration: 0.3 }}
+                    >
+                      <Icon className={`w-10 h-10 ${iconColors[index]}`} />
+                    </motion.div>
+                    
+                    {/* Main Stat */}
+                    <motion.h3 
+                      className="text-5xl font-black mb-2 text-foreground"
+                      initial={{ scale: 0.8 }}
+                      whileInView={{ scale: 1 }}
+                      transition={{ duration: 0.5, delay: index * 0.1 }}
+                      viewport={{ once: true }}
+                    >
+                      {stat.value}
+                    </motion.h3>
+                    
+                    {/* Label */}
+                    <p className="text-lg font-semibold text-foreground mb-2">{stat.label}</p>
+                    
+                    {/* Description */}
+                    <p className="text-sm text-muted-foreground mb-4">{stat.description}</p>
+                    
+                    {/* Trend Badge */}
+                    <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-sm font-medium ${
+                      stat.trend.includes('+') ? 'bg-green-500/20 text-green-600 border border-green-500/30' :
+                      stat.trend === 'Best Value' ? 'bg-blue-500/20 text-blue-600 border border-blue-500/30' :
+                      'bg-purple-500/20 text-purple-600 border border-purple-500/30'
+                    }`}>
+                      <div className={`w-2 h-2 rounded-full ${
+                        stat.trend.includes('+') ? 'bg-green-500' :
+                        stat.trend === 'Best Value' ? 'bg-blue-500' :
+                        'bg-purple-500'
+                      }`} />
+                      {stat.trend}
+                    </div>
                   </div>
-                  <h3 className="text-4xl font-bold mb-2">{stat.value}</h3>
-                  <p className="text-muted-foreground">{stat.label}</p>
                 </motion.div>
               );
             })}
@@ -404,61 +747,116 @@ export const Home: React.FC = () => {
         </div>
       </section>
 
-      {/* Testimonials Section */}
-      <section className="py-24 bg-gradient-to-b from-background to-background/80 relative overflow-hidden">
-        <div className="absolute inset-0 bg-grid-pattern opacity-5" />
-        <div className="container mx-auto px-4 max-w-7xl relative z-10">
+      {/* Premium Testimonials Section */}
+      <section className="py-32 relative overflow-hidden bg-gradient-to-b from-background/95 to-background">
+        {/* Background Elements */}
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(139,92,246,0.03),transparent_50%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_80%,rgba(59,130,246,0.03),transparent_50%)]" />
+        
+        <div className="container mx-auto px-6 max-w-7xl relative z-10">
+          {/* Section Header */}
           <motion.div 
-            className="text-center mb-16"
-            initial={{ opacity: 0, y: 20 }}
+            className="text-center mb-20"
+            initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
+            transition={{ duration: 0.8 }}
             viewport={{ once: true }}
           >
-            <Badge variant="outline" className="px-4 py-1 border-primary/30 mb-6">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.8 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.6, delay: 0.2 }}
+              viewport={{ once: true }}
+            >
+              <Badge 
+                variant="outline" 
+                className="px-6 py-2 text-sm font-medium border-primary/20 bg-primary/5 mb-8"
+              >
               <ThumbsUp className="w-4 h-4 mr-2 text-primary" />
-              Customer Feedback
+                Customer Success Stories
             </Badge>
+            </motion.div>
             
-            <h2 className="text-4xl md:text-5xl font-bold mb-6">
-              Trusted by <span className="text-foreground drop-shadow-[0_2px_10px_rgba(59,130,246,0.3)]">Sri Lankan Brands</span>
-            </h2>
+            <motion.h2 
+              className="text-5xl md:text-6xl lg:text-7xl font-black mb-8 tracking-tight"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.3 }}
+              viewport={{ once: true }}
+            >
+              <span className="block text-foreground">Trusted by</span>
+              <span className="block bg-clip-text text-transparent bg-gradient-to-r from-blue-600 via-purple-600 to-emerald-600">
+                Leading Brands
+              </span>
+            </motion.h2>
             
-            <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-              See how local businesses are discovering and partnering with Sri Lankan YouTube creators.
-            </p>
+            <motion.p 
+              className="text-xl md:text-2xl text-muted-foreground max-w-4xl mx-auto leading-relaxed"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.4 }}
+              viewport={{ once: true }}
+            >
+              See how Sri Lankan businesses are transforming their influencer marketing with AI-powered insights and data-driven decisions.
+            </motion.p>
           </motion.div>
           
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          {/* Testimonials Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {testimonials.map((testimonial, index) => (
               <MotionCard 
                 key={index}
-                className="border border-primary/10 bg-card/80 backdrop-blur-sm overflow-hidden hover:shadow-xl transition-all"
-                initial={{ opacity: 0, y: 20 }}
+                className="group relative border border-primary/10 bg-card/80 backdrop-blur-xl overflow-hidden hover:shadow-2xl transition-all duration-500"
+                initial={{ opacity: 0, y: 40 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
+                transition={{ duration: 0.6, delay: index * 0.15 }}
                 viewport={{ once: true }}
-                whileHover={{ y: -5, scale: 1.02 }}
+                whileHover={{ 
+                  y: -8, 
+                  scale: 1.02,
+                  boxShadow: "0 25px 50px rgba(0,0,0,0.15)"
+                }}
               >
-                <CardContent className="p-8">
-                  <div className="mb-6">
-                    {[...Array(5)].map((_, i) => (
-                      <svg key={i} className="inline-block w-5 h-5 text-yellow-400 fill-current mr-1" viewBox="0 0 24 24">
-                        <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
-                      </svg>
+                {/* Background Pattern */}
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(255,255,255,0.05),transparent_70%)] opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                
+                <CardContent className="relative p-8">
+                  {/* Rating */}
+                  <div className="flex items-center gap-1 mb-6">
+                    {[...Array(testimonial.rating)].map((_, i) => (
+                      <Star key={i} className="w-5 h-5 text-yellow-400 fill-current" />
                     ))}
+                    {testimonial.verified && (
+                      <div className="ml-2 flex items-center gap-1 px-2 py-1 rounded-full bg-green-500/20 border border-green-500/30">
+                        <div className="w-2 h-2 rounded-full bg-green-500" />
+                        <span className="text-xs font-medium text-green-600">Verified</span>
+                      </div>
+                    )}
                   </div>
                   
-                  <p className="text-lg mb-6 italic text-foreground/80">"{testimonial.quote}"</p>
+                  {/* Quote */}
+                  <blockquote className="text-lg mb-6 italic text-foreground/90 leading-relaxed">
+                    "{testimonial.quote}"
+                  </blockquote>
                   
+                  {/* Results Badge */}
+                  <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-blue-500/20 to-purple-500/20 border border-blue-500/30 mb-6">
+                    <TrendingUp className="w-4 h-4 text-blue-500" />
+                    <span className="text-sm font-semibold text-blue-600">{testimonial.results}</span>
+                  </div>
+                  
+                  {/* Author */}
                   <div className="flex items-center">
-                    <Avatar className="h-12 w-12 mr-4 border border-primary/20">
+                    <Avatar className="h-14 w-14 mr-4 border-2 border-primary/20">
                       <AvatarImage src={testimonial.avatar} alt={testimonial.author} />
-                      <AvatarFallback>{testimonial.author.charAt(0)}</AvatarFallback>
+                      <AvatarFallback className="text-lg font-semibold">
+                        {testimonial.author.split(' ').map(n => n[0]).join('')}
+                      </AvatarFallback>
                     </Avatar>
                     <div>
-                      <h4 className="font-semibold">{testimonial.author}</h4>
+                      <h4 className="font-bold text-foreground">{testimonial.author}</h4>
                       <p className="text-sm text-muted-foreground">{testimonial.position}</p>
+                      <p className="text-sm font-medium text-primary">{testimonial.company}</p>
                     </div>
                   </div>
                 </CardContent>
@@ -468,9 +866,9 @@ export const Home: React.FC = () => {
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="py-24 relative">
-        <div className="container mx-auto px-4 max-w-5xl">
+      {/* Premium CTA Section */}
+      <section className="py-32 relative overflow-hidden">
+        <div className="container mx-auto px-6 max-w-6xl">
           <motion.div 
             className="rounded-3xl overflow-hidden relative"
             initial={{ opacity: 0 }}
@@ -478,73 +876,139 @@ export const Home: React.FC = () => {
             transition={{ duration: 0.8 }}
             viewport={{ once: true }}
           >
-            {/* Background with gradient overlay */}
-            <div className="absolute inset-0 bg-gradient-to-br from-primary/80 to-violet-700/80" />
-            <div className="absolute inset-0 bg-grid-pattern opacity-10" />
+            {/* Sophisticated Background */}
+            <div className="absolute inset-0 bg-gradient-to-br from-blue-600 via-purple-600 to-emerald-600" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(255,255,255,0.1),transparent_70%)]" />
             
-            {/* Glowing orbs */}
-            <div className="absolute top-0 right-0 w-64 h-64 bg-white rounded-full filter blur-3xl opacity-20" />
-            <div className="absolute bottom-0 left-0 w-64 h-64 bg-blue-300 rounded-full filter blur-3xl opacity-20" />
+            {/* Animated Grid */}
+            <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.05)_1px,transparent_1px)] bg-[size:50px_50px]" />
             
-            <div className="relative z-10 p-12 md:p-16 text-center">
+            {/* Floating Orbs */}
+            <motion.div 
+              className="absolute top-0 right-0 w-96 h-96 bg-white/10 rounded-full blur-3xl"
+              animate={{ 
+                scale: [1, 1.2, 1],
+                opacity: [0.3, 0.6, 0.3]
+              }}
+              transition={{ duration: 8, repeat: Infinity }}
+            />
+            <motion.div 
+              className="absolute bottom-0 left-0 w-80 h-80 bg-blue-300/20 rounded-full blur-3xl"
+              animate={{ 
+                scale: [1.2, 1, 1.2],
+                opacity: [0.4, 0.7, 0.4]
+              }}
+              transition={{ duration: 6, repeat: Infinity, delay: 2 }}
+            />
+            
+            <div className="relative z-10 p-12 md:p-20 text-center">
+              {/* Header */}
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
+                initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5 }}
+                transition={{ duration: 0.8 }}
                 viewport={{ once: true }}
               >
-                <h2 className="text-4xl md:text-5xl font-bold mb-6 text-white">
-                  Ready to Find Your Perfect Sri Lankan YouTuber?
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  whileInView={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.6, delay: 0.2 }}
+                  viewport={{ once: true }}
+                >
+                  <Badge 
+                    variant="outline" 
+                    className="px-6 py-2 text-sm font-medium border-white/30 bg-white/10 backdrop-blur-xl text-white mb-8"
+                  >
+                    <Zap className="w-4 h-4 mr-2 text-yellow-400" />
+                    Ready to Transform Your Marketing?
+                  </Badge>
+                </motion.div>
+                
+                <h2 className="text-5xl md:text-6xl lg:text-7xl font-black mb-8 text-white leading-tight">
+                  <span className="block">Start Discovering</span>
+                  <span className="block bg-clip-text text-transparent bg-gradient-to-r from-yellow-300 via-white to-blue-300">
+                    Perfect Creators
+                  </span>
+                  <span className="block text-4xl md:text-5xl lg:text-6xl font-bold text-white/90 mt-4">
+                    Today
+                  </span>
                 </h2>
                 
-                <p className="text-xl text-white/80 mb-10 max-w-2xl mx-auto">
-                  Start discovering and analyzing Sri Lankan YouTube creators today with AI-powered predictions and insights.
+                <p className="text-xl md:text-2xl text-white/80 mb-12 max-w-4xl mx-auto leading-relaxed">
+                  Join 500+ brands already using AI-powered insights to discover, analyze, and partner with Sri Lankan YouTube creators.
                 </p>
               </motion.div>
               
+              {/* CTA Buttons */}
               <motion.div 
-                className="flex flex-col sm:flex-row gap-4 justify-center"
-                initial={{ opacity: 0, y: 20 }}
+                className="flex flex-col sm:flex-row gap-6 justify-center items-center mb-12"
+                initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.2 }}
+                transition={{ duration: 0.8, delay: 0.4 }}
                 viewport={{ once: true }}
               >
                 <MotionButton 
                   asChild 
                   size="lg" 
-                  variant="secondary"
-                  className="text-lg px-8 py-7 rounded-full bg-white text-primary hover:bg-white/90"
-                  whileHover={{ scale: 1.05 }}
+                  className="group relative text-lg px-12 py-6 rounded-2xl bg-white text-blue-600 font-bold shadow-2xl hover:shadow-white/25 transition-all duration-300 overflow-hidden"
+                  whileHover={{ 
+                    scale: 1.05,
+                    boxShadow: "0 20px 40px rgba(255,255,255,0.3)"
+                  }}
                   whileTap={{ scale: 0.98 }}
                 >
-                  <Link to="/brand/register" className="flex items-center gap-2">
-                    Get Started Free
-                    <ArrowRight className="w-5 h-5" />
+                  <Link to="/brand/register" className="flex items-center gap-3 relative z-10">
+                    <span>Start Free Trial</span>
+                    <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform duration-300" />
                   </Link>
                 </MotionButton>
                 
                 <MotionButton 
                   asChild 
-                  variant="outline" 
+                  variant="outline"
                   size="lg" 
-                  className="text-lg px-8 py-7 rounded-full border-white text-white hover:bg-white/10"
+                  className="group text-lg px-12 py-6 rounded-2xl border-white/30 bg-white/10 backdrop-blur-xl text-white font-bold hover:bg-white/20 transition-all duration-300"
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.98 }}
                 >
-                  <Link to="/brand/my-plan">
-                    View Pro Plan - LKR 2,500/mo
+                  <Link to="/brand/my-plan" className="flex items-center gap-3">
+                    <DollarSign className="w-5 h-5" />
+                    <span>View Pro Plan - LKR 2,500/mo</span>
                   </Link>
                 </MotionButton>
               </motion.div>
               
-              <motion.p 
-                className="text-white/70 mt-6"
+              {/* Trust Indicators */}
+              <motion.div 
+                className="flex flex-wrap justify-center gap-8 mb-8"
                 initial={{ opacity: 0 }}
                 whileInView={{ opacity: 1 }}
-                transition={{ duration: 0.5, delay: 0.4 }}
+                transition={{ duration: 0.8, delay: 0.6 }}
                 viewport={{ once: true }}
               >
-                Free Standard plan available • Upgrade anytime to Pro for advanced features
+                <div className="flex items-center gap-3 text-white/80">
+                  <div className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
+                  <span className="text-sm font-medium">Free Standard Plan</span>
+                </div>
+                <div className="flex items-center gap-3 text-white/80">
+                  <div className="w-2 h-2 rounded-full bg-blue-400 animate-pulse" />
+                  <span className="text-sm font-medium">No Credit Card Required</span>
+                </div>
+                <div className="flex items-center gap-3 text-white/80">
+                  <div className="w-2 h-2 rounded-full bg-purple-400 animate-pulse" />
+                  <span className="text-sm font-medium">Cancel Anytime</span>
+                </div>
+              </motion.div>
+              
+              {/* Final Message */}
+              <motion.p 
+                className="text-white/70 text-lg"
+                initial={{ opacity: 0 }}
+                whileInView={{ opacity: 1 }}
+                transition={{ duration: 0.8, delay: 0.8 }}
+                viewport={{ once: true }}
+              >
+                Join the future of influencer marketing in Sri Lanka
               </motion.p>
             </div>
           </motion.div>

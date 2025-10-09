@@ -31,6 +31,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Spinner, ButtonSpinner, LoadingOverlay } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 import { Progress } from '@/components/ui/progress';
 import { Sheet, SheetContent } from '@/components/ui/sheet';
@@ -330,7 +331,8 @@ export const SearchInfluencer: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen relative overflow-hidden">
+    <LoadingOverlay isLoading={loading} text="Searching for perfect influencers...">
+      <div className="min-h-screen relative overflow-hidden">
       {/* Background decoration */}
       <div
         className="absolute top-[10%] right-[5%] w-[40%] h-[60%] pointer-events-none z-0"
@@ -475,16 +477,13 @@ export const SearchInfluencer: React.FC = () => {
                 }}
               >
                       {generatingQuestions ? (
-                  <>
-                    <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                    Finding Influencers...
-                  </>
-                ) : (
-                  <>
-                    <Search className="w-5 h-5 mr-2" />
-                    Find Influencers
-                  </>
-                )}
+                        <ButtonSpinner isLoading={true} loadingText="Finding Influencers..." />
+                      ) : (
+                        <>
+                          <Search className="w-5 h-5 mr-2" />
+                          Find Influencers
+                        </>
+                      )}
               </Button>
             </div>
           </CardContent>
@@ -987,7 +986,7 @@ export const SearchInfluencer: React.FC = () => {
                     </motion.div>
                   );
                 })}
-            </div>
+              </div>
             </motion.div>
           )}
         </AnimatePresence>
@@ -1039,7 +1038,7 @@ export const SearchInfluencer: React.FC = () => {
                 disabled={loadingSavedSearches}
               >
                 {loadingSavedSearches ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <ButtonSpinner isLoading={true} />
                 ) : (
                   <RefreshCw className="w-4 h-4" />
                 )}
@@ -1048,8 +1047,8 @@ export const SearchInfluencer: React.FC = () => {
 
             {loadingSavedSearches ? (
               <div className="flex items-center justify-center py-8">
-                <Loader2 className="w-6 h-6 animate-spin mr-2 text-foreground" />
-                <span className="text-foreground">Loading saved searches...</span>
+                <Spinner size="lg" variant="primary" />
+                <span className="text-foreground ml-2">Loading saved searches...</span>
               </div>
             ) : savedSearches.length === 0 ? (
               <div className="text-center py-8">
@@ -1126,6 +1125,7 @@ export const SearchInfluencer: React.FC = () => {
           </div>
         </SheetContent>
       </Sheet>
-    </div>
+      </div>
+    </LoadingOverlay>
   );
 };

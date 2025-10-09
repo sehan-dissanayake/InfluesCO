@@ -4,7 +4,8 @@ import { useAuth } from '../contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Loader2, ShieldCheck } from 'lucide-react';
+import { Spinner, ButtonSpinner } from '@/components/ui/spinner';
+import { ShieldCheck } from 'lucide-react';
 
 export const AdminLogin: React.FC = () => {
   const { user, login } = useAuth();
@@ -103,10 +104,7 @@ export const AdminLogin: React.FC = () => {
                   }}
                 >
                   {loading ? (
-                    <>
-                      <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                      Signing in...
-                    </>
+                    <ButtonSpinner isLoading={true} loadingText="Signing in..." />
                   ) : (
                     'Sign In to Admin Panel'
                   )}

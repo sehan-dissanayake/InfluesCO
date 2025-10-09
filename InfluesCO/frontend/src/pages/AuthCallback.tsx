@@ -1,12 +1,14 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { PageLoader } from '@/components/ui/spinner';
 import toast from 'react-hot-toast';
 
 export default function AuthCallback() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { setAuthenticatedUser } = useAuth();
+  const [isProcessing, setIsProcessing] = useState(true);
 
   useEffect(() => {
     const handleCallback = async () => {
@@ -49,22 +51,22 @@ export default function AuthCallback() {
         console.error('Auth callback error:', error);
         toast.error('Authentication failed');
         navigate('/login/brand');
+      } finally {
+        setIsProcessing(false);
       }
     };
 
     handleCallback();
   }, [searchParams, navigate, setAuthenticatedUser]);
 
+  if (isProcessing) {
+    return <PageLoader text="Completing authentication..." />;
+  }
+
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-      <div className="max-w-md w-full bg-white rounded-lg shadow-md p-8 text-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-        <h2 className="text-xl font-semibold text-gray-900 mb-2">
-          Completing Sign In...
-        </h2>
-        <p className="text-gray-600">
-          Please wait while we complete your authentication.
-        </p>
+      <div className="text-center">
+        <h2 className="text-xl font-semibold text-gray-900">Redirecting...</h2>
       </div>
     </div>
   );

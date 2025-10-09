@@ -19,6 +19,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Spinner, LoadingOverlay, ButtonSpinner, ListSkeleton } from '@/components/ui/spinner';
 
 
 interface TabPanelProps {
@@ -308,7 +309,8 @@ const MyPlan: React.FC = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto p-6">
+    <LoadingOverlay isLoading={loading} text="Loading subscription data...">
+      <div className="max-w-7xl mx-auto p-6">
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-3xl md:text-4xl font-bold">
           Subscription Management
@@ -319,8 +321,14 @@ const MyPlan: React.FC = () => {
           variant="outline"
           className="gap-2"
         >
-          <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
-          Refresh
+          {refreshing ? (
+            <ButtonSpinner isLoading={true} loadingText="Refreshing..." />
+          ) : (
+            <>
+              <RefreshCw className="w-4 h-4" />
+              Refresh
+            </>
+          )}
         </Button>
       </div>
 
@@ -745,14 +753,18 @@ const MyPlan: React.FC = () => {
                   background: 'linear-gradient(135deg, #0062FF 0%, #6366F1 100%)',
                 }}
               >
-                {isUpgrading && <Loader2 className="w-5 h-5 animate-spin" />}
-                {isUpgrading ? 'Processing...' : 'Upgrade Now'}
+                {isUpgrading ? (
+                  <ButtonSpinner isLoading={true} loadingText="Processing..." />
+                ) : (
+                  'Upgrade Now'
+                )}
               </Button>
             </div>
           </div>
         </div>
       )}
-    </div>
+      </div>
+    </LoadingOverlay>
   );
 };
 

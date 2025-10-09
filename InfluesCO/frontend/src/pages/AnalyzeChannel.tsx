@@ -30,7 +30,7 @@ import { PredictionCharts } from '../components/PredictionCharts';
 import { TopicWordCloud } from '../components/TopicWordCloud';
 import { BrandingKeywords } from '../components/BrandingKeywords';
 import { LookalikeChannels } from '../components/LookalikeChannels';
-import toast from 'react-hot-toast';
+import { Spinner, LoadingOverlay, ButtonSpinner } from '@/components/ui/spinner';
 
 export const AnalyzeChannel: React.FC = () => {
   const { theme: themeMode } = useThemeContext();
@@ -297,7 +297,7 @@ export const AnalyzeChannel: React.FC = () => {
                 }}
               >
                 {loading ? (
-                  <Loader2 className="w-5 h-5 animate-spin" />
+                  <ButtonSpinner isLoading={true} loadingText="Analyzing..." />
                 ) : (
                   <>
                     <BarChart3 className="w-5 h-5 mr-2" />
@@ -351,8 +351,8 @@ export const AnalyzeChannel: React.FC = () => {
         {loading && (
           <div className="flex justify-center py-8">
             <div className="text-center">
-              <Loader2 className="w-14 h-14 animate-spin mx-auto mb-2 text-blue-600" />
-              <p className="text-lg text-gray-600 dark:text-gray-400">
+              <Spinner size="xl" variant="primary" />
+              <p className="text-lg text-gray-600 dark:text-gray-400 mt-4">
                 Analyzing channel data...
               </p>
             </div>

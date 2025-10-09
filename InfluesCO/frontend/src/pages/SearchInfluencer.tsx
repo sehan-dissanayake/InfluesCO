@@ -12,10 +12,13 @@ import {
   Trash2,
   RefreshCw,
   ArrowRight,
-  ChevronRight,
   Star,
   BarChart3,
   Sparkles,
+  User,
+  Users2,
+  Crown,
+  Zap,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useThemeContext } from '../contexts/ThemeContext';
@@ -44,7 +47,15 @@ type Item = {
   thumbnail_url?: string;
 };
 
-type SearchStep = 'initial' | 'questions' | 'results';
+type SearchStep = 'initial' | 'questions' | 'tier-filter' | 'results';
+
+type InfluencerTier = 'Nano-Influencer' | 'Micro-Influencer' | 'Mid-Tier Influencer' | 'Macro-Influencer' | 'Mega-Influencer';
+
+type SearchFilters = {
+  strategy: 'smoothed'; // Fixed to smoothed
+  subscriberTier: InfluencerTier | null;
+  topK: number; // Fixed to 10
+};
 
 export const SearchInfluencer: React.FC = () => {
   const navigate = useNavigate();
@@ -70,6 +81,13 @@ export const SearchInfluencer: React.FC = () => {
   const [autoSaving, setAutoSaving] = useState(false);
   const [lastSavedSearchId, setLastSavedSearchId] = useState<string | null>(null);
   const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set());
+  
+  // Filter state
+  const [filters, setFilters] = useState<SearchFilters>({
+    strategy: 'smoothed',
+    subscriberTier: null,
+    topK: 10,
+  });
 
   const categoryColors = {
     product: '#FF6B6B',
@@ -87,12 +105,21 @@ export const SearchInfluencer: React.FC = () => {
     differentiators: '🎯',
   };
 
+  // Subscriber tier definitions (in log1p format for API)
+  const subscriberTiers = {
+    'Nano-Influencer': { min: 0, max: Math.log1p(999), label: '1-999 subscribers', icon: User },
+    'Micro-Influencer': { min: Math.log1p(1000), max: Math.log1p(49999), label: '1K-50K subscribers', icon: Users },
+    'Mid-Tier Influencer': { min: Math.log1p(50000), max: Math.log1p(499999), label: '50K-500K subscribers', icon: Users2 },
+    'Macro-Influencer': { min: Math.log1p(500000), max: Math.log1p(999999), label: '500K-1M subscribers', icon: Crown },
+    'Mega-Influencer': { min: Math.log1p(1000000), max: Infinity, label: '1M+ subscribers', icon: Zap },
+  };
+
   const handleInitialSearch = async () => {
     if (query.trim().length < 20) {
       setError('Please provide a longer description (minimum 20 characters).');
       return;
     }
-
+    
     setError(null);
     setGeneratingQuestions(true);
     
@@ -129,8 +156,8 @@ export const SearchInfluencer: React.FC = () => {
     if (currentQuestionIndex < questions.length - 1) {
       setCurrentQuestionIndex(prev => prev + 1);
     } else {
-      // All questions answered, proceed to search
-      handleFinalSearch();
+      // All questions answered, proceed to tier filter
+      setCurrentStep('tier-filter');
     }
   };
 
@@ -170,22 +197,31 @@ export const SearchInfluencer: React.FC = () => {
         questionResponses
       );
       
-      // Search for influencers
-      const res = await api.post('/recommendations/influencers', {
+      // Build search parameters with filters
+      const searchParams: any = {
         brand_desc: refinedDescription.trim(),
-        top_k: 12,
-        strategy: 'smoothed',
-      });
+        top_k: filters.topK,
+        strategy: filters.strategy,
+      };
+
+      // Add subscriber tier filters
+      if (filters.subscriberTier) {
+        const tier = subscriberTiers[filters.subscriberTier];
+        searchParams.min_subscribers = tier.min;
+        if (tier.max !== Infinity) {
+          searchParams.max_subscribers = tier.max;
+        }
+      }
+
+      // Search for influencers
+      const res = await api.post('/recommendations/influencers', searchParams);
       
       const searchResults = res.data.items || [];
       setItems(searchResults);
       setCurrentStep('results');
       
       // Auto-save the search
-      await autoSaveSearch(searchResults, {
-        top_k: 12,
-        strategy: 'smoothed',
-      });
+      await autoSaveSearch(searchResults, searchParams);
     } catch (e: any) {
       setError(e.response?.data?.detail || 'Search failed');
     } finally {
@@ -288,6 +324,11 @@ export const SearchInfluencer: React.FC = () => {
     });
   };
 
+  const handleTierSelection = (tier: InfluencerTier) => {
+    setFilters(prev => ({ ...prev, subscriberTier: tier }));
+    handleFinalSearch();
+  };
+
   return (
     <div className="min-h-screen relative overflow-hidden">
       {/* Background decoration */}
@@ -331,7 +372,7 @@ export const SearchInfluencer: React.FC = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 1, delay: 0.5, ease: "easeOut" }}
             >
-              Describe your brand and campaign goals to discover the most relevant YouTube creators for collaboration
+            Describe your brand and campaign goals to discover the most relevant YouTube creators for collaboration
             </motion.p>
           </motion.div>
         )}
@@ -347,109 +388,110 @@ export const SearchInfluencer: React.FC = () => {
               exit={{ opacity: 0, y: -40 }}
               transition={{ duration: 0.5 }}
             >
-              <Card
+        <Card
                 className="mb-6"
-                style={{
-                  background: themeMode === 'dark'
-                    ? 'linear-gradient(145deg, #121432 0%, #1A1F45 100%)'
-                    : 'linear-gradient(145deg, #FFFFFF 0%, #F8FAFF 100%)',
-                  borderColor: themeMode === 'dark'
-                    ? 'rgba(91, 141, 239, 0.15)'
-                    : 'rgba(0, 98, 255, 0.08)',
-                  boxShadow: themeMode === 'dark'
-                    ? '0 20px 40px rgba(0, 0, 0, 0.2)'
-                    : '0 20px 40px rgba(0, 98, 255, 0.1)',
-                }}
-              >
-                <CardContent className="p-6 md:p-12">
-                  <div className="mb-8">
-                    <h3 className="text-xl font-semibold mb-6">Brand Description</h3>
+          style={{
+            background: themeMode === 'dark'
+              ? 'linear-gradient(145deg, #121432 0%, #1A1F45 100%)'
+              : 'linear-gradient(145deg, #FFFFFF 0%, #F8FAFF 100%)',
+            borderColor: themeMode === 'dark'
+              ? 'rgba(91, 141, 239, 0.15)'
+              : 'rgba(0, 98, 255, 0.08)',
+            boxShadow: themeMode === 'dark'
+              ? '0 20px 40px rgba(0, 0, 0, 0.2)'
+              : '0 20px 40px rgba(0, 98, 255, 0.1)',
+          }}
+        >
+          <CardContent className="p-6 md:p-12">
+            <div className="mb-8">
+              <h3 className="text-xl font-semibold mb-6">Brand Description</h3>
                     <Textarea
-                      className="w-full min-h-[120px] p-4 rounded-lg border-2 bg-background text-foreground resize-none transition-all duration-300 focus:outline-none focus:ring-2"
-                      style={{
-                        borderColor: themeMode === 'dark'
-                          ? 'rgba(91, 141, 239, 0.3)'
-                          : 'rgba(0, 98, 255, 0.2)',
-                      }}
-                      placeholder="Example: We are a sustainable fashion brand targeting eco-conscious millennials. We want to collaborate with lifestyle influencers who share values around environmental responsibility, ethical fashion, and conscious living. Our products include organic cotton clothing, recycled accessories, and eco-friendly home goods..."
-                      value={query}
+                className="w-full min-h-[120px] p-4 rounded-lg border-2 bg-background text-foreground resize-none transition-all duration-300 focus:outline-none focus:ring-2"
+                style={{
+                  borderColor: themeMode === 'dark'
+                    ? 'rgba(91, 141, 239, 0.3)'
+                    : 'rgba(0, 98, 255, 0.2)',
+                }}
+                placeholder="Example: We are a sustainable fashion brand targeting eco-conscious millennials. We want to collaborate with lifestyle influencers who share values around environmental responsibility, ethical fashion, and conscious living. Our products include organic cotton clothing, recycled accessories, and eco-friendly home goods..."
+                value={query}
                       onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setQuery(e.target.value)}
-                    />
-                    <div className="flex justify-between items-center mt-4">
-                      <p
-                        className={`text-sm font-medium ${
-                          query.length < 20 ? 'text-red-500' : 'text-green-500'
-                        }`}
-                      >
-                        {query.length}/20 characters minimum
-                      </p>
-                      <p className="text-sm text-muted-foreground">
-                        {query.length} characters
-                      </p>
-                    </div>
-                    {query.length > 0 && query.length < 20 && (
-                      <div className="mt-2 h-1 bg-muted rounded-full overflow-hidden">
-                        <div
-                          className="h-full bg-red-500 rounded-full transition-all duration-300"
-                          style={{ width: `${(query.length / 20) * 100}%` }}
-                        />
-                      </div>
-                    )}
-                    {query.length >= 20 && (
-                      <div className="mt-2 h-1 bg-muted rounded-full overflow-hidden">
-                        <div className="h-full bg-green-500 rounded-full w-full" />
-                      </div>
-                    )}
-                  </div>
+              />
+              <div className="flex justify-between items-center mt-4">
+                <p
+                  className={`text-sm font-medium ${
+                    query.length < 20 ? 'text-red-500' : 'text-green-500'
+                  }`}
+                >
+                  {query.length}/20 characters minimum
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  {query.length} characters
+                </p>
+              </div>
+              {query.length > 0 && query.length < 20 && (
+                <div className="mt-2 h-1 bg-muted rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-red-500 rounded-full transition-all duration-300"
+                    style={{ width: `${(query.length / 20) * 100}%` }}
+                  />
+                </div>
+              )}
+              {query.length >= 20 && (
+                <div className="mt-2 h-1 bg-muted rounded-full overflow-hidden">
+                  <div className="h-full bg-green-500 rounded-full w-full" />
+                </div>
+              )}
+            </div>
 
-                  <div className="flex gap-4">
-                    <Button
-                      variant="outline"
-                      onClick={() => {
-                        setShowSavedSearches(true);
-                        loadSavedSearches();
-                      }}
-                      className="py-6 px-6 text-base font-semibold rounded-lg border-2 transition-all hover:-translate-y-0.5"
-                      style={{
-                        borderColor: themeMode === 'dark' ? '#5B8DEF' : '#0062FF',
-                        color: themeMode === 'dark' ? '#5B8DEF' : '#0062FF',
-                      }}
+            <div className="flex gap-4">
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setShowSavedSearches(true);
+                  loadSavedSearches();
+                }}
+                className="py-6 px-6 text-base font-semibold rounded-lg border-2 transition-all hover:-translate-y-0.5"
+                style={{
+                  borderColor: themeMode === 'dark' ? '#5B8DEF' : '#0062FF',
+                  color: themeMode === 'dark' ? '#5B8DEF' : '#0062FF',
+                }}
                       title="View your search history"
-                    >
-                      <Bookmark className="w-5 h-5 mr-2" />
+              >
+                <Bookmark className="w-5 h-5 mr-2" />
                       Search History
-                    </Button>
-                    
-                    <Button
-                      className="flex-1 py-6 text-lg font-semibold rounded-lg transition-all hover:-translate-y-0.5"
+              </Button>
+              
+              <Button
+                className="flex-1 py-6 text-lg font-semibold rounded-lg transition-all hover:-translate-y-0.5"
                       onClick={handleInitialSearch}
                       disabled={generatingQuestions || query.trim().length < 20}
-                      style={{
-                        background: themeMode === 'dark'
-                          ? 'linear-gradient(135deg, #5B8DEF 0%, #6366F1 100%)'
-                          : 'linear-gradient(135deg, #0062FF 0%, #6366F1 100%)',
-                        boxShadow: themeMode === 'dark'
-                          ? '0 8px 20px rgba(91, 141, 239, 0.3)'
-                          : '0 8px 20px rgba(0, 98, 255, 0.2)',
-                      }}
-                    >
+                style={{
+                  background: themeMode === 'dark'
+                    ? 'linear-gradient(135deg, #5B8DEF 0%, #6366F1 100%)'
+                    : 'linear-gradient(135deg, #0062FF 0%, #6366F1 100%)',
+                  boxShadow: themeMode === 'dark'
+                    ? '0 8px 20px rgba(91, 141, 239, 0.3)'
+                    : '0 8px 20px rgba(0, 98, 255, 0.2)',
+                }}
+              >
                       {generatingQuestions ? (
-                        <>
-                          <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                          Finding Influencers...
-                        </>
-                      ) : (
-                        <>
-                          <Search className="w-5 h-5 mr-2" />
-                          Find Influencers
-                        </>
-                      )}
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
+                  <>
+                    <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                    Finding Influencers...
+                  </>
+                ) : (
+                  <>
+                    <Search className="w-5 h-5 mr-2" />
+                    Find Influencers
+                  </>
+                )}
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
             </motion.div>
           )}
+
 
           {/* Questions Step */}
           {currentStep === 'questions' && (
@@ -460,16 +502,16 @@ export const SearchInfluencer: React.FC = () => {
               exit={{ opacity: 0, x: -40 }}
               transition={{ duration: 0.5 }}
             >
-              <Card
+          <Card
                 className="mb-6"
-                style={{
-                  background: themeMode === 'dark'
+            style={{
+              background: themeMode === 'dark'
                     ? 'linear-gradient(145deg, #121432 0%, #1A1F45 100%)'
                     : 'linear-gradient(145deg, #FFFFFF 0%, #F8FAFF 100%)',
-                  borderColor: themeMode === 'dark'
+              borderColor: themeMode === 'dark'
                     ? 'rgba(91, 141, 239, 0.15)'
                     : 'rgba(0, 98, 255, 0.08)',
-                  boxShadow: themeMode === 'dark'
+              boxShadow: themeMode === 'dark'
                     ? '0 20px 40px rgba(0, 0, 0, 0.2)'
                     : '0 20px 40px rgba(0, 98, 255, 0.1)',
                 }}
@@ -507,7 +549,7 @@ export const SearchInfluencer: React.FC = () => {
                             <div className="flex items-center gap-2 mb-4">
                               <Badge 
                                 className="text-xs"
-                                style={{
+            style={{
                                   backgroundColor: categoryColors[questions[currentQuestionIndex]?.category],
                                   color: 'white',
                                 }}
@@ -521,7 +563,7 @@ export const SearchInfluencer: React.FC = () => {
                             <Textarea
                               className="w-full min-h-[100px] p-4 rounded-lg border-2 bg-background text-foreground resize-none transition-all duration-300 focus:outline-none focus:ring-2"
                               style={{
-                                borderColor: themeMode === 'dark'
+              borderColor: themeMode === 'dark'
                                   ? 'rgba(91, 141, 239, 0.3)'
                                   : 'rgba(0, 98, 255, 0.2)',
                               }}
@@ -594,6 +636,78 @@ export const SearchInfluencer: React.FC = () => {
                     </Button>
                   </div>
                 </CardContent>
+          </Card>
+            </motion.div>
+          )}
+
+          {/* Tier Filter Step */}
+          {currentStep === 'tier-filter' && (
+            <motion.div
+              key="tier-filter"
+              initial={{ opacity: 0, x: 40 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -40 }}
+              transition={{ duration: 0.5 }}
+            >
+              <Card className="max-w-4xl mx-auto">
+                <CardContent className="p-8">
+                  <div className="text-center mb-8">
+                    <h2 className="text-3xl font-bold mb-4">Choose Influencer Tier</h2>
+                    <p className="text-lg text-muted-foreground">
+                      Select the subscriber range that best fits your campaign goals
+                    </p>
+                  </div>
+
+                  <div className="flex justify-center gap-3">
+                    {Object.entries(subscriberTiers).map(([tier, info]) => {
+                      const IconComponent = info.icon;
+                      return (
+                        <motion.div
+                          key={tier}
+                          whileHover={{ scale: 1.05 }}
+                          whileTap={{ scale: 0.95 }}
+                        >
+                          <Card
+                            className="cursor-pointer transition-all duration-300 hover:shadow-lg w-[160px]"
+                            onClick={() => handleTierSelection(tier as InfluencerTier)}
+                            style={{
+                              background: themeMode === 'dark'
+                                ? 'linear-gradient(145deg, #121432 0%, #1A1F45 100%)'
+                                : 'linear-gradient(145deg, #FFFFFF 0%, #F8FAFF 100%)',
+                              borderColor: themeMode === 'dark'
+                                ? 'rgba(91, 141, 239, 0.2)'
+                                : 'rgba(0, 98, 255, 0.1)',
+                            }}
+                          >
+                            <CardContent className="p-3 text-center">
+                              <div className="mb-2">
+                                <IconComponent className="w-6 h-6 mx-auto mb-1 text-blue-500" />
+                                <h3 className="text-xs font-bold mb-1">{tier}</h3>
+                                <p className="text-xs text-muted-foreground">{info.label}</p>
+                              </div>
+                              <div className="text-xs text-muted-foreground">
+                                Click to select
+                              </div>
+                            </CardContent>
+                          </Card>
+                        </motion.div>
+                      );
+                    })}
+                  </div>
+
+                  <div className="text-center mt-8">
+                    <Button
+                      variant="outline"
+                      onClick={() => {
+                        setFilters(prev => ({ ...prev, subscriberTier: null }));
+                        handleFinalSearch();
+                      }}
+                      className="px-8 py-3"
+                    >
+                      Skip - Show All Tiers
+                    </Button>
+                  </div>
+                </CardContent>
               </Card>
             </motion.div>
           )}
@@ -612,50 +726,50 @@ export const SearchInfluencer: React.FC = () => {
                   <div>
                     <h2 className="text-3xl md:text-4xl font-bold mb-2">
                       Recommended Influencers
-                    </h2>
+              </h2>
                     <p className="text-lg text-muted-foreground">
                       {items.length} perfect matches found for your brand
                     </p>
                   </div>
-                  <div className="flex items-center gap-4">
-                    <Badge
-                      variant="outline"
-                      className="text-sm"
-                      style={{
-                        borderColor: themeMode === 'dark' ? '#5B8DEF' : '#0062FF',
-                        color: themeMode === 'dark' ? '#5B8DEF' : '#0062FF',
-                      }}
-                    >
-                      Sorted by relevance
-                    </Badge>
-                    
-                    {autoSaving ? (
-                      <Badge
-                        variant="outline"
-                        className="text-sm"
-                        style={{
-                          borderColor: themeMode === 'dark' ? '#10B981' : '#059669',
-                          color: themeMode === 'dark' ? '#10B981' : '#059669',
-                        }}
-                      >
-                        <Loader2 className="w-3 h-3 mr-1 animate-spin" />
-                        Auto-saving...
-                      </Badge>
-                    ) : lastSavedSearchId ? (
-                      <Badge
-                        variant="outline"
-                        className="text-sm"
-                        style={{
-                          borderColor: themeMode === 'dark' ? '#10B981' : '#059669',
-                          color: themeMode === 'dark' ? '#10B981' : '#059669',
-                        }}
-                      >
-                        <CheckCircle className="w-3 h-3 mr-1" />
-                        Auto-saved
-                      </Badge>
-                    ) : null}
-                  </div>
-                </div>
+              <div className="flex items-center gap-4">
+                <Badge
+                  variant="outline"
+                  className="text-sm"
+                  style={{
+                    borderColor: themeMode === 'dark' ? '#5B8DEF' : '#0062FF',
+                    color: themeMode === 'dark' ? '#5B8DEF' : '#0062FF',
+                  }}
+                >
+                  Sorted by relevance
+                </Badge>
+                
+                {autoSaving ? (
+                  <Badge
+                    variant="outline"
+                    className="text-sm"
+                    style={{
+                      borderColor: themeMode === 'dark' ? '#10B981' : '#059669',
+                      color: themeMode === 'dark' ? '#10B981' : '#059669',
+                    }}
+                  >
+                    <Loader2 className="w-3 h-3 mr-1 animate-spin" />
+                    Auto-saving...
+                  </Badge>
+                ) : lastSavedSearchId ? (
+                  <Badge
+                    variant="outline"
+                    className="text-sm"
+                    style={{
+                      borderColor: themeMode === 'dark' ? '#10B981' : '#059669',
+                      color: themeMode === 'dark' ? '#10B981' : '#059669',
+                    }}
+                  >
+                    <CheckCircle className="w-3 h-3 mr-1" />
+                    Auto-saved
+                  </Badge>
+                ) : null}
+              </div>
+            </div>
 
                 <Button
                   variant="outline"
@@ -678,7 +792,7 @@ export const SearchInfluencer: React.FC = () => {
                   const isExpanded = expandedItems.has(item.channel_id);
                   return (
                     <motion.div
-                      key={item.channel_id}
+                  key={item.channel_id}
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.5, delay: index * 0.1 }}
@@ -687,25 +801,25 @@ export const SearchInfluencer: React.FC = () => {
                         className={`transition-all duration-300 hover:-translate-y-1 ${
                           isTopThree ? 'ring-2 ring-yellow-400/50 shadow-lg' : ''
                         }`}
-                        style={{
-                          background: themeMode === 'dark'
-                            ? 'linear-gradient(145deg, #121432 0%, #1A1F45 100%)'
-                            : 'linear-gradient(145deg, #FFFFFF 0%, #F8FAFF 100%)',
+                  style={{
+                    background: themeMode === 'dark'
+                      ? 'linear-gradient(145deg, #121432 0%, #1A1F45 100%)'
+                      : 'linear-gradient(145deg, #FFFFFF 0%, #F8FAFF 100%)',
                           borderColor: isTopThree 
                             ? 'rgba(255, 193, 7, 0.3)'
                             : themeMode === 'dark'
-                            ? 'rgba(91, 141, 239, 0.15)'
-                            : 'rgba(0, 98, 255, 0.08)',
+                      ? 'rgba(91, 141, 239, 0.15)'
+                      : 'rgba(0, 98, 255, 0.08)',
                           boxShadow: isTopThree
                             ? themeMode === 'dark'
                               ? '0 8px 25px rgba(255, 193, 7, 0.2)'
                               : '0 8px 25px rgba(255, 193, 7, 0.15)'
                             : themeMode === 'dark'
-                            ? '0 4px 6px rgba(0, 0, 0, 0.3)'
-                            : '0 2px 4px rgba(0, 0, 0, 0.1)',
-                        }}
-                      >
-                        <CardContent className="p-6">
+                      ? '0 4px 6px rgba(0, 0, 0, 0.3)'
+                      : '0 2px 4px rgba(0, 0, 0, 0.1)',
+                  }}
+                >
+                  <CardContent className="p-6">
                           {/* Main Content - Always Visible */}
                           <div className="flex items-center gap-4">
                             {/* Channel Thumbnail */}
@@ -726,24 +840,24 @@ export const SearchInfluencer: React.FC = () => {
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center gap-3 mb-2">
                                 <h3 className="text-xl font-bold text-foreground truncate">
-                                  {item.title || 'Untitled Channel'}
-                                </h3>
+                          {item.title || 'Untitled Channel'}
+                        </h3>
                                 {isTopThree && (
                                   <Badge className="bg-yellow-500 text-white font-bold px-2 py-1 text-xs">
                                     <Star className="w-3 h-3 mr-1" />
                                     Top {index + 1}
                                   </Badge>
                                 )}
-                              </div>
+                      </div>
                               <div className="flex items-center gap-4">
                                 <Badge className="font-semibold bg-green-500 text-white px-2 py-1 text-xs">
-                                  {(item.similarity * 100).toFixed(1)}% match
-                                </Badge>
+                        {(item.similarity * 100).toFixed(1)}% match
+                      </Badge>
                                 <span className="text-sm text-muted-foreground">
                                   #{index + 1} Match
                                 </span>
                               </div>
-                            </div>
+                    </div>
 
                             {/* Statistics */}
                             <div className="flex gap-6">
@@ -751,8 +865,8 @@ export const SearchInfluencer: React.FC = () => {
                                 <div className="flex items-center gap-2 mb-1">
                                   <Users className="w-4 h-4 text-blue-500" />
                                   <p className="text-lg font-bold text-foreground">
-                                    {Math.round(Math.exp(item.subscriber_count)).toLocaleString()}
-                                  </p>
+                          {Math.round(Math.exp(item.subscriber_count)).toLocaleString()}
+                        </p>
                                 </div>
                                 <p className="text-xs text-muted-foreground">Subscribers</p>
                               </div>
@@ -761,8 +875,8 @@ export const SearchInfluencer: React.FC = () => {
                                   <Eye className="w-4 h-4 text-purple-500" />
                                   <p className="text-lg font-bold text-foreground">
                                     {Math.round(Math.exp(item.view_count)).toLocaleString()}
-                                  </p>
-                                </div>
+                        </p>
+                      </div>
                                 <p className="text-xs text-muted-foreground">Views</p>
                               </div>
                             </div>
@@ -793,8 +907,8 @@ export const SearchInfluencer: React.FC = () => {
                                 <BarChart3 className="w-4 h-4" />
                                 Analyze
                               </Button>
-                            </div>
-                          </div>
+                      </div>
+                    </div>
 
                           {/* Expanded Content */}
                           <AnimatePresence>
@@ -816,64 +930,64 @@ export const SearchInfluencer: React.FC = () => {
                                   </div>
 
                                   {/* Topics */}
-                                  {item.topics && item.topics.length > 0 && (
+                    {item.topics && item.topics.length > 0 && (
                                     <div className="mb-6">
                                       <h4 className="text-sm font-semibold text-foreground flex items-center gap-2 mb-3">
                                         <Hash className="w-4 h-4" />
-                                        Topics
+                          Topics
                                       </h4>
-                                      <div className="flex flex-wrap gap-2">
+                        <div className="flex flex-wrap gap-2">
                                         {item.topics.map((topic) => (
-                                          <Badge
-                                            key={topic}
-                                            variant="outline"
+                            <Badge
+                              key={topic}
+                              variant="outline"
                                             className="text-xs px-2 py-1"
-                                            style={{
-                                              borderColor: themeMode === 'dark'
-                                                ? '#5B8DEF'
-                                                : '#0062FF',
-                                              color: themeMode === 'dark'
-                                                ? '#5B8DEF'
-                                                : '#0062FF',
-                                            }}
-                                          >
-                                            {topic}
-                                          </Badge>
-                                        ))}
-                                      </div>
-                                    </div>
-                                  )}
+                              style={{
+                                borderColor: themeMode === 'dark'
+                                  ? '#5B8DEF'
+                                  : '#0062FF',
+                                color: themeMode === 'dark'
+                                  ? '#5B8DEF'
+                                  : '#0062FF',
+                              }}
+                            >
+                              {topic}
+                            </Badge>
+                          ))}
+                        </div>
+                      </div>
+                    )}
 
                                   {/* Tags */}
-                                  {item.tags && item.tags.length > 0 && (
+                    {item.tags && item.tags.length > 0 && (
                                     <div>
                                       <h4 className="text-sm font-semibold text-foreground flex items-center gap-2 mb-3">
                                         <Hash className="w-4 h-4" />
                                         Tags
                                       </h4>
-                                      <div className="flex flex-wrap gap-2">
+                        <div className="flex flex-wrap gap-2">
                                         {item.tags.map((tag) => (
-                                          <Badge
-                                            key={tag}
+                            <Badge
+                              key={tag}
                                             variant="secondary"
                                             className="text-xs px-2 py-1"
-                                          >
-                                            {tag}
-                                          </Badge>
-                                        ))}
-                                      </div>
-                                    </div>
-                                  )}
+                            >
+                              {tag}
+                            </Badge>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                                 </div>
                               </motion.div>
                             )}
                           </AnimatePresence>
-                        </CardContent>
-                      </Card>
+                  </CardContent>
+                </Card>
                     </motion.div>
                   );
                 })}
-              </div>
+            </div>
             </motion.div>
           )}
         </AnimatePresence>
@@ -889,7 +1003,7 @@ export const SearchInfluencer: React.FC = () => {
             <Alert
               variant="destructive"
               className="mb-8 rounded-lg"
-              style={{
+          style={{
                 boxShadow: themeMode === 'dark'
                   ? '0 4px 12px rgba(255, 59, 59, 0.2)'
                   : '0 4px 12px rgba(255, 59, 59, 0.1)',

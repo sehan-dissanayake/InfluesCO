@@ -78,7 +78,7 @@ class ChannelInfo(BaseModel):
 
 class ChannelData(BaseModel):
     channel_info: ChannelInfo
-    original_search_name: str
+    original_search_name: Optional[str] = None
 
 
 class Channel(Document):

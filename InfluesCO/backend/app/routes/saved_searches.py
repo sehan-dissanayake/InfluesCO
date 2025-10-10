@@ -14,6 +14,8 @@ from app.models.saved_search import (
 from app.dependencies import get_current_user
 from app.models.user import User
 from app.database import db
+from app.routes.activity import log_user_activity
+from app.models.activity_log import ActivityType
 
 router = APIRouter(prefix="/saved-searches", tags=["saved-searches"])
 
@@ -34,6 +36,18 @@ async def save_search(
         )
         
         await saved_search.insert()
+        
+        # Log activity
+        await log_user_activity(
+            user_id=str(current_user.id),
+            action_type=ActivityType.CAMPAIGN_CREATED,
+            action_data={
+                "search_name": search_data.search_name,
+                "results_count": len(search_data.search_results),
+                "strategy": search_data.search_params.get("strategy", "smoothed")
+            }
+        )
+        
         return SavedSearchResponse(**saved_search.dict())
     
     except Exception as e:

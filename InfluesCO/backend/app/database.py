@@ -8,6 +8,8 @@ from app.models.user import User
 from app.models.payment import Payment, Subscription
 from app.models.channel import Channel, ChannelSummary, ChannelPrediction
 from app.models.saved_search import SavedSearch
+from app.models.saved_influencer import SavedInfluencer
+from app.models.activity_log import ActivityLog
 
 logger = logging.getLogger(__name__)
 
@@ -30,7 +32,7 @@ class Database:
             # Initialize Beanie with all document models
             await init_beanie(
                 database=cls.client[settings.database_name],
-                document_models=[User, Payment, Subscription, Channel, ChannelSummary, ChannelPrediction, SavedSearch]
+                document_models=[User, Payment, Subscription, Channel, ChannelSummary, ChannelPrediction, SavedSearch, SavedInfluencer, ActivityLog]
             )
             logger.info("Beanie initialized successfully")
             

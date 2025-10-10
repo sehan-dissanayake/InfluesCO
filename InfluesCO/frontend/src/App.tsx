@@ -15,6 +15,7 @@ import { AdminDashboard } from './pages/AdminDashboard';
 import { Profile } from './pages/Profile';
 import { SearchInfluencer } from './pages/SearchInfluencer';
 import { AnalyzeChannel } from './pages/AnalyzeChannel';
+import { SavedInfluencers } from './pages/SavedInfluencers';
 import MyPlan from './pages/MyPlan';
 import AuthCallback from './pages/AuthCallback';
 import PaymentSuccess from './pages/PaymentSuccess';
@@ -57,6 +58,14 @@ function AppContent() {
             element={
               <ProtectedRoute allowedRoles={['brand']}>
                 <AnalyzeChannel />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/brand/saved-influencers"
+            element={
+              <ProtectedRoute allowedRoles={['brand']}>
+                <SavedInfluencers />
               </ProtectedRoute>
             }
           />

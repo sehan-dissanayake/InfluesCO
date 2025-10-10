@@ -8,6 +8,9 @@ from app.config import settings
 from app.database import db
 from app.routes import auth_router, recommendations_router, payments_router, channels_router
 from app.routes.saved_searches import router as saved_searches_router
+from app.routes.saved_influencers import router as saved_influencers_router
+from app.routes.activity import router as activity_router
+from app.routes.dashboard import router as dashboard_router
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -56,6 +59,9 @@ app.include_router(recommendations_router)
 app.include_router(payments_router)
 app.include_router(channels_router)
 app.include_router(saved_searches_router)
+app.include_router(saved_influencers_router)
+app.include_router(activity_router)
+app.include_router(dashboard_router)
 
 # Global exception handler
 @app.exception_handler(Exception)

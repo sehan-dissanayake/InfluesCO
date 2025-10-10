@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Search,
@@ -19,6 +19,7 @@ import {
   Users2,
   Crown,
   Zap,
+  Heart,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useThemeContext } from '../contexts/ThemeContext';
@@ -27,6 +28,8 @@ import { savedSearchService } from '../services/savedSearchService';
 import type { SavedSearch } from '../services/savedSearchService';
 import GroqService from '../services/groq';
 import type { ClarifyingQuestion, QuestionResponse } from '../services/groq';
+import { ActivityService } from '../services/activityService';
+import toast from 'react-hot-toast';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -82,6 +85,8 @@ export const SearchInfluencer: React.FC = () => {
   const [autoSaving, setAutoSaving] = useState(false);
   const [lastSavedSearchId, setLastSavedSearchId] = useState<string | null>(null);
   const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set());
+  const [savedInfluencers, setSavedInfluencers] = useState<Set<string>>(new Set());
+  const [savingInfluencer, setSavingInfluencer] = useState<string | null>(null);
   
   // Filter state
   const [filters, setFilters] = useState<SearchFilters>({
@@ -223,6 +228,13 @@ export const SearchInfluencer: React.FC = () => {
       
       // Auto-save the search
       await autoSaveSearch(searchResults, searchParams);
+      
+      // Log search activity
+      await ActivityService.logSearchPerformed(
+        query,
+        searchResults.length,
+        filters.strategy
+      );
     } catch (e: any) {
       setError(e.response?.data?.detail || 'Search failed');
     } finally {
@@ -231,8 +243,104 @@ export const SearchInfluencer: React.FC = () => {
   };
 
   const handleChannelAnalysis = (channelId: string) => {
+    // Log activity
+    ActivityService.logInfluencerViewed(channelId, items.find(item => item.channel_id === channelId)?.title || 'Unknown Channel');
     navigate(`/brand/analyze-channel?channelId=${channelId}`);
   };
+
+  const checkSavedStatus = async (channelId: string) => {
+    try {
+      const response = await api.get(`/saved-influencers/check/${channelId}`);
+      return response.data.is_saved;
+    } catch (error) {
+      return false;
+    }
+  };
+
+  const saveInfluencer = async (item: Item) => {
+    try {
+      setSavingInfluencer(item.channel_id);
+      
+      const influencerData = {
+        channel_id: item.channel_id,
+        channel_title: item.title,
+        channel_description: item.description,
+        thumbnail_url: item.thumbnail_url,
+        subscriber_count: Math.exp(item.subscriber_count), // Convert from log1p
+        view_count: Math.exp(item.view_count), // Convert from log1p
+        topics: item.topics || [],
+        tags: item.tags || [],
+      };
+
+      await api.post('/saved-influencers/', influencerData);
+      
+      setSavedInfluencers(prev => new Set([...prev, item.channel_id]));
+      
+      // Log activity
+      await ActivityService.logInfluencerSaved(
+        item.channel_id,
+        item.title,
+        Math.exp(item.subscriber_count)
+      );
+      
+      toast.success(`${item.title} saved to favorites!`);
+    } catch (error: any) {
+      if (error.response?.status === 400 && error.response?.data?.detail === 'Influencer already saved') {
+        toast.error('This influencer is already saved');
+      } else {
+        toast.error('Failed to save influencer');
+      }
+      console.error('Error saving influencer:', error);
+    } finally {
+      setSavingInfluencer(null);
+    }
+  };
+
+  const removeInfluencer = async (item: Item) => {
+    try {
+      setSavingInfluencer(item.channel_id);
+      
+      await api.delete(`/saved-influencers/${item.channel_id}`);
+      
+      setSavedInfluencers(prev => {
+        const newSet = new Set(prev);
+        newSet.delete(item.channel_id);
+        return newSet;
+      });
+      
+      // Log activity
+      await ActivityService.logInfluencerUnsaved(item.channel_id, item.title);
+      
+      toast.success(`${item.title} removed from favorites`);
+    } catch (error: any) {
+      toast.error('Failed to remove influencer');
+      console.error('Error removing influencer:', error);
+    } finally {
+      setSavingInfluencer(null);
+    }
+  };
+
+  // Check saved status for all items when they change
+  useEffect(() => {
+    if (items.length > 0) {
+      const checkAllSavedStatus = async () => {
+        const savedStatuses = await Promise.all(
+          items.map(item => checkSavedStatus(item.channel_id))
+        );
+        
+        const savedSet = new Set<string>();
+        items.forEach((item, index) => {
+          if (savedStatuses[index]) {
+            savedSet.add(item.channel_id);
+          }
+        });
+        
+        setSavedInfluencers(savedSet);
+      };
+      
+      checkAllSavedStatus();
+    }
+  }, [items]);
 
   // Auto-save search function
   const autoSaveSearch = async (searchResults: Item[], searchParams: any) => {
@@ -898,6 +1006,39 @@ export const SearchInfluencer: React.FC = () => {
                                 />
                                 {isExpanded ? 'Less' : 'More'}
                               </Button>
+                              
+                              {/* Save/Unsave Button */}
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  const isSaved = savedInfluencers.has(item.channel_id);
+                                  if (isSaved) {
+                                    removeInfluencer(item);
+                                  } else {
+                                    saveInfluencer(item);
+                                  }
+                                }}
+                                disabled={savingInfluencer === item.channel_id}
+                                className={`flex items-center gap-2 ${
+                                  savedInfluencers.has(item.channel_id)
+                                    ? 'text-red-500 border-red-500 hover:bg-red-50 dark:hover:bg-red-900/20'
+                                    : 'text-green-500 border-green-500 hover:bg-green-50 dark:hover:bg-green-900/20'
+                                }`}
+                              >
+                                {savingInfluencer === item.channel_id ? (
+                                  <Loader2 className="w-4 h-4 animate-spin" />
+                                ) : (
+                                  <Heart 
+                                    className={`w-4 h-4 ${
+                                      savedInfluencers.has(item.channel_id) ? 'fill-current' : ''
+                                    }`} 
+                                  />
+                                )}
+                                {savedInfluencers.has(item.channel_id) ? 'Saved' : 'Save'}
+                              </Button>
+                              
                               <Button
                                 size="sm"
                                 onClick={() => handleChannelAnalysis(item.channel_id)}
@@ -906,7 +1047,7 @@ export const SearchInfluencer: React.FC = () => {
                                 <BarChart3 className="w-4 h-4" />
                                 Analyze
                               </Button>
-                      </div>
+                            </div>
                     </div>
 
                           {/* Expanded Content */}

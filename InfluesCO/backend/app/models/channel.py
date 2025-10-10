@@ -109,10 +109,16 @@ class PredictionData(BaseModel):
 
 
 class ModelParams(BaseModel):
-    model_config = ConfigDict(protected_namespaces=())
+    """Model parameters for predictions - flexible to handle different formats"""
+    model_config = ConfigDict(protected_namespaces=(), extra="allow")
     
-    order: List[int]
-    seasonal_order: List[int]
+    # New format fields
+    order: Optional[List[int]] = None
+    seasonal_order: Optional[List[int]] = None
+    
+    # Old format fields (for backward compatibility)
+    daily_seasonality: Optional[bool] = None
+    hourly_seasonality: Optional[bool] = None
 
 
 class ChannelPrediction(Document):

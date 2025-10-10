@@ -10,6 +10,7 @@ import {
   Search,
   BarChart3,
   CreditCard,
+  Heart,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useThemeContext } from '../contexts/ThemeContext';
@@ -60,6 +61,12 @@ const brandNavItems: NavItem[] = [
     href: "/brand/search-influencer",
     icon: Search,
     description: "Find the perfect influencers for your brand",
+  },
+  {
+    title: "Saved",
+    href: "/brand/saved-influencers",
+    icon: Heart,
+    description: "Your saved influencers and favorites",
   },
   {
     title: "Analytics",

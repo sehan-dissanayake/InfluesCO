@@ -54,6 +54,7 @@ def fetch_channel_data(pg_conn, channel_id: str) -> pd.DataFrame:
     query = "SELECT time, subscriber_count, view_count FROM channel_metrics WHERE channel_id = %s ORDER BY time;"
     df = pd.read_sql(query, pg_conn, params=(channel_id,))
     df['time'] = pd.to_datetime(df['time'])
+    df['time'] = df['time'].dt.tz_localize(None)
     return df
 
 def run_prophet_forecast(df: pd.DataFrame, metric_column: str) -> pd.DataFrame:

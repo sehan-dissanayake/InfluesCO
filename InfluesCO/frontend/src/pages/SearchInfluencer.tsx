@@ -1,26 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  Search,
-  Eye,
-  Users,
-  Hash,
-  CheckCircle,
-  AlertCircle,
-  Loader2,
-  Bookmark,
-  Trash2,
-  RefreshCw,
-  ArrowRight,
-  Star,
-  BarChart3,
-  Sparkles,
-  User,
-  Users2,
-  Crown,
-  Zap,
-  Heart,
-} from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useThemeContext } from '../contexts/ThemeContext';
 import api from '../services/api';
@@ -30,14 +10,13 @@ import GroqService from '../services/groq';
 import type { ClarifyingQuestion, QuestionResponse } from '../services/groq';
 import { ActivityService } from '../services/activityService';
 import toast from 'react-hot-toast';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Spinner, ButtonSpinner, LoadingOverlay } from '@/components/ui/spinner';
-import { Textarea } from '@/components/ui/textarea';
-import { Progress } from '@/components/ui/progress';
-import { Sheet, SheetContent } from '@/components/ui/sheet';
+import { LoadingOverlay } from '@/components/ui/spinner';
+import { InitialSearchStep } from '../components/SearchInfluencer/InitialSearchStep';
+import { QuestionsStep } from '../components/SearchInfluencer/QuestionsStep';
+import { TierFilterStep } from '../components/SearchInfluencer/TierFilterStep';
+import { ResultsStep } from '../components/SearchInfluencer/ResultsStep';
+import { SavedSearchesSheet } from '../components/SearchInfluencer/SavedSearchesSheet';
 
 type Item = {
   channel_id: string;
@@ -95,29 +74,13 @@ export const SearchInfluencer: React.FC = () => {
     topK: 10,
   });
 
-  const categoryColors = {
-    product: '#FF6B6B',
-    features: '#4ECDC4',
-    benefits: '#45B7D1',
-    audience: '#96CEB4',
-    differentiators: '#FECA57',
-  };
-
-  const categoryIcons = {
-    product: '🏷️',
-    features: '⚡',
-    benefits: '✨',
-    audience: '👥',
-    differentiators: '🎯',
-  };
-
   // Subscriber tier definitions (in log1p format for API)
   const subscriberTiers = {
-    'Nano-Influencer': { min: 0, max: Math.log1p(999), label: '1-999 subscribers', icon: User },
-    'Micro-Influencer': { min: Math.log1p(1000), max: Math.log1p(49999), label: '1K-50K subscribers', icon: Users },
-    'Mid-Tier Influencer': { min: Math.log1p(50000), max: Math.log1p(499999), label: '50K-500K subscribers', icon: Users2 },
-    'Macro-Influencer': { min: Math.log1p(500000), max: Math.log1p(999999), label: '500K-1M subscribers', icon: Crown },
-    'Mega-Influencer': { min: Math.log1p(1000000), max: Infinity, label: '1M+ subscribers', icon: Zap },
+    'Nano-Influencer': { min: 0, max: Math.log1p(999), label: '1-999 subscribers' },
+    'Micro-Influencer': { min: Math.log1p(1000), max: Math.log1p(49999), label: '1K-50K subscribers' },
+    'Mid-Tier Influencer': { min: Math.log1p(50000), max: Math.log1p(499999), label: '50K-500K subscribers' },
+    'Macro-Influencer': { min: Math.log1p(500000), max: Math.log1p(999999), label: '500K-1M subscribers' },
+    'Mega-Influencer': { min: Math.log1p(1000000), max: Infinity, label: '1M+ subscribers' },
   };
 
   const handleInitialSearch = async () => {
@@ -452,683 +415,66 @@ export const SearchInfluencer: React.FC = () => {
       />
 
       <div className="container mx-auto px-4 py-8 max-w-7xl relative z-10">
-        {/* Header Section - Only show on initial step */}
-        {currentStep === 'initial' && (
-          <motion.div 
-            className="text-center mb-8"
-            initial={{ opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -40 }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
-          >
-            <motion.h1 
-              className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6"
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 1.2, delay: 0.3, ease: "easeOut" }}
-            >
-              <span className="block mb-1">Find Perfect</span>
-              <span className="block bg-clip-text text-transparent bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 drop-shadow-2xl mb-1">
-                Sri Lankan Influencers
-              </span>
-              <span className="block text-2xl md:text-3xl lg:text-4xl font-bold text-foreground/90">
-                for Your Brand
-              </span>
-            </motion.h1>
-            
-            <motion.p 
-              className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 1, delay: 0.5, ease: "easeOut" }}
-            >
-            Describe your brand and campaign goals to discover the most relevant YouTube creators for collaboration
-            </motion.p>
-          </motion.div>
-        )}
-
         {/* Step Content */}
         <AnimatePresence mode="wait">
           {/* Initial Search Step */}
           {currentStep === 'initial' && (
-            <motion.div
+              <InitialSearchStep
               key="initial"
-              initial={{ opacity: 0, y: 40 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -40 }}
-              transition={{ duration: 0.5 }}
-            >
-        <Card
-                className="mb-6"
-          style={{
-            background: themeMode === 'dark'
-              ? 'linear-gradient(145deg, #121432 0%, #1A1F45 100%)'
-              : 'linear-gradient(145deg, #FFFFFF 0%, #F8FAFF 100%)',
-            borderColor: themeMode === 'dark'
-              ? 'rgba(91, 141, 239, 0.15)'
-              : 'rgba(0, 98, 255, 0.08)',
-            boxShadow: themeMode === 'dark'
-              ? '0 20px 40px rgba(0, 0, 0, 0.2)'
-              : '0 20px 40px rgba(0, 98, 255, 0.1)',
-          }}
-        >
-          <CardContent className="p-6 md:p-12">
-            <div className="mb-8">
-              <h3 className="text-xl font-semibold mb-6">Brand Description</h3>
-                    <Textarea
-                className="w-full min-h-[120px] p-4 rounded-lg border-2 bg-background text-foreground resize-none transition-all duration-300 focus:outline-none focus:ring-2"
-                style={{
-                  borderColor: themeMode === 'dark'
-                    ? 'rgba(91, 141, 239, 0.3)'
-                    : 'rgba(0, 98, 255, 0.2)',
-                }}
-                placeholder="Example: We are a sustainable fashion brand targeting eco-conscious millennials. We want to collaborate with lifestyle influencers who share values around environmental responsibility, ethical fashion, and conscious living. Our products include organic cotton clothing, recycled accessories, and eco-friendly home goods..."
-                value={query}
-                      onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setQuery(e.target.value)}
-              />
-              <div className="flex justify-between items-center mt-4">
-                <p
-                  className={`text-sm font-medium ${
-                    query.length < 20 ? 'text-red-500' : 'text-green-500'
-                  }`}
-                >
-                  {query.length}/20 characters minimum
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  {query.length} characters
-                </p>
-              </div>
-              {query.length > 0 && query.length < 20 && (
-                <div className="mt-2 h-1 bg-muted rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-red-500 rounded-full transition-all duration-300"
-                    style={{ width: `${(query.length / 20) * 100}%` }}
-                  />
-                </div>
-              )}
-              {query.length >= 20 && (
-                <div className="mt-2 h-1 bg-muted rounded-full overflow-hidden">
-                  <div className="h-full bg-green-500 rounded-full w-full" />
-                </div>
-              )}
-            </div>
-
-            <div className="flex gap-4">
-              <Button
-                variant="outline"
-                onClick={() => {
+                query={query}
+                setQuery={setQuery}
+                generatingQuestions={generatingQuestions}
+                onSearch={handleInitialSearch}
+                onShowSavedSearches={() => {
                   setShowSavedSearches(true);
                   loadSavedSearches();
                 }}
-                className="py-6 px-6 text-base font-semibold rounded-lg border-2 transition-all hover:-translate-y-0.5"
-                style={{
-                  borderColor: themeMode === 'dark' ? '#5B8DEF' : '#0062FF',
-                  color: themeMode === 'dark' ? '#5B8DEF' : '#0062FF',
-                }}
-                      title="View your search history"
-              >
-                <Bookmark className="w-5 h-5 mr-2" />
-                      Search History
-              </Button>
-              
-              <Button
-                className="flex-1 py-6 text-lg font-semibold rounded-lg transition-all hover:-translate-y-0.5"
-                      onClick={handleInitialSearch}
-                      disabled={generatingQuestions || query.trim().length < 20}
-                style={{
-                  background: themeMode === 'dark'
-                    ? 'linear-gradient(135deg, #5B8DEF 0%, #6366F1 100%)'
-                    : 'linear-gradient(135deg, #0062FF 0%, #6366F1 100%)',
-                  boxShadow: themeMode === 'dark'
-                    ? '0 8px 20px rgba(91, 141, 239, 0.3)'
-                    : '0 8px 20px rgba(0, 98, 255, 0.2)',
-                }}
-              >
-                      {generatingQuestions ? (
-                        <ButtonSpinner isLoading={true} loadingText="Finding Influencers..." />
-                      ) : (
-                        <>
-                          <Search className="w-5 h-5 mr-2" />
-                          Find Influencers
-                        </>
-                      )}
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-            </motion.div>
-          )}
-
+              />
+            )}
 
           {/* Questions Step */}
           {currentStep === 'questions' && (
-            <motion.div
+              <QuestionsStep
               key="questions"
-              initial={{ opacity: 0, x: 40 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -40 }}
-              transition={{ duration: 0.5 }}
-            >
-          <Card
-                className="mb-6"
-            style={{
-              background: themeMode === 'dark'
-                    ? 'linear-gradient(145deg, #121432 0%, #1A1F45 100%)'
-                    : 'linear-gradient(145deg, #FFFFFF 0%, #F8FAFF 100%)',
-              borderColor: themeMode === 'dark'
-                    ? 'rgba(91, 141, 239, 0.15)'
-                    : 'rgba(0, 98, 255, 0.08)',
-              boxShadow: themeMode === 'dark'
-                    ? '0 20px 40px rgba(0, 0, 0, 0.2)'
-                    : '0 20px 40px rgba(0, 98, 255, 0.1)',
-                }}
-              >
-                <CardContent className="p-6 md:p-12">
-                  {/* Progress Bar */}
-                  <div className="mb-8">
-                    <div className="flex items-center justify-between mb-4">
-                      <h3 className="text-xl font-semibold">Refining Your Search</h3>
-                      <span className="text-sm text-muted-foreground">
-                        Question {currentQuestionIndex + 1} of {questions.length}
-                      </span>
-                    </div>
-                    <Progress 
-                      value={((currentQuestionIndex + 1) / questions.length) * 100} 
-                      className="h-2"
-                    />
-                  </div>
-
-                  {/* Current Question */}
-                  <AnimatePresence mode="wait">
-                    <motion.div
-                      key={currentQuestionIndex}
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -20 }}
-                      transition={{ duration: 0.3 }}
-                    >
-                      <div className="mb-8">
-                        <div className="flex items-start gap-4 mb-6">
-                          <div className="text-3xl flex-shrink-0">
-                            {categoryIcons[questions[currentQuestionIndex]?.category]}
-                          </div>
-                          <div className="flex-1">
-                            <div className="flex items-center gap-2 mb-4">
-                              <Badge 
-                                className="text-xs"
-            style={{
-                                  backgroundColor: categoryColors[questions[currentQuestionIndex]?.category],
-                                  color: 'white',
-                                }}
-                              >
-                                {questions[currentQuestionIndex]?.category}
-                              </Badge>
-                            </div>
-                            <h4 className="text-lg font-semibold mb-4">
-                              {questions[currentQuestionIndex]?.question}
-                            </h4>
-                            <Textarea
-                              className="w-full min-h-[100px] p-4 rounded-lg border-2 bg-background text-foreground resize-none transition-all duration-300 focus:outline-none focus:ring-2"
-                              style={{
-              borderColor: themeMode === 'dark'
-                                  ? 'rgba(91, 141, 239, 0.3)'
-                                  : 'rgba(0, 98, 255, 0.2)',
-                              }}
-                              placeholder="Your answer..."
-                              value={answers[questions[currentQuestionIndex]?.id] || ''}
-                              onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => handleAnswerChange(questions[currentQuestionIndex]?.id, e.target.value)}
-                            />
-                          </div>
-                        </div>
-                      </div>
-                    </motion.div>
-                  </AnimatePresence>
-
-                  {/* Navigation */}
-                  <div className="flex gap-4">
-                    <Button
-                      variant="outline"
-                      onClick={resetSearch}
-                      className="py-3 px-6 text-base font-semibold rounded-lg border-2 transition-all hover:-translate-y-0.5"
-                      style={{
-                        borderColor: themeMode === 'dark' ? '#5B8DEF' : '#0062FF',
-                        color: themeMode === 'dark' ? '#5B8DEF' : '#0062FF',
-                      }}
-                    >
-                      Start Over
-                    </Button>
-                    
-                    <Button
-                      variant="outline"
-                      onClick={handlePreviousQuestion}
-                      disabled={currentQuestionIndex === 0}
-                      className="py-3 px-6 text-base font-semibold rounded-lg border-2 transition-all hover:-translate-y-0.5"
-                      style={{
-                        borderColor: themeMode === 'dark' ? '#5B8DEF' : '#0062FF',
-                        color: themeMode === 'dark' ? '#5B8DEF' : '#0062FF',
-                      }}
-                    >
-                      Previous
-                    </Button>
-                    
-                    <Button
-                      className="flex-1 py-3 text-lg font-semibold rounded-lg transition-all hover:-translate-y-0.5"
-                      onClick={handleNextQuestion}
-                      disabled={loading || !answers[questions[currentQuestionIndex]?.id]?.trim()}
-                      style={{
-                        background: themeMode === 'dark'
-                          ? 'linear-gradient(135deg, #5B8DEF 0%, #6366F1 100%)'
-                          : 'linear-gradient(135deg, #0062FF 0%, #6366F1 100%)',
-                        boxShadow: themeMode === 'dark'
-                          ? '0 8px 20px rgba(91, 141, 239, 0.3)'
-                          : '0 8px 20px rgba(0, 98, 255, 0.2)',
-                      }}
-                    >
-                      {loading ? (
-                        <>
-                          <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                          Finding Influencers...
-                        </>
-                      ) : currentQuestionIndex === questions.length - 1 ? (
-                        <>
-                          <Sparkles className="w-5 h-5 mr-2" />
-                          Find Influencers
-                        </>
-                      ) : (
-                        <>
-                          <ArrowRight className="w-5 h-5 mr-2" />
-                          Next Question
-                        </>
-                      )}
-                    </Button>
-                  </div>
-                </CardContent>
-          </Card>
-            </motion.div>
+                questions={questions}
+                currentQuestionIndex={currentQuestionIndex}
+                answers={answers}
+                loading={loading}
+                onAnswerChange={handleAnswerChange}
+                onNextQuestion={handleNextQuestion}
+                onPreviousQuestion={handlePreviousQuestion}
+                onResetSearch={resetSearch}
+              />
           )}
 
           {/* Tier Filter Step */}
           {currentStep === 'tier-filter' && (
-            <motion.div
+              <TierFilterStep
               key="tier-filter"
-              initial={{ opacity: 0, x: 40 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -40 }}
-              transition={{ duration: 0.5 }}
-            >
-              <Card className="max-w-4xl mx-auto">
-                <CardContent className="p-8">
-                  <div className="text-center mb-8">
-                    <h2 className="text-3xl font-bold mb-4">Choose Influencer Tier</h2>
-                    <p className="text-lg text-muted-foreground">
-                      Select the subscriber range that best fits your campaign goals
-                    </p>
-                  </div>
-
-                  <div className="flex justify-center gap-3">
-                    {Object.entries(subscriberTiers).map(([tier, info]) => {
-                      const IconComponent = info.icon;
-                      return (
-                        <motion.div
-                          key={tier}
-                          whileHover={{ scale: 1.05 }}
-                          whileTap={{ scale: 0.95 }}
-                        >
-                          <Card
-                            className="cursor-pointer transition-all duration-300 hover:shadow-lg w-[160px]"
-                            onClick={() => handleTierSelection(tier as InfluencerTier)}
-                            style={{
-                              background: themeMode === 'dark'
-                                ? 'linear-gradient(145deg, #121432 0%, #1A1F45 100%)'
-                                : 'linear-gradient(145deg, #FFFFFF 0%, #F8FAFF 100%)',
-                              borderColor: themeMode === 'dark'
-                                ? 'rgba(91, 141, 239, 0.2)'
-                                : 'rgba(0, 98, 255, 0.1)',
-                            }}
-                          >
-                            <CardContent className="p-3 text-center">
-                              <div className="mb-2">
-                                <IconComponent className="w-6 h-6 mx-auto mb-1 text-blue-500" />
-                                <h3 className="text-xs font-bold mb-1">{tier}</h3>
-                                <p className="text-xs text-muted-foreground">{info.label}</p>
-                              </div>
-                              <div className="text-xs text-muted-foreground">
-                                Click to select
-                              </div>
-                            </CardContent>
-                          </Card>
-                        </motion.div>
-                      );
-                    })}
-                  </div>
-
-                  <div className="text-center mt-8">
-                    <Button
-                      variant="outline"
-                      onClick={() => {
+                onTierSelection={handleTierSelection}
+                onSkipTierSelection={() => {
                         setFilters(prev => ({ ...prev, subscriberTier: null }));
                         handleFinalSearch();
                       }}
-                      className="px-8 py-3"
-                    >
-                      Skip - Show All Tiers
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            </motion.div>
+              />
           )}
 
           {/* Results Step */}
           {currentStep === 'results' && (
-            <motion.div
+              <ResultsStep
               key="results"
-              initial={{ opacity: 0, y: 40 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -40 }}
-              transition={{ duration: 0.5 }}
-            >
-              <div className="mb-8">
-                <div className="flex items-center justify-between mb-6">
-                  <div>
-                    <h2 className="text-3xl md:text-4xl font-bold mb-2">
-                      Recommended Influencers
-              </h2>
-                    <p className="text-lg text-muted-foreground">
-                      {items.length} perfect matches found for your brand
-                    </p>
-                  </div>
-              <div className="flex items-center gap-4">
-                <Badge
-                  variant="outline"
-                  className="text-sm"
-                  style={{
-                    borderColor: themeMode === 'dark' ? '#5B8DEF' : '#0062FF',
-                    color: themeMode === 'dark' ? '#5B8DEF' : '#0062FF',
-                  }}
-                >
-                  Sorted by relevance
-                </Badge>
-                
-                {autoSaving ? (
-                  <Badge
-                    variant="outline"
-                    className="text-sm"
-                    style={{
-                      borderColor: themeMode === 'dark' ? '#10B981' : '#059669',
-                      color: themeMode === 'dark' ? '#10B981' : '#059669',
-                    }}
-                  >
-                    <Loader2 className="w-3 h-3 mr-1 animate-spin" />
-                    Auto-saving...
-                  </Badge>
-                ) : lastSavedSearchId ? (
-                  <Badge
-                    variant="outline"
-                    className="text-sm"
-                    style={{
-                      borderColor: themeMode === 'dark' ? '#10B981' : '#059669',
-                      color: themeMode === 'dark' ? '#10B981' : '#059669',
-                    }}
-                  >
-                    <CheckCircle className="w-3 h-3 mr-1" />
-                    Auto-saved
-                  </Badge>
-                ) : null}
-              </div>
-            </div>
-
-                <Button
-                  variant="outline"
-                  onClick={resetSearch}
-                  className="mb-6"
-                  style={{
-                    borderColor: themeMode === 'dark' ? '#5B8DEF' : '#0062FF',
-                    color: themeMode === 'dark' ? '#5B8DEF' : '#0062FF',
-                  }}
-                >
-                  <RefreshCw className="w-4 h-4 mr-2" />
-                  New Search
-                </Button>
-              </div>
-
-              {/* Results List */}
-              <div className="space-y-4">
-                {items.map((item, index) => {
-                  const isTopThree = index < 3;
-                  const isExpanded = expandedItems.has(item.channel_id);
-                  return (
-                    <motion.div
-                  key={item.channel_id}
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.5, delay: index * 0.1 }}
-                    >
-                      <Card
-                        className={`transition-all duration-300 hover:-translate-y-1 ${
-                          isTopThree ? 'ring-2 ring-yellow-400/50 shadow-lg' : ''
-                        }`}
-                  style={{
-                    background: themeMode === 'dark'
-                      ? 'linear-gradient(145deg, #121432 0%, #1A1F45 100%)'
-                      : 'linear-gradient(145deg, #FFFFFF 0%, #F8FAFF 100%)',
-                          borderColor: isTopThree 
-                            ? 'rgba(255, 193, 7, 0.3)'
-                            : themeMode === 'dark'
-                      ? 'rgba(91, 141, 239, 0.15)'
-                      : 'rgba(0, 98, 255, 0.08)',
-                          boxShadow: isTopThree
-                            ? themeMode === 'dark'
-                              ? '0 8px 25px rgba(255, 193, 7, 0.2)'
-                              : '0 8px 25px rgba(255, 193, 7, 0.15)'
-                            : themeMode === 'dark'
-                      ? '0 4px 6px rgba(0, 0, 0, 0.3)'
-                      : '0 2px 4px rgba(0, 0, 0, 0.1)',
-                  }}
-                >
-                  <CardContent className="p-6">
-                          {/* Main Content - Always Visible */}
-                          <div className="flex items-center gap-4">
-                            {/* Channel Thumbnail */}
-                            <div className="flex-shrink-0">
-                              <div className="w-16 h-16 rounded-xl overflow-hidden bg-muted">
-                                <img 
-                                  src={item.thumbnail_url || `https://yt3.ggpht.com/ytc/${item.channel_id}=s176-c-k-c0x00ffffff-no-rj`}
-                                  alt={item.title}
-                                  className="w-full h-full object-cover"
-                                  onError={(e) => {
-                                    e.currentTarget.src = `https://yt3.ggpht.com/ytc/${item.channel_id}=s88-c-k-c0x00ffffff-no-rj`;
-                                  }}
-                                />
-                              </div>
-                            </div>
-
-                            {/* Channel Name & Basic Info */}
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-center gap-3 mb-2">
-                                <h3 className="text-xl font-bold text-foreground truncate">
-                          {item.title || 'Untitled Channel'}
-                        </h3>
-                                {isTopThree && (
-                                  <Badge className="bg-yellow-500 text-white font-bold px-2 py-1 text-xs">
-                                    <Star className="w-3 h-3 mr-1" />
-                                    Top {index + 1}
-                                  </Badge>
-                                )}
-                      </div>
-                              <div className="flex items-center gap-4">
-                                <Badge className="font-semibold bg-green-500 text-white px-2 py-1 text-xs">
-                        {(item.similarity * 100).toFixed(1)}% match
-                      </Badge>
-                                <span className="text-sm text-muted-foreground">
-                                  #{index + 1} Match
-                                </span>
-                              </div>
-                    </div>
-
-                            {/* Statistics */}
-                            <div className="flex gap-6">
-                              <div className="text-center">
-                                <div className="flex items-center gap-2 mb-1">
-                                  <Users className="w-4 h-4 text-blue-500" />
-                                  <p className="text-lg font-bold text-foreground">
-                          {Math.round(Math.exp(item.subscriber_count)).toLocaleString()}
-                        </p>
-                                </div>
-                                <p className="text-xs text-muted-foreground">Subscribers</p>
-                              </div>
-                              <div className="text-center">
-                                <div className="flex items-center gap-2 mb-1">
-                                  <Eye className="w-4 h-4 text-purple-500" />
-                                  <p className="text-lg font-bold text-foreground">
-                                    {Math.round(Math.exp(item.view_count)).toLocaleString()}
-                        </p>
-                      </div>
-                                <p className="text-xs text-muted-foreground">Views</p>
-                              </div>
-                            </div>
-
-                            {/* Action Buttons */}
-                            <div className="flex items-center gap-2">
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  toggleExpanded(item.channel_id);
-                                }}
-                                className="flex items-center gap-2"
-                              >
-                                <ArrowRight 
-                                  className={`w-4 h-4 transition-transform duration-200 ${
-                                    isExpanded ? 'rotate-90' : ''
-                                  }`} 
-                                />
-                                {isExpanded ? 'Less' : 'More'}
-                              </Button>
-                              
-                              {/* Save/Unsave Button */}
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  const isSaved = savedInfluencers.has(item.channel_id);
-                                  if (isSaved) {
-                                    removeInfluencer(item);
-                                  } else {
-                                    saveInfluencer(item);
-                                  }
-                                }}
-                                disabled={savingInfluencer === item.channel_id}
-                                className={`flex items-center gap-2 ${
-                                  savedInfluencers.has(item.channel_id)
-                                    ? 'text-red-500 border-red-500 hover:bg-red-50 dark:hover:bg-red-900/20'
-                                    : 'text-green-500 border-green-500 hover:bg-green-50 dark:hover:bg-green-900/20'
-                                }`}
-                              >
-                                {savingInfluencer === item.channel_id ? (
-                                  <Loader2 className="w-4 h-4 animate-spin" />
-                                ) : (
-                                  <Heart 
-                                    className={`w-4 h-4 ${
-                                      savedInfluencers.has(item.channel_id) ? 'fill-current' : ''
-                                    }`} 
-                                  />
-                                )}
-                                {savedInfluencers.has(item.channel_id) ? 'Saved' : 'Save'}
-                              </Button>
-                              
-                              <Button
-                                size="sm"
-                                onClick={() => handleChannelAnalysis(item.channel_id)}
-                                className="flex items-center gap-2"
-                              >
-                                <BarChart3 className="w-4 h-4" />
-                                Analyze
-                              </Button>
-                            </div>
-                    </div>
-
-                          {/* Expanded Content */}
-                          <AnimatePresence>
-                            {isExpanded && (
-                              <motion.div
-                                initial={{ opacity: 0, height: 0 }}
-                                animate={{ opacity: 1, height: 'auto' }}
-                                exit={{ opacity: 0, height: 0 }}
-                                transition={{ duration: 0.3 }}
-                                className="overflow-hidden"
-                              >
-                                <div className="mt-6 pt-6 border-t border-border/50">
-                                  {/* Description */}
-                                  <div className="mb-6">
-                                    <h4 className="text-sm font-semibold text-foreground mb-3">Description</h4>
-                                    <p className="text-sm text-muted-foreground leading-relaxed">
-                                      {item.description || 'No description available'}
-                                    </p>
-                                  </div>
-
-                                  {/* Topics */}
-                    {item.topics && item.topics.length > 0 && (
-                                    <div className="mb-6">
-                                      <h4 className="text-sm font-semibold text-foreground flex items-center gap-2 mb-3">
-                                        <Hash className="w-4 h-4" />
-                          Topics
-                                      </h4>
-                        <div className="flex flex-wrap gap-2">
-                                        {item.topics.map((topic) => (
-                            <Badge
-                              key={topic}
-                              variant="outline"
-                                            className="text-xs px-2 py-1"
-                              style={{
-                                borderColor: themeMode === 'dark'
-                                  ? '#5B8DEF'
-                                  : '#0062FF',
-                                color: themeMode === 'dark'
-                                  ? '#5B8DEF'
-                                  : '#0062FF',
-                              }}
-                            >
-                              {topic}
-                            </Badge>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-
-                                  {/* Tags */}
-                    {item.tags && item.tags.length > 0 && (
-                                    <div>
-                                      <h4 className="text-sm font-semibold text-foreground flex items-center gap-2 mb-3">
-                                        <Hash className="w-4 h-4" />
-                                        Tags
-                                      </h4>
-                        <div className="flex flex-wrap gap-2">
-                                        {item.tags.map((tag) => (
-                            <Badge
-                              key={tag}
-                                            variant="secondary"
-                                            className="text-xs px-2 py-1"
-                            >
-                              {tag}
-                            </Badge>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                                </div>
-                              </motion.div>
-                            )}
-                          </AnimatePresence>
-                  </CardContent>
-                </Card>
-                    </motion.div>
-                  );
-                })}
-              </div>
-            </motion.div>
+                items={items}
+                expandedItems={expandedItems}
+                savedInfluencers={savedInfluencers}
+                savingInfluencer={savingInfluencer}
+                autoSaving={autoSaving}
+                lastSavedSearchId={lastSavedSearchId}
+                onToggleExpanded={toggleExpanded}
+                onSaveInfluencer={saveInfluencer}
+                onRemoveInfluencer={removeInfluencer}
+                onChannelAnalysis={handleChannelAnalysis}
+                onResetSearch={resetSearch}
+              />
           )}
         </AnimatePresence>
 
@@ -1154,118 +500,19 @@ export const SearchInfluencer: React.FC = () => {
             </Alert>
           </motion.div>
         )}
-
       </div>
 
       {/* Saved Searches Sheet */}
-      <Sheet open={showSavedSearches} onOpenChange={setShowSavedSearches}>
-        <SheetContent
-          side="right"
-          className="w-[400px] sm:w-[540px] overflow-y-auto bg-background border-l"
-          style={{
-            backgroundColor: themeMode === 'dark' 
-              ? 'rgba(15, 15, 23, 0.95)' 
-              : 'rgba(255, 255, 255, 0.95)',
-            backdropFilter: 'blur(10px)',
-          }}
-        >
-          <div className="space-y-6">
-            <div className="flex items-center justify-between">
-              <h2 className="text-2xl font-bold">Search History</h2>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={loadSavedSearches}
-                disabled={loadingSavedSearches}
-              >
-                {loadingSavedSearches ? (
-                  <ButtonSpinner isLoading={true} />
-                ) : (
-                  <RefreshCw className="w-4 h-4" />
-                )}
-              </Button>
-            </div>
-
-            {loadingSavedSearches ? (
-              <div className="flex items-center justify-center py-8">
-                <Spinner size="lg" variant="primary" />
-                <span className="text-foreground ml-2">Loading saved searches...</span>
-              </div>
-            ) : savedSearches.length === 0 ? (
-              <div className="text-center py-8">
-                <Bookmark className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
-                <h3 className="text-lg font-semibold mb-2 text-foreground">No search history</h3>
-                <p className="text-sm text-muted-foreground">
-                  Your searches are automatically saved here.
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {savedSearches.map((search) => (
-                  <Card 
-                    key={search.id} 
-                    className="p-4 border-2"
-                    style={{
-                      backgroundColor: themeMode === 'dark' 
-                        ? 'rgba(28, 33, 70, 0.8)' 
-                        : 'rgba(248, 250, 255, 0.9)',
-                      borderColor: themeMode === 'dark' 
-                        ? 'rgba(91, 141, 239, 0.3)' 
-                        : 'rgba(0, 98, 255, 0.2)',
-                      backdropFilter: 'blur(5px)',
-                    }}
-                  >
-                    <div className="space-y-3">
-                      <div className="flex items-start justify-between">
-                        <h3 className="font-semibold text-lg">{search.search_name}</h3>
-                        <div className="flex gap-2">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => handleRerunSavedSearch(search.id)}
-                            title="Rerun this search"
-                          >
-                            <RefreshCw className="w-4 h-4" />
-                          </Button>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => handleDeleteSavedSearch(search.id)}
-                            title="Delete this search"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </Button>
-                        </div>
-                      </div>
-                      
-                      <p className="text-sm text-muted-foreground line-clamp-2">
-                        {search.brand_description}
-                      </p>
-                      
-                      <div className="flex items-center justify-between text-xs text-muted-foreground">
-                        <span>{search.search_results.length} results</span>
-                        <span>{new Date(search.created_at).toLocaleDateString()}</span>
-                      </div>
-                      
-                      <Button
-                        className="w-full"
-                        onClick={() => handleLoadSavedSearch(search)}
-                        style={{
-                          background: themeMode === 'dark'
-                            ? 'linear-gradient(135deg, #5B8DEF 0%, #6366F1 100%)'
-                            : 'linear-gradient(135deg, #0062FF 0%, #6366F1 100%)',
-                        }}
-                      >
-                        Load Search
-                      </Button>
-                    </div>
-                  </Card>
-                ))}
-              </div>
-            )}
-          </div>
-        </SheetContent>
-      </Sheet>
+        <SavedSearchesSheet
+          showSavedSearches={showSavedSearches}
+          setShowSavedSearches={setShowSavedSearches}
+          savedSearches={savedSearches}
+          loadingSavedSearches={loadingSavedSearches}
+          onLoadSavedSearches={loadSavedSearches}
+          onLoadSavedSearch={handleLoadSavedSearch}
+          onDeleteSavedSearch={handleDeleteSavedSearch}
+          onRerunSavedSearch={handleRerunSavedSearch}
+        />
       </div>
     </LoadingOverlay>
   );

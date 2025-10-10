@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AlertCircle } from 'lucide-react';
+import { AlertCircle, Search, MessageCircle, Filter as FilterIcon, CheckCircle2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useThemeContext } from '../contexts/ThemeContext';
 import api from '../services/api';
@@ -401,9 +401,45 @@ export const SearchInfluencer: React.FC = () => {
     handleFinalSearch();
   };
 
+  // Step metadata for breadcrumbs
+  const stepInfo = {
+    'initial': { label: 'Describe Brand', icon: Search, index: 1 },
+    'questions': { label: 'Answer Questions', icon: MessageCircle, index: 2 },
+    'tier-filter': { label: 'Choose Tier', icon: FilterIcon, index: 3 },
+    'results': { label: 'View Results', icon: CheckCircle2, index: 4 },
+  };
+
+  const currentStepInfo = stepInfo[currentStep];
+  const totalSteps = Object.keys(stepInfo).length;
+
+  // Background colors for each step
+  const stepBackgrounds = {
+    'initial': themeMode === 'dark' 
+      ? 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)'
+      : 'linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%)',
+    'questions': themeMode === 'dark'
+      ? 'linear-gradient(135deg, #1e1b4b 0%, #312e81 100%)'
+      : 'linear-gradient(135deg, #ede9fe 0%, #ddd6fe 100%)',
+    'tier-filter': themeMode === 'dark'
+      ? 'linear-gradient(135deg, #064e3b 0%, #065f46 100%)'
+      : 'linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%)',
+    'results': themeMode === 'dark'
+      ? 'linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%)'
+      : 'linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%)',
+  };
+
   return (
     <LoadingOverlay isLoading={loading} text="Searching for perfect influencers...">
-      <div className="min-h-screen relative overflow-hidden">
+      <motion.div 
+        className="min-h-screen relative overflow-hidden transition-all duration-700"
+        style={{
+          background: stepBackgrounds[currentStep]
+        }}
+        animate={{
+          background: stepBackgrounds[currentStep]
+        }}
+        transition={{ duration: 0.7, ease: "easeInOut" }}
+      >
       {/* Background decoration */}
       <div
         className="absolute top-[10%] right-[5%] w-[40%] h-[60%] pointer-events-none z-0"
@@ -415,6 +451,35 @@ export const SearchInfluencer: React.FC = () => {
       />
 
       <div className="container mx-auto px-4 py-8 max-w-7xl relative z-10">
+        {/* Simplified Progress Bar */}
+        {currentStep !== 'initial' && (
+          <motion.div
+            className="mb-8"
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+          >
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-xs font-medium text-muted-foreground">
+                Step {currentStepInfo.index} of {totalSteps}
+              </span>
+              <span className="text-xs font-medium text-primary">
+                {Math.round((currentStepInfo.index / totalSteps) * 100)}% Complete
+              </span>
+            </div>
+            
+            {/* Progress Bar */}
+            <div className="h-2 bg-muted/30 rounded-full overflow-hidden backdrop-blur-sm">
+              <motion.div
+                className="h-full bg-gradient-to-r from-blue-500 via-purple-500 to-emerald-500 rounded-full"
+                initial={{ width: 0 }}
+                animate={{ width: `${(currentStepInfo.index / totalSteps) * 100}%` }}
+                transition={{ duration: 0.5, ease: "easeOut" }}
+              />
+            </div>
+          </motion.div>
+        )}
+
         {/* Step Content */}
         <AnimatePresence mode="wait">
           {/* Initial Search Step */}
@@ -500,9 +565,8 @@ export const SearchInfluencer: React.FC = () => {
             </Alert>
           </motion.div>
         )}
-      </div>
 
-      {/* Saved Searches Sheet */}
+        {/* Saved Searches Sheet */}
         <SavedSearchesSheet
           showSavedSearches={showSavedSearches}
           setShowSavedSearches={setShowSavedSearches}
@@ -514,6 +578,7 @@ export const SearchInfluencer: React.FC = () => {
           onRerunSavedSearch={handleRerunSavedSearch}
         />
       </div>
+      </motion.div>
     </LoadingOverlay>
   );
 };

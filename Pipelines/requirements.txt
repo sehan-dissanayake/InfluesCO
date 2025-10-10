@@ -13,3 +13,6 @@ huggingface_hub
 
 aiohttp
 numpy
+
+pandas
+prophet

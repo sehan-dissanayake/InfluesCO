@@ -50,11 +50,13 @@ def get_eligible_channels(pg_conn) -> list:
     return eligible_channels
 
 def fetch_channel_data(pg_conn, channel_id: str) -> pd.DataFrame:
-    """Fetches time-series data for a specific channel."""
+    """Fetches and prepares time-series data for a specific channel."""
     query = "SELECT time, subscriber_count, view_count FROM channel_metrics WHERE channel_id = %s ORDER BY time;"
     df = pd.read_sql(query, pg_conn, params=(channel_id,))
     df['time'] = pd.to_datetime(df['time'])
     df['time'] = df['time'].dt.tz_localize(None)
+    df = df.set_index('time').asfreq('D', method='ffill').reset_index()
+    
     return df
 
 def run_prophet_forecast(df: pd.DataFrame, metric_column: str) -> pd.DataFrame:

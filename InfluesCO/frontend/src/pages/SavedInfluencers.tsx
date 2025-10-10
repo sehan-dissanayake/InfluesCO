@@ -8,13 +8,11 @@ import {
   Users,
   Calendar,
   TrendingUp,
-  ExternalLink,
   ArrowLeft,
 } from 'lucide-react';
-import { useAuth } from '../contexts/AuthContext';
 import { useThemeContext } from '../contexts/ThemeContext';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import api from '../services/api';
@@ -34,7 +32,6 @@ interface SavedInfluencer {
 }
 
 export const SavedInfluencers: React.FC = () => {
-  const { user } = useAuth();
   const { theme: themeMode } = useThemeContext();
   const navigate = useNavigate();
   const [influencers, setInfluencers] = useState<SavedInfluencer[]>([]);

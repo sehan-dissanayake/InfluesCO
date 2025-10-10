@@ -4,7 +4,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Spinner, ButtonSpinner } from '@/components/ui/spinner';
+import { ButtonSpinner } from '@/components/ui/spinner';
 import { ShieldCheck } from 'lucide-react';
 
 export const AdminLogin: React.FC = () => {

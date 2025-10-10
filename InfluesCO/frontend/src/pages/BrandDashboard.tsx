@@ -1,52 +1,24 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import {
-  Megaphone,
   UserPlus,
   TrendingUp,
   Search,
-  Edit,
   BarChart3,
-  CheckCircle,
   ArrowRight,
-  Heart,
-  Eye,
   RefreshCw,
   Calendar,
   Users,
-  Activity,
-  Zap,
   Target,
   Brain,
-  Clock,
-  Filter,
-  Download,
-  Settings,
-  Bell,
   Plus,
-  MoreHorizontal,
-  ArrowUpRight,
-  ArrowDownRight,
-  TrendingDown,
-  PieChart,
-  LineChart,
-  BarChart,
   Sparkles,
-  Star,
-  Award,
-  DollarSign,
-  Globe,
-  MessageCircle,
-  Share2,
   Bookmark,
-  ExternalLink,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
-import { useThemeContext } from '../contexts/ThemeContext';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { useDashboardStats } from '../hooks/useDashboardStats';
 import { 
@@ -58,9 +30,8 @@ import {
 
 export const BrandDashboard: React.FC = () => {
   const { user } = useAuth();
-  const { theme: themeMode } = useThemeContext();
   const navigate = useNavigate();
-  const { stats, loading, error } = useDashboardStats();
+  const { stats, loading } = useDashboardStats();
   const [selectedTimeRange, setSelectedTimeRange] = useState<'7d' | '30d' | '90d' | '1y'>('30d');
   const [refreshing, setRefreshing] = useState(false);
   const [expandedSearches, setExpandedSearches] = useState(false);
@@ -312,7 +283,7 @@ export const BrandDashboard: React.FC = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.6 }}
         >
-          {metricsData.map((metric, index) => (
+          {metricsData.map((metric) => (
             <MetricCard
               key={metric.title}
               {...metric}

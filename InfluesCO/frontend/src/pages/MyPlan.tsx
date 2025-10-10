@@ -10,7 +10,6 @@ import {
   AlertTriangle,
   AlertCircle,
   XCircle,
-  Loader2,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import PayHereService from '../services/payhere';
@@ -19,7 +18,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Spinner, LoadingOverlay, ButtonSpinner, ListSkeleton } from '@/components/ui/spinner';
+import { LoadingOverlay, ButtonSpinner } from '@/components/ui/spinner';
 
 
 interface TabPanelProps {

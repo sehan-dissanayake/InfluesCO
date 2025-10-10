@@ -4,8 +4,7 @@ import {
   BarChart3, 
   Download, 
   X, 
-  FileText, 
-  Loader2 
+  FileText
 } from 'lucide-react';
 import { useThemeContext } from '../contexts/ThemeContext';
 import { Button } from '../components/ui/button';
@@ -30,7 +29,7 @@ import { PredictionCharts } from '../components/PredictionCharts';
 import { TopicWordCloud } from '../components/TopicWordCloud';
 import { BrandingKeywords } from '../components/BrandingKeywords';
 import { LookalikeChannels } from '../components/LookalikeChannels';
-import { Spinner, LoadingOverlay, ButtonSpinner } from '@/components/ui/spinner';
+import { Spinner, ButtonSpinner } from '@/components/ui/spinner';
 import toast from 'react-hot-toast';
 
 export const AnalyzeChannel: React.FC = () => {

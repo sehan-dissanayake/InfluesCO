@@ -1,13 +1,8 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import {
-  TrendingUp,
-  TrendingDown,
-  Users,
   Eye,
   Heart,
-  MessageCircle,
-  Calendar,
   Clock,
   ArrowUpRight,
   ArrowDownRight,
@@ -21,9 +16,8 @@ import {
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
-import { LineChart as RechartsLineChart, Line, XAxis, YAxis, CartesianGrid, AreaChart, Area, BarChart, Bar, PieChart as RechartsPieChart, Cell, ResponsiveContainer } from 'recharts';
+import { LineChart as RechartsLineChart, Line, XAxis, YAxis, CartesianGrid, AreaChart, Area, BarChart, Bar, PieChart as RechartsPieChart, Cell } from 'recharts';
 
 // Advanced Metric Card Component
 interface MetricCardProps {
@@ -184,7 +178,6 @@ export const AnalyticsChart: React.FC<AnalyticsChartProps> = ({
   type,
   config,
   height = 300,
-  showLegend = true,
   loading = false,
 }) => {
   if (loading) {
@@ -228,7 +221,7 @@ export const AnalyticsChart: React.FC<AnalyticsChartProps> = ({
                 axisLine={false}
               />
               <ChartTooltip content={<ChartTooltipContent />} />
-              {Object.keys(config).map((key, index) => (
+              {Object.keys(config).map((key) => (
                 <Line
                   key={key}
                   type="monotone"
@@ -248,7 +241,7 @@ export const AnalyticsChart: React.FC<AnalyticsChartProps> = ({
           <ChartContainer config={chartConfig} className="h-full">
             <AreaChart data={data}>
               <defs>
-                {Object.keys(config).map((key, index) => (
+                {Object.keys(config).map((key) => (
                   <linearGradient key={key} id={`gradient-${key}`} x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stopColor={config[key].color} stopOpacity={0.3} />
                     <stop offset="100%" stopColor={config[key].color} stopOpacity={0} />
@@ -323,10 +316,9 @@ export const AnalyticsChart: React.FC<AnalyticsChartProps> = ({
                 cy="50%"
                 innerRadius={60}
                 outerRadius={100}
-                paddingAngle={2}
                 dataKey="value"
               >
-                {data.map((entry, index) => (
+                {data.map((_, index) => (
                   <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                 ))}
               </RechartsPieChart>

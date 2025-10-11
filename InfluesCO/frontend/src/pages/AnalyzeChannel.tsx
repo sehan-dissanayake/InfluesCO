@@ -2,10 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
-  BarChart3, 
-  Download, 
-  X, 
-  FileText,
   Search,
   TrendingUp,
   Sparkles,
@@ -17,11 +13,11 @@ import {
   Share2,
   Bookmark,
   RefreshCw,
-  ArrowRight,
   Brain,
   Activity,
   CheckCircle2,
   AlertCircle,
+  X,
 } from 'lucide-react';
 import { useThemeContext } from '../contexts/ThemeContext';
 import { Button } from '../components/ui/button';
@@ -29,13 +25,6 @@ import { Input } from '../components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import { Alert, AlertDescription } from '../components/ui/alert';
 import { Badge } from '../components/ui/badge';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from '../components/ui/dialog';
 import { channelService } from '../services/channelService';
 import type { 
   ChannelAnalysisResponse, 
@@ -62,7 +51,6 @@ export const AnalyzeChannel: React.FC = () => {
   const [lookalikeData, setLookalikeData] = useState<LookalikeChannelsResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [downloadDialogOpen, setDownloadDialogOpen] = useState(false);
   const [predictionTimeRange, setPredictionTimeRange] = useState<'2weeks' | '1month' | '2months'>('2months');
 
   // Handle channelId from URL parameters
@@ -222,14 +210,6 @@ export const AnalyzeChannel: React.FC = () => {
     }
   };
 
-  const handleDownloadReport = () => {
-    setDownloadDialogOpen(true);
-  };
-
-  const generatePDFReport = () => {
-    toast.success('PDF download will be implemented with jsPDF library');
-    setDownloadDialogOpen(false);
-  };
 
   // Suggested channels for empty state
   const suggestedChannels = [
@@ -310,15 +290,6 @@ export const AnalyzeChannel: React.FC = () => {
                 <Button variant="outline" size="sm" className="gap-2">
                   <Bookmark className="w-4 h-4" />
                   Save
-                </Button>
-                <Button 
-                  variant="outline" 
-                  size="sm" 
-                  className="gap-2"
-                  onClick={handleDownloadReport}
-                >
-                  <Download className="w-4 h-4" />
-                  Export
                 </Button>
               </motion.div>
             )}
@@ -850,100 +821,6 @@ export const AnalyzeChannel: React.FC = () => {
           )}
         </AnimatePresence>
 
-        {/* Premium Download Dialog */}
-        <Dialog open={downloadDialogOpen} onOpenChange={setDownloadDialogOpen}>
-          <DialogContent className="sm:max-w-lg">
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-3 text-2xl">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center">
-                  <Download className="w-5 h-5 text-white" />
-                </div>
-                Export Analysis Report
-              </DialogTitle>
-            </DialogHeader>
-            
-            <div className="py-6 space-y-4">
-              <p className="text-muted-foreground mb-6">
-                Choose your preferred format to export this comprehensive channel analysis:
-              </p>
-              
-              <div className="space-y-3">
-                {[
-                  {
-                    icon: FileText,
-                    title: 'PDF Report',
-                    description: 'Complete analysis with charts, predictions, and insights',
-                    format: 'PDF',
-                    gradient: 'from-blue-500 to-cyan-500',
-                    bg: 'from-blue-500/10 to-cyan-500/10',
-                  },
-                  {
-                    icon: BarChart3,
-                    title: 'Excel Spreadsheet',
-                    description: 'Raw data and metrics for further analysis',
-                    format: 'XLSX',
-                    gradient: 'from-emerald-500 to-teal-500',
-                    bg: 'from-emerald-500/10 to-teal-500/10',
-                  },
-                  {
-                    icon: FileText,
-                    title: 'CSV Data',
-                    description: 'Export data in comma-separated values format',
-                    format: 'CSV',
-                    gradient: 'from-purple-500 to-pink-500',
-                    bg: 'from-purple-500/10 to-pink-500/10',
-                  },
-                ].map((option) => (
-                  <MotionButton
-                    key={option.format}
-                    variant="outline"
-                    onClick={generatePDFReport}
-                    className={`w-full justify-start p-6 h-auto border-primary/20 bg-gradient-to-br ${option.bg} hover:border-primary/40 transition-all`}
-                    whileHover={{ scale: 1.02, x: 4 }}
-                    whileTap={{ scale: 0.98 }}
-                  >
-                    <div className="flex items-start gap-4 text-left w-full">
-                      <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${option.gradient} flex items-center justify-center shadow-lg flex-shrink-0`}>
-                        <option.icon className="w-6 h-6 text-white" />
-                      </div>
-                      <div className="flex-1">
-                        <div className="flex items-center justify-between mb-1">
-                          <p className="font-bold text-base">{option.title}</p>
-                          <Badge variant="outline" className="text-xs">
-                            {option.format}
-                          </Badge>
-                        </div>
-                        <p className="text-sm text-muted-foreground">
-                          {option.description}
-                        </p>
-                      </div>
-                      <ArrowRight className="w-5 h-5 text-muted-foreground ml-2 flex-shrink-0" />
-                    </div>
-                  </MotionButton>
-                ))}
-              </div>
-
-              {/* Pro Feature Badge */}
-              <div className="flex items-center justify-center gap-2 p-4 rounded-xl bg-gradient-to-r from-orange-500/10 to-red-500/10 border border-orange-500/20 mt-6">
-                <Sparkles className="w-4 h-4 text-orange-500" />
-                <p className="text-sm font-medium">
-                  Advanced export features available in Pro Plan
-                </p>
-              </div>
-            </div>
-            
-            <DialogFooter>
-              <Button 
-                variant="outline" 
-                onClick={() => setDownloadDialogOpen(false)}
-                className="gap-2"
-              >
-                <X className="w-4 h-4" />
-                Cancel
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
       </div>
     </div>
   );

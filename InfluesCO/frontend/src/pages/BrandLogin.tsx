@@ -150,12 +150,16 @@ export const BrandLogin: React.FC = () => {
       isExiting ? 'animate-page-fade-out' : 'animate-page-fade-in'
     }`}>
       {/* Left Panel - Premium Visual Experience */}
-      <div className="relative lg:w-1/2 xl:w-2/5 h-64 lg:h-screen">
+      <div className="relative lg:w-1/2 xl:w-2/5 min-h-screen">
         {/* Background Image with Ken Burns Effect */}
         <div 
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat animate-ken-burns"
+          className="absolute inset-0 w-full h-full bg-gray-900"
           style={{
             backgroundImage: `url('/images/login.png')`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+            backgroundRepeat: 'no-repeat',
+            minHeight: '100vh'
           }}
         />
         

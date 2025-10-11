@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { User, Users, Users2, Crown, Zap, Filter, ArrowRight, Sparkles, TrendingUp, Target, CheckCircle2, Info } from 'lucide-react';
+import { User, Users, Users2, Crown, Zap, Filter, ArrowRight, CheckCircle2, Info, TrendingUp } from 'lucide-react';
 import { useThemeContext } from '../../contexts/ThemeContext';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';

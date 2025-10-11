@@ -5,18 +5,14 @@ import {
   Users,
   Hash,
   RefreshCw,
-  ArrowRight,
-  Star,
   BarChart3,
   Loader2,
   Heart,
   CheckCircle2,
   ChevronDown,
   Filter,
-  SortAsc,
   Download,
   Sparkles,
-  TrendingUp,
   Award,
   Target,
   Zap,
@@ -58,7 +54,6 @@ interface ResultsStepProps {
 }
 
 type SortOption = 'relevance' | 'subscribers' | 'views';
-type ViewMode = 'grid' | 'list';
 
 export const ResultsStep: React.FC<ResultsStepProps> = ({
   items,

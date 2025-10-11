@@ -9,21 +9,18 @@ import {
   CheckCircle2,
   Circle,
   RotateCcw,
-  ChevronRight,
   MessageCircle,
   Lightbulb,
   Zap,
   Package,
   Target,
-  Users,
-  TrendingUp
+  Users
 } from 'lucide-react';
 import { useThemeContext } from '../../contexts/ThemeContext';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
-import { Progress } from '@/components/ui/progress';
 import type { ClarifyingQuestion } from '../../services/groq';
 
 interface QuestionsStepProps {

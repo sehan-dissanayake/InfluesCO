@@ -1,45 +1,28 @@
 import React, { useState, useEffect } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { motion } from 'framer-motion';
 import {
   CreditCard,
   History,
   BarChart3,
   Download,
   RefreshCw,
-  Info,
   CheckCircle,
   AlertTriangle,
   AlertCircle,
   XCircle,
   Crown,
-  Zap,
   Sparkles,
-  TrendingUp,
   Users,
   Search,
-  Calendar,
   Shield,
-  ArrowRight,
-  ChevronRight,
   Star,
-  Clock,
-  DollarSign,
   Settings,
   Plus,
-  Minus,
   Eye,
-  FileText,
   CreditCard as CardIcon,
-  MapPin,
   Receipt,
-  Target,
-  Brain,
-  Award,
-  Globe,
   Lock,
   Unlock,
-  Pause,
-  Play,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import PayHereService from '../services/payhere';
@@ -99,8 +82,6 @@ interface SubscriptionAnalytics {
 
 const MyPlan: React.FC = () => {
   const { user } = useAuth();
-  const { scrollYProgress } = useScroll();
-  const y = useTransform(scrollYProgress, [0, 1], [0, -50]);
   
   const [isUpgrading, setIsUpgrading] = useState(false);
   const [showUpgradeDialog, setShowUpgradeDialog] = useState(false);
@@ -109,7 +90,6 @@ const MyPlan: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string>('');
   const [refreshing, setRefreshing] = useState(false);
-  const [selectedPlan, setSelectedPlan] = useState<'free' | 'pro' | 'enterprise'>('pro');
 
   useEffect(() => {
     loadData();

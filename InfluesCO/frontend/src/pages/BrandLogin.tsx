@@ -1,8 +1,17 @@
 import { useState, useEffect } from 'react';
 import { Navigate } from 'react-router-dom';
-import { Mail, Lock, Eye, EyeOff, ShieldCheck, ArrowRight } from 'lucide-react';
+import { 
+  Mail, 
+  Lock, 
+  Eye, 
+  EyeOff, 
+  ShieldCheck, 
+  ArrowRight, 
+  CheckCircle, 
+  AlertCircle
+} from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../contexts/AuthContext';
-import { useThemeContext } from '../contexts/ThemeContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -10,26 +19,48 @@ import { Separator } from '@/components/ui/separator';
 import { Card, CardContent } from '@/components/ui/card';
 import { ButtonSpinner } from '@/components/ui/spinner';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Progress } from '@/components/ui/progress';
+import { Checkbox } from '@/components/ui/checkbox';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 
-// Form validation schema
+// Enhanced form validation schema
 const loginSchema = z.object({
-  email: z.string().email('Please enter a valid email address'),
-  password: z.string().min(6, 'Password must be at least 6 characters'),
+  email: z.string()
+    .min(1, 'Email is required')
+    .email('Please enter a valid email address'),
+  password: z.string()
+    .min(1, 'Password is required')
+    .min(6, 'Password must be at least 6 characters'),
+  rememberMe: z.boolean().optional(),
 });
 
 type LoginFormValues = z.infer<typeof loginSchema>;
 
+// Password strength calculation
+const calculatePasswordStrength = (password: string): number => {
+  let strength = 0;
+  if (password.length >= 6) strength += 20;
+  if (password.length >= 8) strength += 20;
+  if (/[A-Z]/.test(password)) strength += 20;
+  if (/[a-z]/.test(password)) strength += 20;
+  if (/[0-9]/.test(password)) strength += 10;
+  if (/[^A-Za-z0-9]/.test(password)) strength += 10;
+  return Math.min(strength, 100);
+};
+
 export const BrandLogin: React.FC = () => {
   const { user, login, googleLogin } = useAuth();
-  const { theme: themeMode } = useThemeContext();
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [isLoaded, setIsLoaded] = useState(false);
   const [isExiting, setIsExiting] = useState(false);
+  const [passwordStrength, setPasswordStrength] = useState(0);
+  const [rememberMe, setRememberMe] = useState(false);
+  const [emailValid, setEmailValid] = useState(false);
+  const [passwordValid, setPasswordValid] = useState(false);
 
   // Initialize form with react-hook-form
   const form = useForm<LoginFormValues>({
@@ -37,13 +68,36 @@ export const BrandLogin: React.FC = () => {
     defaultValues: {
       email: '',
       password: '',
+      rememberMe: false,
     },
   });
+
+  // Watch form values for real-time validation
+  const watchedEmail = form.watch('email');
+  const watchedPassword = form.watch('password');
 
   // Page load animation
   useEffect(() => {
     setIsLoaded(true);
   }, []);
+
+  // Real-time password strength calculation
+  useEffect(() => {
+    if (watchedPassword) {
+      const strength = calculatePasswordStrength(watchedPassword);
+      setPasswordStrength(strength);
+      setPasswordValid(watchedPassword.length >= 6);
+    } else {
+      setPasswordStrength(0);
+      setPasswordValid(false);
+    }
+  }, [watchedPassword]);
+
+  // Real-time email validation
+  useEffect(() => {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    setEmailValid(emailRegex.test(watchedEmail));
+  }, [watchedEmail]);
 
   if (user) {
     return <Navigate to="/brand/dashboard" replace />;
@@ -84,12 +138,19 @@ export const BrandLogin: React.FC = () => {
     }, 300);
   };
 
+  const getPasswordStrengthText = (strength: number) => {
+    if (strength < 30) return 'Weak';
+    if (strength < 60) return 'Fair';
+    if (strength < 80) return 'Good';
+    return 'Strong';
+  };
+
   return (
-    <div className={`h-screen flex flex-col lg:flex-row overflow-hidden transition-all duration-500 ${
+    <div className={`min-h-screen flex flex-col lg:flex-row overflow-hidden transition-all duration-500 ${
       isExiting ? 'animate-page-fade-out' : 'animate-page-fade-in'
     }`}>
-      {/* Left Panel - Visual Experience */}
-      <div className="relative lg:w-1/2 xl:w-2/5 h-48 lg:h-screen">
+      {/* Left Panel - Premium Visual Experience */}
+      <div className="relative lg:w-1/2 xl:w-2/5 h-64 lg:h-screen">
         {/* Background Image with Ken Burns Effect */}
         <div 
           className="absolute inset-0 bg-cover bg-center bg-no-repeat animate-ken-burns"
@@ -98,230 +159,365 @@ export const BrandLogin: React.FC = () => {
           }}
         />
         
-        {/* Gradient Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-br from-black/40 via-black/20 to-transparent" />
+        {/* Sophisticated Gradient Overlay */}
+        <div className="absolute inset-0 bg-gradient-to-br from-black/60 via-black/30 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-transparent to-transparent" />
         
-        {/* Empty - No text content on image */}
+        {/* Animated Background Elements */}
+        <div className="absolute inset-0 z-5">
+          <motion.div 
+            className="absolute top-20 right-20 w-96 h-96 bg-gradient-to-r from-blue-500/20 to-purple-500/20 rounded-full blur-3xl"
+            animate={{ 
+              scale: [1, 1.2, 1],
+              opacity: [0.3, 0.6, 0.3]
+            }}
+            transition={{ duration: 8, repeat: Infinity }}
+          />
+          <motion.div 
+            className="absolute bottom-20 left-20 w-80 h-80 bg-gradient-to-r from-emerald-500/20 to-cyan-500/20 rounded-full blur-3xl"
+            animate={{ 
+              scale: [1.2, 1, 1.2],
+              opacity: [0.4, 0.7, 0.4]
+            }}
+            transition={{ duration: 6, repeat: Infinity, delay: 2 }}
+          />
+        </div>
 
         {/* Floating Elements */}
         <div className="absolute top-1/4 right-8 w-2 h-2 bg-blue-400 rounded-full animate-ping" />
         <div className="absolute bottom-1/3 left-12 w-1 h-1 bg-purple-400 rounded-full animate-pulse" />
+        
       </div>
 
-      {/* Right Panel - Form Experience */}
-      <div className="flex-1 lg:w-1/2 xl:w-3/5 flex items-center justify-center p-3 sm:p-4 lg:p-6 xl:p-8">
-        <div className={`w-full max-w-md transition-all duration-1000 ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-          {/* Header */}
-          <div className="text-center mb-4 lg:mb-6">
-            <h2 className="text-xl lg:text-2xl font-bold mb-1" style={{ color: themeMode === 'dark' ? '#FFFFFF' : '#15173F' }}>
-              Welcome back
-            </h2>
-            <p className="text-sm lg:text-base" style={{ color: themeMode === 'dark' ? '#9CA3AF' : '#6B7280' }}>
-              Sign in to your brand account
-            </p>
-          </div>
+      {/* Right Panel - Premium Form Experience */}
+      <div className="flex-1 lg:w-1/2 xl:w-3/5 flex items-center justify-center p-3 sm:p-4 lg:p-6 xl:p-8 relative">
+        {/* Sophisticated Background Elements */}
+        <div className="absolute inset-0 bg-gradient-to-br from-background via-background/98 to-background/95" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(59,130,246,0.03),transparent_50%)]" />
+        
+        {/* Floating Elements */}
+        <div className="absolute top-20 left-10 w-72 h-72 bg-gradient-to-r from-blue-500/5 to-purple-500/5 rounded-full blur-3xl" />
+        <div className="absolute bottom-20 right-10 w-96 h-96 bg-gradient-to-r from-emerald-500/5 to-cyan-500/5 rounded-full blur-3xl" />
 
-          {/* Form Card */}
-          <Card className="border-0 shadow-2xl" style={{
-            background: themeMode === 'dark' 
-              ? 'linear-gradient(145deg, #1a1a2e 0%, #16213e 100%)'
-              : 'linear-gradient(145deg, #ffffff 0%, #f8fafc 100%)',
-            boxShadow: themeMode === 'dark'
-              ? '0 25px 50px -12px rgba(0, 0, 0, 0.5)'
-              : '0 25px 50px -12px rgba(0, 0, 0, 0.15)',
-          }}>
-            <CardContent className="p-4 lg:p-6">
-              {error && (
-                <Alert variant="destructive" className="mb-4 rounded-xl">
-                  <AlertDescription>{error}</AlertDescription>
-                </Alert>
-              )}
+        <div className={`w-full max-w-md transition-all duration-1000 relative z-10 ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
+          {/* Premium Header */}
+          <motion.div 
+            className="text-center mb-6 lg:mb-8"
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, ease: "easeOut" }}
+          >
+            <motion.h1 
+              className="text-3xl md:text-4xl font-black mb-3 tracking-tight"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.3 }}
+            >
+              <span className="block text-foreground">Welcome Back</span>
+              <span className="block bg-clip-text text-transparent bg-gradient-to-r from-blue-600 via-purple-600 to-emerald-600">
+                Brand Partner
+              </span>
+            </motion.h1>
+            
+            <motion.p 
+              className="text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.4 }}
+            >
+              Access your AI-powered influencer marketing dashboard with enterprise-grade security.
+            </motion.p>
+          </motion.div>
 
-              <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3 lg:space-y-4">
-                  {/* Email Field */}
-                  <FormField
-                    control={form.control}
-                    name="email"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-sm font-medium" style={{ color: themeMode === 'dark' ? '#D1D5DB' : '#374151' }}>
-                          Email Address
-                        </FormLabel>
-                        <FormControl>
-                          <div className="relative">
-                            <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4" style={{ color: themeMode === 'dark' ? '#8BB5FF' : '#0062FF' }} />
-                            <Input
-                              {...field}
-                              type="email"
-                              placeholder="Enter your email"
-                              className="pl-10 h-9 lg:h-10 rounded-lg border-2 transition-all duration-200 focus:scale-[1.01] text-sm"
-                              style={{
-                                borderColor: themeMode === 'dark' ? 'rgba(139, 181, 255, 0.3)' : 'rgba(0, 98, 255, 0.2)',
-                                background: themeMode === 'dark' ? 'rgba(255, 255, 255, 0.05)' : '#FFFFFF',
-                                color: themeMode === 'dark' ? '#FFFFFF' : '#15173F',
-                              }}
-                            />
-                          </div>
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+          {/* Premium Form Card */}
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.5 }}
+          >
+            <Card className="border-0 shadow-2xl overflow-hidden">
+              <CardContent className="p-6 lg:p-8">
+                {error && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.3 }}
+                  >
+                    <Alert variant="destructive" className="mb-6 rounded-xl border-red-200 bg-red-50 dark:bg-red-950">
+                      <AlertCircle className="h-4 w-4" />
+                      <AlertDescription className="font-medium">{error}</AlertDescription>
+                    </Alert>
+                  </motion.div>
+                )}
 
-                  {/* Password Field */}
-                  <FormField
-                    control={form.control}
-                    name="password"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-sm font-medium" style={{ color: themeMode === 'dark' ? '#D1D5DB' : '#374151' }}>
-                          Password
-                        </FormLabel>
-                        <FormControl>
-                          <div className="relative">
-                            <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4" style={{ color: themeMode === 'dark' ? '#8BB5FF' : '#0062FF' }} />
-                            <Input
-                              {...field}
-                              type={showPassword ? 'text' : 'password'}
-                              placeholder="Enter your password"
-                              className="pl-10 pr-10 h-9 lg:h-10 rounded-lg border-2 transition-all duration-200 focus:scale-[1.01] text-sm"
-                              style={{
-                                borderColor: themeMode === 'dark' ? 'rgba(139, 181, 255, 0.3)' : 'rgba(0, 98, 255, 0.2)',
-                                background: themeMode === 'dark' ? 'rgba(255, 255, 255, 0.05)' : '#FFFFFF',
-                                color: themeMode === 'dark' ? '#FFFFFF' : '#15173F',
-                              }}
-                            />
-                            <button
-                              type="button"
-                              onClick={togglePasswordVisibility}
-                              className="absolute right-3 top-1/2 transform -translate-y-1/2 transition-all duration-200 hover:scale-110"
-                              style={{ color: themeMode === 'dark' ? '#8BB5FF' : '#0062FF' }}
+                <Form {...form}>
+                  <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                    {/* Email Field with Real-time Validation */}
+                    <FormField
+                      control={form.control}
+                      name="email"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-sm font-semibold flex items-center gap-2">
+                            Email Address
+                            {watchedEmail && (
+                              <AnimatePresence>
+                                {emailValid ? (
+                                  <motion.div
+                                    initial={{ opacity: 0, scale: 0 }}
+                                    animate={{ opacity: 1, scale: 1 }}
+                                    exit={{ opacity: 0, scale: 0 }}
+                                  >
+                                    <CheckCircle className="w-4 h-4 text-green-500" />
+                                  </motion.div>
+                                ) : (
+                                  <motion.div
+                                    initial={{ opacity: 0, scale: 0 }}
+                                    animate={{ opacity: 1, scale: 1 }}
+                                    exit={{ opacity: 0, scale: 0 }}
+                                  >
+                                    <AlertCircle className="w-4 h-4 text-red-500" />
+                                  </motion.div>
+                                )}
+                              </AnimatePresence>
+                            )}
+                          </FormLabel>
+                          <FormControl>
+                            <div className="relative">
+                              <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                              <Input
+                                {...field}
+                                type="email"
+                                placeholder="Enter your business email"
+                                className="pl-12 h-12 rounded-xl border-2 transition-all duration-200 focus:scale-[1.01] text-base"
+                                style={{
+                                  borderColor: emailValid ? 'rgba(34, 197, 94, 0.3)' : watchedEmail ? 'rgba(239, 68, 68, 0.3)' : 'rgba(156, 163, 175, 0.3)',
+                                  background: 'rgba(255, 255, 255, 0.8)',
+                                }}
+                              />
+                            </div>
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    {/* Password Field with Strength Indicator */}
+                    <FormField
+                      control={form.control}
+                      name="password"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-sm font-semibold flex items-center gap-2">
+                            Password
+                            {watchedPassword && (
+                              <AnimatePresence>
+                                {passwordValid ? (
+                                  <motion.div
+                                    initial={{ opacity: 0, scale: 0 }}
+                                    animate={{ opacity: 1, scale: 1 }}
+                                    exit={{ opacity: 0, scale: 0 }}
+                                  >
+                                    <CheckCircle className="w-4 h-4 text-green-500" />
+                                  </motion.div>
+                                ) : (
+                                  <motion.div
+                                    initial={{ opacity: 0, scale: 0 }}
+                                    animate={{ opacity: 1, scale: 1 }}
+                                    exit={{ opacity: 0, scale: 0 }}
+                                  >
+                                    <AlertCircle className="w-4 h-4 text-red-500" />
+                                  </motion.div>
+                                )}
+                              </AnimatePresence>
+                            )}
+                          </FormLabel>
+                          <FormControl>
+                            <div className="relative">
+                              <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                              <Input
+                                {...field}
+                                type={showPassword ? 'text' : 'password'}
+                                placeholder="Enter your password"
+                                className="pl-12 pr-12 h-12 rounded-xl border-2 transition-all duration-200 focus:scale-[1.01] text-base"
+                                style={{
+                                  borderColor: passwordValid ? 'rgba(34, 197, 94, 0.3)' : watchedPassword ? 'rgba(239, 68, 68, 0.3)' : 'rgba(156, 163, 175, 0.3)',
+                                  background: 'rgba(255, 255, 255, 0.8)',
+                                }}
+                              />
+                              <button
+                                type="button"
+                                onClick={togglePasswordVisibility}
+                                className="absolute right-3 top-1/2 transform -translate-y-1/2 transition-all duration-200 hover:scale-110 text-muted-foreground hover:text-foreground"
+                              >
+                                {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                              </button>
+                            </div>
+                          </FormControl>
+                          
+                          {/* Password Strength Indicator */}
+                          {watchedPassword && (
+                            <motion.div
+                              initial={{ opacity: 0, height: 0 }}
+                              animate={{ opacity: 1, height: 'auto' }}
+                              exit={{ opacity: 0, height: 0 }}
+                              className="mt-2"
                             >
-                              {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                            </button>
-                          </div>
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+                              <div className="flex items-center gap-2 mb-1">
+                                <Progress 
+                                  value={passwordStrength} 
+                                  className="flex-1 h-2"
+                                />
+                                <span className="text-xs font-medium text-muted-foreground">
+                                  {getPasswordStrengthText(passwordStrength)}
+                                </span>
+                              </div>
+                            </motion.div>
+                          )}
+                          
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
 
-                  {/* Forgot Password */}
-                  <div className="flex justify-end">
-                    <button
-                      type="button"
-                      className="text-sm font-medium transition-all duration-200 hover:underline"
-                      style={{ color: themeMode === 'dark' ? '#8BB5FF' : '#0062FF' }}
+                    {/* Remember Me & Forgot Password */}
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-2">
+                        <Checkbox
+                          id="rememberMe"
+                          checked={rememberMe}
+                          onCheckedChange={(checked) => setRememberMe(checked as boolean)}
+                        />
+                        <label
+                          htmlFor="rememberMe"
+                          className="text-sm font-medium text-muted-foreground cursor-pointer"
+                        >
+                          Remember me
+                        </label>
+                      </div>
+                      <button
+                        type="button"
+                        className="text-sm font-semibold text-primary hover:text-primary/80 transition-colors duration-200"
+                      >
+                        Forgot password?
+                      </button>
+                    </div>
+
+                    {/* Premium Sign In Button */}
+                    <motion.div
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
                     >
-                      Forgot password?
-                    </button>
-                  </div>
+                      <Button
+                        type="submit"
+                        disabled={loading || !emailValid || !passwordValid}
+                        className="w-full h-12 text-base font-bold rounded-xl transition-all duration-300 hover:shadow-xl group relative overflow-hidden"
+                        style={{
+                          background: emailValid && passwordValid
+                            ? 'linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%)'
+                            : 'linear-gradient(135deg, #6b7280 0%, #9ca3af 100%)',
+                          boxShadow: emailValid && passwordValid
+                            ? '0 10px 25px rgba(59, 130, 246, 0.3)'
+                            : '0 5px 15px rgba(0, 0, 0, 0.1)',
+                        }}
+                      >
+                        {loading ? (
+                          <ButtonSpinner isLoading={true} loadingText="Authenticating..." />
+                        ) : (
+                          <div className="flex items-center justify-center space-x-2">
+                            <span>Sign In</span>
+                            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-300" />
+                          </div>
+                        )}
+                      </Button>
+                    </motion.div>
+                  </form>
+                </Form>
 
-                  {/* Sign In Button */}
+                {/* Premium Divider */}
+                <div className="relative my-8">
+                  <Separator className="bg-gradient-to-r from-transparent via-border to-transparent" />
+                  <span className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 px-4 text-sm font-medium text-muted-foreground bg-background">
+                    Or continue with
+                  </span>
+                </div>
+
+                {/* Premium Google Sign In */}
+                <motion.div
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                >
                   <Button
-                    type="submit"
+                    type="button"
+                    variant="outline"
                     disabled={loading}
-                    className="w-full h-9 lg:h-10 text-sm lg:text-base font-semibold rounded-lg transition-all duration-300 hover:scale-[1.01] hover:shadow-lg"
-                    style={{
-                      background: themeMode === 'dark'
-                        ? 'linear-gradient(135deg, #5B8DEF 0%, #6366F1 100%)'
-                        : 'linear-gradient(135deg, #0062FF 0%, #6366F1 100%)',
-                      boxShadow: themeMode === 'dark'
-                        ? '0 10px 25px rgba(91, 141, 239, 0.3)'
-                        : '0 10px 25px rgba(0, 98, 255, 0.2)',
-                    }}
+                    onClick={handleGoogleLogin}
+                    className="w-full h-12 text-base font-semibold rounded-xl border-2 transition-all duration-300 hover:shadow-lg group"
                   >
                     {loading ? (
-                      <ButtonSpinner isLoading={true} loadingText="Signing in..." />
+                      <ButtonSpinner isLoading={true} loadingText="Connecting..." />
                     ) : (
-                      <div className="flex items-center space-x-2">
-                        <span>Sign In</span>
-                        <ArrowRight className="w-4 h-4" />
+                      <div className="flex items-center justify-center space-x-3">
+                        <svg className="w-5 h-5" viewBox="0 0 24 24">
+                          <path
+                            fill="currentColor"
+                            d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+                          />
+                          <path
+                            fill="currentColor"
+                            d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                          />
+                          <path
+                            fill="currentColor"
+                            d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
+                          />
+                          <path
+                            fill="currentColor"
+                            d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+                          />
+                        </svg>
+                        <span>Continue with Google</span>
                       </div>
                     )}
                   </Button>
-                </form>
-              </Form>
+                </motion.div>
+              </CardContent>
+            </Card>
+          </motion.div>
 
-              {/* Divider */}
-              <div className="relative my-6">
-                <Separator className="bg-gradient-to-r from-transparent via-gray-300 to-transparent" />
-                <span className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 px-3 text-xs font-medium" style={{ 
-                  color: themeMode === 'dark' ? '#9CA3AF' : '#6B7280',
-                  background: themeMode === 'dark' ? '#1a1a2e' : '#ffffff'
-                }}>
-                  Or continue with
-                </span>
-              </div>
-
-              {/* Google Sign In */}
-              <Button
-                type="button"
-                variant="outline"
-                disabled={loading}
-                onClick={handleGoogleLogin}
-                className="w-full h-9 lg:h-10 text-sm lg:text-base font-medium rounded-lg border-2 transition-all duration-300 hover:scale-[1.01] hover:shadow-lg"
-                style={{
-                  borderColor: themeMode === 'dark' ? 'rgba(255, 255, 255, 0.2)' : 'rgba(0, 0, 0, 0.1)',
-                  color: themeMode === 'dark' ? '#FFFFFF' : '#15173F',
-                  backgroundColor: themeMode === 'dark' ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.02)',
-                }}
+          {/* Sign Up Link */}
+          <motion.div 
+            className="mt-8 text-center"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.9 }}
+          >
+            <p className="text-sm text-muted-foreground">
+              Don't have an account?{' '}
+              <button
+                onClick={() => handleNavigation('/brand/register')}
+                className="font-semibold text-primary hover:text-primary/80 transition-colors duration-200 hover:underline"
               >
-                {loading ? (
-                  <ButtonSpinner isLoading={true} loadingText="Connecting..." />
-                ) : (
-                  <>
-                    <svg className="w-4 h-4 mr-2" viewBox="0 0 24 24">
-                      <path
-                        fill="currentColor"
-                        d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-                      />
-                      <path
-                        fill="currentColor"
-                        d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-                      />
-                      <path
-                        fill="currentColor"
-                        d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
-                      />
-                      <path
-                        fill="currentColor"
-                        d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
-                      />
-                    </svg>
-                    Continue with Google
-                  </>
-                )}
-              </Button>
-
-              {/* Sign Up Link */}
-              <div className="mt-6 text-center">
-                <p className="text-xs" style={{ color: themeMode === 'dark' ? '#9CA3AF' : '#6B7280' }}>
-                  Don't have an account?{' '}
-                  <button
-                    onClick={() => handleNavigation('/brand/register')}
-                    className="font-semibold transition-all duration-200 hover:underline"
-                    style={{ color: themeMode === 'dark' ? '#5B8DEF' : '#0062FF' }}
-                  >
-                    Sign up here
-                  </button>
-                </p>
-              </div>
-            </CardContent>
-          </Card>
+                Create your brand account
+              </button>
+            </p>
+          </motion.div>
 
           {/* Admin Login Link */}
-          <div className="text-center mt-6">
+          <motion.div 
+            className="text-center mt-6"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 1.0 }}
+          >
             <button
               onClick={() => handleNavigation('/admin/login')}
-              className="inline-flex items-center gap-2 text-xs transition-all duration-200 hover:opacity-80"
-              style={{ color: themeMode === 'dark' ? '#9CA3AF' : '#6B7280' }}
+              className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors duration-200 hover:opacity-80"
             >
-              <ShieldCheck className="w-3 h-3" />
+              <ShieldCheck className="w-4 h-4" />
               Admin? Login here
             </button>
-          </div>
+          </motion.div>
         </div>
       </div>
     </div>

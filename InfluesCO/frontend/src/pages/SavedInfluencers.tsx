@@ -9,7 +9,6 @@ import {
   Users,
   Calendar,
   TrendingUp,
-  ArrowLeft,
   Filter,
   Grid3X3,
   List,
@@ -421,19 +420,7 @@ export const SavedInfluencers: React.FC = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: "easeOut" }}
         >
-          <div className="flex items-center justify-between mb-6">
-            <div className="flex items-center gap-4">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => navigate('/brand/dashboard')}
-                className="flex items-center gap-2"
-              >
-                <ArrowLeft className="w-4 h-4" />
-                Back to Dashboard
-              </Button>
-            </div>
-            
+          <div className="flex items-center justify-end mb-6">
             {/* Header Actions */}
             <motion.div 
               className="flex items-center gap-3"

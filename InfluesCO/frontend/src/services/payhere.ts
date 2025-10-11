@@ -108,8 +108,53 @@ export interface SubscriptionResponse {
 }
 
 class PayHereService {
+  private static sdkLoadPromise: Promise<void> | null = null;
+
   private static isSDKLoaded(): boolean {
     return typeof window !== 'undefined' && !!window.payhere;
+  }
+
+  /**
+   * Dynamically load PayHere SDK only when needed
+   */
+  private static loadSDK(): Promise<void> {
+    // Return existing promise if already loading
+    if (this.sdkLoadPromise) {
+      return this.sdkLoadPromise;
+    }
+
+    // Return immediately if already loaded
+    if (this.isSDKLoaded()) {
+      return Promise.resolve();
+    }
+
+    // Create new loading promise
+    this.sdkLoadPromise = new Promise((resolve, reject) => {
+      try {
+        const script = document.createElement('script');
+        script.type = 'text/javascript';
+        script.src = 'https://www.payhere.lk/lib/payhere.js';
+        script.async = true;
+        
+        script.onload = () => {
+          console.log('PayHere SDK loaded successfully');
+          resolve();
+        };
+        
+        script.onerror = () => {
+          console.error('Failed to load PayHere SDK');
+          this.sdkLoadPromise = null; // Reset so it can be retried
+          reject(new Error('Failed to load PayHere SDK'));
+        };
+        
+        document.head.appendChild(script);
+      } catch (error) {
+        this.sdkLoadPromise = null;
+        reject(error);
+      }
+    });
+
+    return this.sdkLoadPromise;
   }
 
   /**
@@ -200,21 +245,25 @@ class PayHereService {
   ): Promise<PaymentResult> {
     return new Promise(async (resolve) => {
       try {
-        if (!this.isSDKLoaded()) {
+        // Step 1: Load PayHere SDK if not already loaded
+        console.log('Loading PayHere SDK...');
+        try {
+          await this.loadSDK();
+        } catch (error) {
           resolve({
             success: false,
-            error: 'PayHere SDK not loaded. Please refresh the page and try again.',
+            error: 'Failed to load PayHere SDK. Please check your internet connection and try again.',
           });
           return;
         }
 
-        // Step 1: Create subscription and get payment hash from backend
+        // Step 2: Create subscription and get payment hash from backend
         console.log('Creating subscription...');
         const paymentData = await this.createSubscription(request, token);
         
         console.log('Subscription created, starting payment...', paymentData);
 
-        // Step 2: Setup event handlers
+        // Step 3: Setup event handlers
         this.setupEventHandlers(
           async (orderId: string) => {
             console.log('Payment completed successfully, order ID:', orderId);

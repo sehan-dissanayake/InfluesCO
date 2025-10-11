@@ -1,16 +1,34 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
 import { 
   BarChart3, 
   Download, 
   X, 
-  FileText
+  FileText,
+  Search,
+  TrendingUp,
+  Sparkles,
+  Clock,
+  Users,
+  Eye,
+  Play,
+  Zap,
+  Share2,
+  Bookmark,
+  RefreshCw,
+  ArrowRight,
+  Brain,
+  Activity,
+  CheckCircle2,
+  AlertCircle,
 } from 'lucide-react';
 import { useThemeContext } from '../contexts/ThemeContext';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
-import { Card, CardContent } from '../components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import { Alert, AlertDescription } from '../components/ui/alert';
+import { Badge } from '../components/ui/badge';
 import {
   Dialog,
   DialogContent,
@@ -24,13 +42,15 @@ import type {
   LookalikeChannelsResponse, 
   BasicChannelInfo 
 } from '../services/channelService';
-import { ChannelBasicInfo } from '../components/ChannelBasicInfo';
 import { PredictionCharts } from '../components/PredictionCharts';
 import { TopicWordCloud } from '../components/TopicWordCloud';
 import { BrandingKeywords } from '../components/BrandingKeywords';
 import { LookalikeChannels } from '../components/LookalikeChannels';
-import { Spinner, ButtonSpinner } from '@/components/ui/spinner';
+import { ButtonSpinner } from '@/components/ui/spinner';
 import toast from 'react-hot-toast';
+
+const MotionCard = motion(Card);
+const MotionButton = motion(Button);
 
 export const AnalyzeChannel: React.FC = () => {
   const { theme: themeMode } = useThemeContext();
@@ -43,6 +63,7 @@ export const AnalyzeChannel: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [downloadDialogOpen, setDownloadDialogOpen] = useState(false);
+  const [predictionTimeRange, setPredictionTimeRange] = useState<'2weeks' | '1month' | '2months'>('2months');
 
   // Handle channelId from URL parameters
   useEffect(() => {
@@ -210,280 +231,714 @@ export const AnalyzeChannel: React.FC = () => {
     setDownloadDialogOpen(false);
   };
 
+  // Suggested channels for empty state
+  const suggestedChannels = [
+    { name: 'Sirasa TV', icon: <Play className="w-4 h-4" /> },
+    { name: 'TV Derana', icon: <Play className="w-4 h-4" /> },
+    { name: 'Lakai Sikai', icon: <Play className="w-4 h-4" /> },
+    { name: 'IRAJ', icon: <Play className="w-4 h-4" /> },
+  ];
+
   return (
-    <div className="min-h-screen relative overflow-hidden">
-      {/* Background gradient */}
-      <div 
-        className="absolute top-[10%] right-[5%] w-[40%] h-[60%] pointer-events-none z-0"
-        style={{
-          background: themeMode === 'dark'
-            ? 'radial-gradient(circle, rgba(91, 141, 239, 0.08) 0%, rgba(91, 141, 239, 0) 70%)'
-            : 'radial-gradient(circle, rgba(0, 98, 255, 0.04) 0%, rgba(0, 98, 255, 0) 70%)',
+    <div className="min-h-screen bg-background relative overflow-hidden">
+      {/* Sophisticated Background Elements */}
+      <div className="absolute inset-0 bg-gradient-to-br from-background via-background/98 to-background/95" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(59,130,246,0.03),transparent_50%)]" />
+      
+      {/* Floating Gradient Orbs */}
+      <motion.div 
+        className="absolute top-20 right-20 w-96 h-96 bg-gradient-to-r from-blue-500/5 to-purple-500/5 rounded-full blur-3xl pointer-events-none"
+        animate={{ 
+          scale: [1, 1.2, 1],
+          opacity: [0.3, 0.5, 0.3]
         }}
+        transition={{ duration: 8, repeat: Infinity }}
+      />
+      <motion.div 
+        className="absolute bottom-20 left-20 w-80 h-80 bg-gradient-to-r from-emerald-500/5 to-cyan-500/5 rounded-full blur-3xl pointer-events-none"
+        animate={{ 
+          scale: [1.2, 1, 1.2],
+          opacity: [0.4, 0.6, 0.4]
+        }}
+        transition={{ duration: 6, repeat: Infinity, delay: 2 }}
       />
 
-      <div className="container mx-auto px-4 py-8 relative z-10 max-w-7xl">
-        {/* Header Section */}
-        <div className="mb-6 animate-fadeIn">
-          <h1 className="text-4xl md:text-5xl font-bold mb-3">
-            Channel Analysis
-          </h1>
-          <p className="text-lg text-gray-600 dark:text-gray-400 max-w-2xl leading-relaxed">
-            Get deep insights into YouTube channel performance, growth predictions, and discover similar channels
-          </p>
-        </div>
-
-        {/* Search Section */}
-        <div
-          className="p-6 md:p-8 mb-6 rounded-3xl shadow-2xl animate-scaleIn"
-          style={{
-            background: themeMode === 'dark'
-              ? 'linear-gradient(145deg, #121432 0%, #1A1F45 100%)'
-              : 'linear-gradient(145deg, #FFFFFF 0%, #F8FAFF 100%)',
-            border: themeMode === 'dark' 
-              ? '1px solid rgba(91, 141, 239, 0.15)' 
-              : '1px solid rgba(0, 98, 255, 0.08)',
-            boxShadow: themeMode === 'dark'
-              ? '0 20px 40px rgba(0, 0, 0, 0.2)'
-              : '0 20px 40px rgba(0, 98, 255, 0.1)',
-          }}
+      <div className="container mx-auto px-6 py-8 relative z-10 max-w-7xl">
+        {/* Premium Header Section */}
+        <motion.div 
+          className="mb-8"
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, ease: "easeOut" }}
         >
-          <h2 className="text-2xl font-semibold mb-4">
-            Enter Channel Name & Analyze
-          </h2>
-          
-          <div className="flex flex-col md:flex-row gap-4 mb-4">
+          <div className="flex items-start justify-between mb-6">
             <div className="flex-1">
-              {searchResults.length > 1 ? (
-                <select
-                  className="w-full px-4 py-3 border rounded-xl bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  value={selectedChannel?.channel_id || ''}
-                  onChange={(e) => {
-                    const channel = searchResults.find(r => r.channel_id === e.target.value);
-                    setSelectedChannel(channel || null);
-                  }}
+              <motion.h1 
+                className="text-4xl md:text-5xl lg:text-6xl font-black mb-4 tracking-tight"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.8, delay: 0.2 }}
+              >
+                <span className="block text-foreground">Deep Channel</span>
+                <span className="block bg-clip-text text-transparent bg-gradient-to-r from-blue-600 via-purple-600 to-emerald-600">
+                  Analytics & Insights
+                </span>
+              </motion.h1>
+              
+              <motion.p 
+                className="text-lg md:text-xl text-muted-foreground max-w-3xl leading-relaxed"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.8, delay: 0.3 }}
+              >
+                Comprehensive performance analysis, growth predictions, and audience insights powered by advanced machine learning algorithms.
+              </motion.p>
+            </div>
+            
+            {/* Quick Actions */}
+            {analysisData && (
+              <motion.div 
+                className="flex items-center gap-3"
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.8, delay: 0.4 }}
+              >
+                <Button variant="outline" size="sm" className="gap-2">
+                  <Share2 className="w-4 h-4" />
+                  Share
+                </Button>
+                <Button variant="outline" size="sm" className="gap-2">
+                  <Bookmark className="w-4 h-4" />
+                  Save
+                </Button>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  className="gap-2"
+                  onClick={handleDownloadReport}
                 >
-                  <option value="">Select a channel from search results</option>
-                  {searchResults.map((option) => (
-                    <option key={option.channel_id} value={option.channel_id}>
-                      {option.title} ({channelService.formatNumber(parseInt(option.subscriber_count))} subscribers)
-                    </option>
-                  ))}
-                </select>
-              ) : (
-                <Input
-                  type="text"
-                  placeholder="Enter channel name (e.g., 'Sirasa TV') or YouTube URL and click Analyze"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  onKeyPress={(e) => e.key === 'Enter' && handleAnalyzeChannel()}
-                  className="w-full px-4 py-3 text-base"
-                />
-              )}
-            </div>
-            <div>
-              <Button
-                size="lg"
-                onClick={selectedChannel && searchResults.length > 1 ? () => handleChannelSelect(selectedChannel) : handleAnalyzeChannel}
-                disabled={loading}
-                className="py-3 px-6 text-lg font-semibold"
-                style={{
-                  background: themeMode === 'dark'
-                    ? 'linear-gradient(135deg, #5B8DEF 0%, #6366F1 100%)'
-                    : 'linear-gradient(135deg, #0062FF 0%, #6366F1 100%)',
-                  boxShadow: themeMode === 'dark'
-                    ? '0 8px 20px rgba(91, 141, 239, 0.3)'
-                    : '0 8px 20px rgba(0, 98, 255, 0.2)',
-                }}
-              >
-                {loading ? (
-                  <ButtonSpinner isLoading={true} loadingText="Analyzing..." />
-                ) : (
-                  <>
-                    <BarChart3 className="w-5 h-5 mr-2" />
-                    Analyze Channel
-                  </>
-                )}
-              </Button>
-            </div>
+                  <Download className="w-4 h-4" />
+                  Export
+                </Button>
+              </motion.div>
+            )}
           </div>
+        </motion.div>
 
-          {/* Search Results */}
-          {searchResults.length > 1 && (
-            <div className="mb-3">
-              <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
-                Found {searchResults.length} channels. Select one to analyze:
-              </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-                {searchResults.map((result) => (
-                  <Card 
-                    key={result.channel_id}
-                    className="cursor-pointer transition-all hover:-translate-y-1 hover:shadow-lg"
-                    onClick={() => handleChannelSelect(result)}
-                  >
-                    <CardContent className="p-4">
-                      <p className="font-semibold text-sm mb-1">
-                        {result.title}
-                      </p>
-                      <p className="text-xs text-gray-600 dark:text-gray-400">
-                        {channelService.formatNumber(parseInt(result.subscriber_count))} subscribers
-                      </p>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            </div>
-          )}
-
-          <p className="text-sm text-gray-600 dark:text-gray-400 italic">
-            Try searching for: "Sirasa TV", "TV Derana", "Lakai Sikai", "IRAJ", or "Sinhala Tech Show"
-          </p>
-        </div>
-
-        {/* Error Message */}
-        {error && (
-          <Alert variant="destructive" className="mb-4">
-            <AlertDescription>{error}</AlertDescription>
-          </Alert>
-        )}
-
-        {/* Loading State */}
-        {loading && (
-          <div className="flex justify-center py-8">
-            <div className="text-center">
-              <Spinner size="xl" variant="primary" />
-              <p className="text-lg text-gray-600 dark:text-gray-400 mt-4">
-                Analyzing channel data...
-              </p>
-            </div>
-          </div>
-        )}
-
-        {/* Analysis Results */}
-        {analysisData && !loading && (
-          <div className="animate-fadeIn">
-            {/* Header with Download Button */}
-            <div className="flex justify-between items-center mb-4">
-              <h2 className="text-3xl font-bold">
-                Analysis Report
-              </h2>
-              <Button
-                variant="outline"
-                onClick={handleDownloadReport}
-                className="font-semibold"
-              >
-                <Download className="w-4 h-4 mr-2" />
-                Download Report
-              </Button>
-            </div>
-
-            {/* Analysis Content in Flexible Layout */}
-            <div className="flex flex-col gap-6">
-              {/* Basic Info and Predictions Row */}
-              <div className="flex flex-col lg:flex-row gap-6">
-                <div className="flex-1 lg:w-1/3">
-                  <ChannelBasicInfo 
-                    channelData={analysisData.basic_details} 
-                    themeMode={themeMode}
-                  />
+        {/* Premium Search Section */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.6 }}
+        >
+          <MotionCard 
+            className="overflow-hidden border-primary/10 bg-card/80 backdrop-blur-xl mb-8"
+            whileHover={{ y: -2 }}
+            transition={{ duration: 0.3 }}
+          >
+            <CardContent className="p-8">
+              {/* Search Header */}
+              <div className="flex items-center justify-between mb-6">
+                <div>
+                  <h2 className="text-2xl font-bold mb-2 flex items-center gap-2">
+                    <Search className="w-6 h-6 text-primary" />
+                    Search Channel
+                  </h2>
+                  <p className="text-muted-foreground">
+                    Enter a channel name or YouTube URL to begin analysis
+                  </p>
                 </div>
-                <div className="flex-1 lg:w-2/3">
-                  {analysisData.predictions ? (
-                    <PredictionCharts
-                      predictions={analysisData.predictions}
-                      currentSubscribers={analysisData.basic_details.subscriber_count}
-                      currentViews={analysisData.basic_details.total_view_count}
-                      themeMode={themeMode}
-                    />
-                  ) : (
-                    <Card
-                      className="rounded-2xl"
-                      style={{
-                        background: themeMode === 'dark'
-                          ? 'linear-gradient(145deg, #121432 0%, #1A1F45 100%)'
-                          : 'linear-gradient(145deg, #FFFFFF 0%, #F8FAFF 100%)',
-                        border: themeMode === 'dark' 
-                          ? '1px solid rgba(91, 141, 239, 0.15)' 
-                          : '1px solid rgba(0, 98, 255, 0.08)',
+                {analysisData && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setSearchQuery('');
+                      setAnalysisData(null);
+                      setLookalikeData(null);
+                      setSelectedChannel(null);
+                      setError(null);
+                    }}
+                    className="gap-2"
+                  >
+                    <RefreshCw className="w-4 h-4" />
+                    New Search
+                  </Button>
+                )}
+              </div>
+
+              {/* Search Input */}
+              <div className="flex flex-col md:flex-row gap-4 mb-6">
+                <div className="flex-1 relative">
+                  {searchResults.length > 1 ? (
+                    <select
+                      className="w-full px-6 py-4 border-2 border-primary/20 rounded-2xl bg-background focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all text-base font-medium"
+                      value={selectedChannel?.channel_id || ''}
+                      onChange={(e) => {
+                        const channel = searchResults.find(r => r.channel_id === e.target.value);
+                        setSelectedChannel(channel || null);
                       }}
                     >
-                      <CardContent className="p-8 text-center">
-                        <p className="text-lg text-gray-600 dark:text-gray-400">
-                          No prediction data available for this channel
-                        </p>
-                      </CardContent>
-                    </Card>
+                      <option value="">Select a channel from search results</option>
+                      {searchResults.map((option) => (
+                        <option key={option.channel_id} value={option.channel_id}>
+                          {option.title} ({channelService.formatNumber(parseInt(option.subscriber_count))} subscribers)
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <div className="relative">
+                      <Search className="absolute left-5 top-1/2 transform -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                      <Input
+                        type="text"
+                        placeholder="Enter channel name (e.g., 'Sirasa TV') or paste YouTube URL..."
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        onKeyPress={(e) => e.key === 'Enter' && handleAnalyzeChannel()}
+                        className="w-full pl-14 pr-6 py-4 text-base border-2 border-primary/20 rounded-2xl focus:border-primary transition-all font-medium"
+                      />
+                      {searchQuery && (
+                        <button
+                          onClick={() => setSearchQuery('')}
+                          className="absolute right-5 top-1/2 transform -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                        >
+                          <X className="w-5 h-5" />
+                        </button>
+                      )}
+                    </div>
                   )}
                 </div>
+                <MotionButton
+                  size="lg"
+                  onClick={selectedChannel && searchResults.length > 1 ? () => handleChannelSelect(selectedChannel) : handleAnalyzeChannel}
+                  disabled={loading || !searchQuery.trim()}
+                  className="px-8 py-4 text-base font-bold rounded-2xl bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white shadow-xl hover:shadow-2xl transition-all"
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                >
+                  {loading ? (
+                    <ButtonSpinner isLoading={true} loadingText="Analyzing..." />
+                  ) : (
+                    <>
+                      <Zap className="w-5 h-5 mr-2" />
+                      Analyze Channel
+                    </>
+                  )}
+                </MotionButton>
               </div>
 
-              {/* Topics and Keywords Row */}
-              <div className="flex flex-col md:flex-row gap-6">
-                <div className="flex-1">
-                  <TopicWordCloud 
-                    topics={analysisData.topic_categories} 
-                    themeMode={themeMode}
-                  />
+              {/* Search Results Grid */}
+              <AnimatePresence>
+                {searchResults.length > 1 && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    exit={{ opacity: 0, height: 0 }}
+                    className="mb-6"
+                  >
+                    <p className="text-sm font-medium text-muted-foreground mb-4 flex items-center gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-green-500" />
+                      Found {searchResults.length} channels. Select one to analyze:
+                    </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                      {searchResults.map((result, index) => (
+                        <motion.div
+                          key={result.channel_id}
+                          initial={{ opacity: 0, y: 20 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ duration: 0.3, delay: index * 0.1 }}
+                        >
+                          <MotionCard 
+                            className="cursor-pointer border-primary/10 hover:border-primary/30 transition-all"
+                            onClick={() => handleChannelSelect(result)}
+                            whileHover={{ y: -4, scale: 1.02 }}
+                            whileTap={{ scale: 0.98 }}
+                          >
+                            <CardContent className="p-5">
+                              <div className="flex items-center gap-3 mb-2">
+                                <div className="w-10 h-10 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-center text-white font-bold text-sm">
+                                  {result.title.substring(0, 2).toUpperCase()}
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                  <p className="font-bold text-sm truncate">
+                                    {result.title}
+                                  </p>
+                                  <p className="text-xs text-muted-foreground">
+                                    {channelService.formatNumber(parseInt(result.subscriber_count))} subscribers
+                                  </p>
+                                </div>
+                              </div>
+                            </CardContent>
+                          </MotionCard>
+                        </motion.div>
+                      ))}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {/* Suggested Channels */}
+              {!analysisData && !loading && (
+                <div className="flex flex-wrap gap-2">
+                  <span className="text-sm text-muted-foreground font-medium">Try:</span>
+                  {suggestedChannels.map((channel, index) => (
+                    <motion.button
+                      key={channel.name}
+                      onClick={() => setSearchQuery(channel.name)}
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-blue-500/10 to-purple-500/10 hover:from-blue-500/20 hover:to-purple-500/20 border border-primary/20 text-sm font-medium transition-all"
+                      initial={{ opacity: 0, scale: 0.8 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      transition={{ duration: 0.3, delay: 0.8 + index * 0.1 }}
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                    >
+                      {channel.icon}
+                      {channel.name}
+                    </motion.button>
+                  ))}
                 </div>
-                <div className="flex-1">
+              )}
+            </CardContent>
+          </MotionCard>
+        </motion.div>
+
+        {/* Error Message */}
+        <AnimatePresence>
+          {error && (
+            <motion.div
+              initial={{ opacity: 0, y: -20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              transition={{ duration: 0.3 }}
+            >
+              <Alert variant="destructive" className="mb-6 border-red-500/50 bg-red-500/10">
+                <AlertCircle className="h-4 w-4" />
+                <AlertDescription className="ml-2 font-medium">
+                  {error}
+                </AlertDescription>
+              </Alert>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Premium Loading State */}
+        <AnimatePresence>
+          {loading && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              transition={{ duration: 0.5 }}
+            >
+              <MotionCard className="overflow-hidden border-primary/20 bg-gradient-to-br from-blue-500/5 via-purple-500/5 to-emerald-500/5 backdrop-blur-xl mb-8">
+                <CardContent className="p-12">
+                  <div className="text-center space-y-6">
+                    {/* Animated Spinner */}
+                    <motion.div
+                      className="flex justify-center"
+                      initial={{ scale: 0.8 }}
+                      animate={{ scale: 1 }}
+                      transition={{ duration: 0.5 }}
+                    >
+                      <div className="relative">
+                        <motion.div
+                          className="w-24 h-24 rounded-full bg-gradient-to-r from-blue-500 via-purple-500 to-emerald-500 opacity-20"
+                          animate={{ rotate: 360 }}
+                          transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
+                        />
+                        <motion.div
+                          className="absolute inset-0 flex items-center justify-center"
+                          animate={{ scale: [1, 1.1, 1] }}
+                          transition={{ duration: 2, repeat: Infinity }}
+                        >
+                          <Brain className="w-12 h-12 text-primary" />
+                        </motion.div>
+                      </div>
+                    </motion.div>
+
+                    {/* Loading Text */}
+                    <div className="space-y-3">
+                      <motion.h3 
+                        className="text-2xl font-bold"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ delay: 0.2 }}
+                      >
+                        Analyzing Channel Data
+                      </motion.h3>
+                      <motion.p 
+                        className="text-muted-foreground max-w-md mx-auto"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ delay: 0.4 }}
+                      >
+                        Our AI is processing channel metrics, predictions, and insights. This may take a few moments...
+                      </motion.p>
+                    </div>
+
+                    {/* Loading Steps */}
+                    <div className="flex flex-col md:flex-row gap-4 justify-center items-center max-w-3xl mx-auto mt-8">
+                      {[
+                        { icon: Activity, label: 'Fetching Data', delay: 0.6 },
+                        { icon: Brain, label: 'AI Analysis', delay: 0.8 },
+                        { icon: TrendingUp, label: 'Predictions', delay: 1.0 },
+                        { icon: Sparkles, label: 'Insights', delay: 1.2 },
+                      ].map((step) => (
+                        <motion.div
+                          key={step.label}
+                          className="flex items-center gap-3 px-4 py-3 rounded-xl bg-background/50 border border-primary/10"
+                          initial={{ opacity: 0, x: -20 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{ delay: step.delay }}
+                        >
+                          <motion.div
+                            animate={{ rotate: 360 }}
+                            transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
+                          >
+                            <step.icon className="w-5 h-5 text-primary" />
+                          </motion.div>
+                          <span className="text-sm font-medium">{step.label}</span>
+                        </motion.div>
+                      ))}
+                    </div>
+                  </div>
+                </CardContent>
+              </MotionCard>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Premium Analysis Results */}
+        <AnimatePresence>
+          {analysisData && !loading && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.5 }}
+              className="space-y-8"
+            >
+              {/* Success Banner */}
+              <motion.div
+                initial={{ opacity: 0, y: -20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.2 }}
+              >
+                <Alert className="border-green-500/50 bg-gradient-to-r from-green-500/10 to-emerald-500/10">
+                  <CheckCircle2 className="h-5 w-5 text-green-500" />
+                  <AlertDescription className="ml-2 font-medium flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <span>Analysis completed successfully!</span>
+                      <Badge variant="outline" className="ml-2 border-green-500/30 bg-green-500/10">
+                        <Clock className="w-3 h-3 mr-1" />
+                        Just now
+                      </Badge>
+                    </div>
+                  </AlertDescription>
+                </Alert>
+              </motion.div>
+
+              {/* Hero/Header Section - Full Width */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.3 }}
+              >
+                <MotionCard className="overflow-hidden border-primary/10 bg-gradient-to-br from-blue-500/5 via-purple-500/5 to-emerald-500/5 backdrop-blur-xl">
+                  <CardContent className="p-8">
+                    <div className="flex flex-col md:flex-row gap-8 items-start">
+                      {/* Channel Thumbnail - Large and Prominent */}
+                      <motion.div
+                        className="flex-shrink-0"
+                        initial={{ opacity: 0, scale: 0.8 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ duration: 0.5, delay: 0.4 }}
+                      >
+                        <div className="relative w-40 h-40 md:w-48 md:h-48 rounded-3xl overflow-hidden border-4 border-primary/20 shadow-2xl">
+                          {analysisData.basic_details.picture ? (
+                            <img
+                              src={analysisData.basic_details.picture}
+                              alt={analysisData.basic_details.channel_name}
+                              className="w-full h-full object-cover"
+                              onError={(e) => {
+                                // Fallback to first thumbnail if main picture fails
+                                const target = e.target as HTMLImageElement;
+                                if (analysisData.basic_details.thumbnail_pictures && analysisData.basic_details.thumbnail_pictures.length > 0) {
+                                  target.src = analysisData.basic_details.thumbnail_pictures[0];
+                                }
+                              }}
+                            />
+                          ) : analysisData.basic_details.thumbnail_pictures && analysisData.basic_details.thumbnail_pictures.length > 0 ? (
+                            <img
+                              src={analysisData.basic_details.thumbnail_pictures[0]}
+                              alt={analysisData.basic_details.channel_name}
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <div className="w-full h-full bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center text-white text-5xl font-black">
+                              {analysisData.basic_details.channel_name.substring(0, 2).toUpperCase()}
+                            </div>
+                          )}
+                        </div>
+                      </motion.div>
+
+                      {/* Channel Info and Key Metrics */}
+                      <div className="flex-1 min-w-0">
+                        {/* Channel Name and Description */}
+                        <motion.div
+                          className="mb-6"
+                          initial={{ opacity: 0, x: -20 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{ duration: 0.5, delay: 0.5 }}
+                        >
+                          <h2 className="text-3xl md:text-4xl font-black mb-3 bg-clip-text text-transparent bg-gradient-to-r from-blue-600 via-purple-600 to-emerald-600">
+                            {analysisData.basic_details.channel_name}
+                          </h2>
+                          <p className="text-muted-foreground text-lg line-clamp-2">
+                            {analysisData.basic_details.description || 'No description available'}
+                          </p>
+                        </motion.div>
+
+                        {/* Three Key Metrics - Horizontal Row */}
+                        <motion.div
+                          className="grid grid-cols-3 gap-6"
+                          initial={{ opacity: 0, y: 20 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ duration: 0.5, delay: 0.6 }}
+                        >
+                          {[
+                            {
+                              icon: Users,
+                              label: 'Subscribers',
+                              value: channelService.formatNumber(analysisData.basic_details.subscriber_count),
+                              gradient: 'from-blue-500 to-cyan-500',
+                            },
+                            {
+                              icon: Eye,
+                              label: 'Total Views',
+                              value: channelService.formatNumber(analysisData.basic_details.total_view_count),
+                              gradient: 'from-purple-500 to-pink-500',
+                            },
+                            {
+                              icon: Play,
+                              label: 'Videos',
+                              value: analysisData.basic_details.video_count.toLocaleString(),
+                              gradient: 'from-emerald-500 to-teal-500',
+                            },
+                          ].map((metric, index) => (
+                            <motion.div
+                              key={metric.label}
+                              className="text-center"
+                              initial={{ opacity: 0, scale: 0.8 }}
+                              animate={{ opacity: 1, scale: 1 }}
+                              transition={{ duration: 0.4, delay: 0.7 + index * 0.1 }}
+                            >
+                              <div className={`w-12 h-12 mx-auto mb-3 rounded-xl bg-gradient-to-br ${metric.gradient} flex items-center justify-center shadow-lg`}>
+                                <metric.icon className="w-6 h-6 text-white" />
+                              </div>
+                              <p className="text-3xl font-black mb-1">{metric.value}</p>
+                              <p className="text-sm text-muted-foreground font-medium">{metric.label}</p>
+                            </motion.div>
+                          ))}
+                        </motion.div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </MotionCard>
+              </motion.div>
+
+              {/* Growth Predictions Section - Side by Side */}
+              {analysisData.predictions && (
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.6, delay: 0.8 }}
+                >
+                  <MotionCard className="overflow-hidden border-primary/10 bg-card/80 backdrop-blur-xl">
+                    <CardHeader>
+                      <div className="flex items-center justify-between">
+                        <CardTitle className="flex items-center gap-3 text-2xl">
+                          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center">
+                            <TrendingUp className="w-5 h-5 text-white" />
+                          </div>
+                          Growth Predictions
+                        </CardTitle>
+                        {/* Time Range Selector */}
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm text-muted-foreground font-medium">Time Range:</span>
+                          <div className="flex gap-1">
+                            {[
+                              { value: '2weeks' as const, label: '2 Weeks' },
+                              { value: '1month' as const, label: '1 Month' },
+                              { value: '2months' as const, label: '2 Months' },
+                            ].map((option) => (
+                              <Button
+                                key={option.value}
+                                variant={predictionTimeRange === option.value ? 'default' : 'outline'}
+                                size="sm"
+                                onClick={() => setPredictionTimeRange(option.value)}
+                                className="text-xs"
+                              >
+                                {option.label}
+                              </Button>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    </CardHeader>
+                    <CardContent>
+                      <PredictionCharts
+                        predictions={analysisData.predictions}
+                        currentSubscribers={analysisData.basic_details.subscriber_count}
+                        currentViews={analysisData.basic_details.total_view_count}
+                        themeMode={themeMode}
+                      />
+                    </CardContent>
+                  </MotionCard>
+                </motion.div>
+              )}
+
+              {/* Keywords and Topics Section - Side by Side with Equal Height */}
+              <motion.div
+                className="grid grid-cols-1 md:grid-cols-2 gap-6"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 1.0 }}
+              >
+                {/* Branding Keywords */}
+                <motion.div
+                  className="h-full"
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.5, delay: 1.1 }}
+                >
                   <BrandingKeywords 
                     keywords={analysisData.branding_keywords} 
                     themeMode={themeMode}
                   />
-                </div>
-              </div>
+                </motion.div>
 
-              {/* Lookalike Channels */}
+                {/* Topic Categories */}
+                <motion.div
+                  className="h-full"
+                  initial={{ opacity: 0, x: 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.5, delay: 1.2 }}
+                >
+                  <TopicWordCloud 
+                    topics={analysisData.topic_categories} 
+                    themeMode={themeMode}
+                  />
+                </motion.div>
+              </motion.div>
+
+              {/* Lookalike Channels Section - Always Expanded */}
               {lookalikeData && (
-                <div>
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.6, delay: 1.3 }}
+                >
                   <LookalikeChannels 
                     lookalikeData={lookalikeData} 
                     themeMode={themeMode}
                     onChannelClick={handleLookalikeChannelClick}
                   />
-                </div>
+                </motion.div>
               )}
-            </div>
-          </div>
-        )}
+            </motion.div>
+          )}
+        </AnimatePresence>
 
-        {/* Download Dialog */}
-        <Dialog
-          open={downloadDialogOpen}
-          onOpenChange={setDownloadDialogOpen}
-        >
-          <DialogContent className="sm:max-w-md">
+        {/* Premium Download Dialog */}
+        <Dialog open={downloadDialogOpen} onOpenChange={setDownloadDialogOpen}>
+          <DialogContent className="sm:max-w-lg">
             <DialogHeader>
-              <DialogTitle className="flex justify-between items-center">
-                Download Analysis Report
-                <button 
-                  onClick={() => setDownloadDialogOpen(false)}
-                  className="hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full p-1"
-                >
-                  <X className="w-4 h-4" />
-                </button>
+              <DialogTitle className="flex items-center gap-3 text-2xl">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center">
+                  <Download className="w-5 h-5 text-white" />
+                </div>
+                Export Analysis Report
               </DialogTitle>
             </DialogHeader>
-            <div className="py-4">
-              <p className="mb-4">
-                Choose the format for your channel analysis report:
+            
+            <div className="py-6 space-y-4">
+              <p className="text-muted-foreground mb-6">
+                Choose your preferred format to export this comprehensive channel analysis:
               </p>
-              <Button
-                variant="outline"
-                onClick={generatePDFReport}
-                className="w-full justify-start p-4 h-auto"
-              >
-                <FileText className="w-5 h-5 mr-3" />
-                <div className="text-left">
-                  <p className="font-semibold">PDF Report</p>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">
-                    Complete analysis with charts and insights
-                  </p>
-                </div>
-              </Button>
+              
+              <div className="space-y-3">
+                {[
+                  {
+                    icon: FileText,
+                    title: 'PDF Report',
+                    description: 'Complete analysis with charts, predictions, and insights',
+                    format: 'PDF',
+                    gradient: 'from-blue-500 to-cyan-500',
+                    bg: 'from-blue-500/10 to-cyan-500/10',
+                  },
+                  {
+                    icon: BarChart3,
+                    title: 'Excel Spreadsheet',
+                    description: 'Raw data and metrics for further analysis',
+                    format: 'XLSX',
+                    gradient: 'from-emerald-500 to-teal-500',
+                    bg: 'from-emerald-500/10 to-teal-500/10',
+                  },
+                  {
+                    icon: FileText,
+                    title: 'CSV Data',
+                    description: 'Export data in comma-separated values format',
+                    format: 'CSV',
+                    gradient: 'from-purple-500 to-pink-500',
+                    bg: 'from-purple-500/10 to-pink-500/10',
+                  },
+                ].map((option) => (
+                  <MotionButton
+                    key={option.format}
+                    variant="outline"
+                    onClick={generatePDFReport}
+                    className={`w-full justify-start p-6 h-auto border-primary/20 bg-gradient-to-br ${option.bg} hover:border-primary/40 transition-all`}
+                    whileHover={{ scale: 1.02, x: 4 }}
+                    whileTap={{ scale: 0.98 }}
+                  >
+                    <div className="flex items-start gap-4 text-left w-full">
+                      <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${option.gradient} flex items-center justify-center shadow-lg flex-shrink-0`}>
+                        <option.icon className="w-6 h-6 text-white" />
+                      </div>
+                      <div className="flex-1">
+                        <div className="flex items-center justify-between mb-1">
+                          <p className="font-bold text-base">{option.title}</p>
+                          <Badge variant="outline" className="text-xs">
+                            {option.format}
+                          </Badge>
+                        </div>
+                        <p className="text-sm text-muted-foreground">
+                          {option.description}
+                        </p>
+                      </div>
+                      <ArrowRight className="w-5 h-5 text-muted-foreground ml-2 flex-shrink-0" />
+                    </div>
+                  </MotionButton>
+                ))}
+              </div>
+
+              {/* Pro Feature Badge */}
+              <div className="flex items-center justify-center gap-2 p-4 rounded-xl bg-gradient-to-r from-orange-500/10 to-red-500/10 border border-orange-500/20 mt-6">
+                <Sparkles className="w-4 h-4 text-orange-500" />
+                <p className="text-sm font-medium">
+                  Advanced export features available in Pro Plan
+                </p>
+              </div>
             </div>
+            
             <DialogFooter>
-              <Button variant="outline" onClick={() => setDownloadDialogOpen(false)}>
+              <Button 
+                variant="outline" 
+                onClick={() => setDownloadDialogOpen(false)}
+                className="gap-2"
+              >
+                <X className="w-4 h-4" />
                 Cancel
               </Button>
             </DialogFooter>

@@ -1,5 +1,5 @@
 ﻿import React, { useState } from 'react';
-import { Users, ChevronDown, ChevronUp, Youtube } from 'lucide-react';
+import { Users, Youtube } from 'lucide-react';
 import { Card, CardContent } from './ui/card';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
@@ -17,7 +17,6 @@ export const LookalikeChannels: React.FC<LookalikeChannelsProps> = ({
   themeMode,
   onChannelClick 
 }) => {
-  const [expanded, setExpanded] = useState(false);
   const [showAll, setShowAll] = useState(false);
   
   const channelsByTier = lookalikeData.channels.reduce((acc, channel) => {
@@ -37,7 +36,7 @@ export const LookalikeChannels: React.FC<LookalikeChannelsProps> = ({
 
   return (
     <Card
-      className="rounded-2xl transition-all hover:-translate-y-1"
+      className="rounded-2xl transition-all"
       style={{
         background: themeMode === 'dark'
           ? 'linear-gradient(145deg, #121432 0%, #1A1F45 100%)'
@@ -61,156 +60,97 @@ export const LookalikeChannels: React.FC<LookalikeChannelsProps> = ({
               {lookalikeData.total_channels} channels
             </Badge>
           </div>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setExpanded(!expanded)}
-          >
-            {expanded ? (
-              <>
-                Hide Details <ChevronUp className="w-4 h-4 ml-1" />
-              </>
-            ) : (
-              <>
-                Show Details <ChevronDown className="w-4 h-4 ml-1" />
-              </>
-            )}
-          </Button>
         </div>
 
-        <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
+        <p className="text-sm text-gray-600 dark:text-gray-400 mb-6">
           Channels in Cluster {lookalikeData.cluster_id} with similar content and audience characteristics
         </p>
 
-        {expanded && (
-          <div className="space-y-6">
-            {sortedTiers.map((tier) => (
-              <div key={tier}>
-                <div className="flex items-center gap-2 mb-3">
-                  <h4 
-                    className="text-lg font-semibold"
-                    style={{ color: channelService.getTierColor(tier) }}
-                  >
-                    {tier}
-                  </h4>
-                  <Badge 
-                    style={{
-                      backgroundColor: channelService.getTierColor(tier),
-                      color: 'white',
-                    }}
-                  >
-                    {channelsByTier[tier].length} channels
-                  </Badge>
-                </div>
-                
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-                  {(showAll ? channelsByTier[tier] : channelsByTier[tier].slice(0, 3)).map((channel) => (
-                    <Card
-                      key={channel.channel_id}
-                      className={`p-4 transition-all ${onChannelClick ? 'cursor-pointer hover:-translate-y-1' : ''}`}
-                      style={{
-                        background: themeMode === 'dark' 
-                          ? 'rgba(255, 255, 255, 0.05)' 
-                          : 'rgba(0, 0, 0, 0.02)',
-                        border: `1px solid ${channelService.getTierColor(tier)}20`,
-                      }}
-                      onClick={() => onChannelClick?.(channel.channel_id)}
-                    >
-                      <div className="flex items-center mb-3">
-                        {channel.picture ? (
-                          <img 
-                            src={channel.picture} 
-                            alt={channel.channel_name}
-                            className="w-10 h-10 rounded-full mr-3"
-                          />
-                        ) : (
-                          <div className="w-10 h-10 rounded-full mr-3 bg-gray-700 flex items-center justify-center">
-                            <Youtube className="w-5 h-5 text-white" />
-                          </div>
-                        )}
-                        <div className="flex-1 min-w-0">
-                          <h5 className="font-semibold text-sm truncate">
-                            {channel.channel_name}
-                          </h5>
-                          <p className="text-xs text-gray-600 dark:text-gray-400">
-                            {channelService.formatNumber(channel.subscriber_count)} subscribers
-                          </p>
-                        </div>
-                      </div>
-                      
-                      <p 
-                        className="text-sm text-gray-600 dark:text-gray-400 mb-3 line-clamp-2"
-                        style={{ 
-                          overflow: 'hidden',
-                          display: '-webkit-box',
-                          WebkitLineClamp: 2,
-                          WebkitBoxOrient: 'vertical',
-                        }}
-                      >
-                        {channel.description}
-                      </p>
-                      
-                      <Badge
-                        style={{
-                          backgroundColor: channelService.getTierColor(channel.tier),
-                          color: 'white',
-                          fontSize: '0.7rem',
-                        }}
-                      >
-                        {channel.tier}
-                      </Badge>
-                    </Card>
-                  ))}
-                </div>
-              </div>
-            ))}
-
-            {lookalikeData.channels.length > 6 && (
-              <div className="pt-4 border-t border-gray-200 dark:border-gray-700 text-center">
-                <Button
-                  variant="outline"
-                  onClick={() => setShowAll(!showAll)}
-                  className="min-w-[150px]"
+        <div className="space-y-6">
+          {sortedTiers.map((tier) => (
+            <div key={tier}>
+              <div className="flex items-center gap-2 mb-3">
+                <h4 
+                  className="text-lg font-semibold"
+                  style={{ color: channelService.getTierColor(tier) }}
                 >
-                  {showAll ? 'Show Less' : `Show All ${lookalikeData.total_channels} Channels`}
-                </Button>
+                  {tier}
+                </h4>
+                <Badge 
+                  style={{
+                    backgroundColor: channelService.getTierColor(tier),
+                    color: 'white',
+                  }}
+                >
+                  {channelsByTier[tier].length} channels
+                </Badge>
               </div>
-            )}
-          </div>
-        )}
-
-        {!expanded && (
-          <div className="flex gap-2 flex-wrap">
-            {lookalikeData.channels.slice(0, 5).map((channel) => (
-              <div key={channel.channel_id}>
-                {channel.picture ? (
-                  <img
-                    src={channel.picture}
-                    alt={channel.channel_name}
-                    title={channel.channel_name}
-                    className={`w-8 h-8 rounded-full transition-transform ${onChannelClick ? 'cursor-pointer hover:scale-110' : ''}`}
-                    onClick={() => onChannelClick?.(channel.channel_id)}
-                  />
-                ) : (
-                  <div 
-                    className={`w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center transition-transform ${onChannelClick ? 'cursor-pointer hover:scale-110' : ''}`}
-                    title={channel.channel_name}
+              
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                {(showAll ? channelsByTier[tier] : channelsByTier[tier].slice(0, 3)).map((channel) => (
+                  <Card
+                    key={channel.channel_id}
+                    className={`p-5 transition-all hover:shadow-xl ${onChannelClick ? 'cursor-pointer hover:-translate-y-2' : ''}`}
+                    style={{
+                      background: themeMode === 'dark' 
+                        ? 'rgba(255, 255, 255, 0.05)' 
+                        : 'rgba(0, 0, 0, 0.02)',
+                      border: `2px solid ${channelService.getTierColor(tier)}30`,
+                    }}
                     onClick={() => onChannelClick?.(channel.channel_id)}
                   >
-                    <Youtube className="w-4 h-4 text-white" />
-                  </div>
-                )}
+                    <div className="flex items-start gap-3 mb-4">
+                      {channel.picture ? (
+                        <img 
+                          src={channel.picture} 
+                          alt={channel.channel_name}
+                          className="w-14 h-14 rounded-xl shadow-lg flex-shrink-0 object-cover"
+                        />
+                      ) : (
+                        <div className="w-14 h-14 rounded-xl flex-shrink-0 bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center shadow-lg">
+                          <Youtube className="w-7 h-7 text-white" />
+                        </div>
+                      )}
+                      <div className="flex-1 min-w-0">
+                        <h5 className="font-bold text-base truncate mb-1">
+                          {channel.channel_name}
+                        </h5>
+                        <p className="text-xs text-gray-600 dark:text-gray-400 flex items-center gap-1">
+                          <Users className="w-3 h-3" />
+                          {channelService.formatNumber(channel.subscriber_count)} subscribers
+                        </p>
+                      </div>
+                    </div>
+                    
+                    <p 
+                      className="text-sm text-gray-600 dark:text-gray-400 line-clamp-2 leading-relaxed"
+                      style={{ 
+                        overflow: 'hidden',
+                        display: '-webkit-box',
+                        WebkitLineClamp: 2,
+                        WebkitBoxOrient: 'vertical',
+                      }}
+                    >
+                      {channel.description}
+                    </p>
+                  </Card>
+                ))}
               </div>
-            ))}
-            {lookalikeData.channels.length > 5 && (
-              <div 
-                className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-white text-xs font-semibold"
+            </div>
+          ))}
+
+          {lookalikeData.channels.length > 6 && (
+            <div className="pt-4 border-t border-gray-200 dark:border-gray-700 text-center">
+              <Button
+                variant="outline"
+                onClick={() => setShowAll(!showAll)}
+                className="min-w-[150px]"
               >
-                +{lookalikeData.channels.length - 5}
-              </div>
-            )}
-          </div>
-        )}
+                {showAll ? 'Show Less' : `Show All ${lookalikeData.total_channels} Channels`}
+              </Button>
+            </div>
+          )}
+        </div>
       </CardContent>
     </Card>
   );

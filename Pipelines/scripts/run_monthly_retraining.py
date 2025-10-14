@@ -10,9 +10,8 @@ import pandas as pd
 import psycopg2
 from sklearn.cluster import KMeans
 from sklearn.metrics import silhouette_score
+import json
 
-# --- 1. Setup ---
-# This setup assumes the script is run from the root of the repository.
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(levelname)s - %(message)s',
@@ -20,8 +19,6 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-# --- 2. Configuration ---
-# Correct paths relative to the repository root
 BASE_PATH = "Pipelines"
 MODELS_PATH = os.path.join(BASE_PATH, "models")
 
@@ -32,14 +29,14 @@ MLFLOW_TRACKING_URI = os.getenv('MLFLOW_TRACKING_URI')
 # Model training parameters
 K_VALUES_TO_TEST = [10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40]
 
-# --- 3. Helper Functions ---
 
 def fetch_all_embeddings(pg_conn) -> np.ndarray:
     """Fetches all channel embeddings from PostgreSQL."""
     logger.info("Fetching all channel embeddings from the database...")
     try:
         df = pd.read_sql("SELECT embedding FROM channel_embeddings_v2;", pg_conn)
-        embeddings = np.array(df['embedding'].tolist(), dtype=np.float32)
+        parsed_embeddings = df['embedding'].apply(json.loads)
+        embeddings = np.array(parsed_embeddings.tolist(), dtype=np.float32)
         logger.info(f"Successfully fetched {embeddings.shape[0]} embeddings.")
         return embeddings
     except Exception as e:
@@ -67,10 +64,9 @@ def git_commit_and_push(commit_message: str):
     except Exception as e:
         logger.error(f"An unexpected error occurred during Git operations: {e}")
 
-# --- 4. Main Execution Logic ---
 
 def main():
-    logger.info("🚀 Starting Monthly K-Means Retraining Workflow...")
+    logger.info("Starting Monthly K-Means Retraining Workflow...")
     
     # Configure MLflow to connect to the remote Neon database
     if not MLFLOW_TRACKING_URI:
@@ -139,7 +135,7 @@ def main():
     finally:
         if pg_conn:
             pg_conn.close()
-        logger.info("✅ Monthly Retraining Workflow COMPLETED SUCCESSFULLY.")
+        logger.info("Monthly Retraining Workflow COMPLETED SUCCESSFULLY.")
 
 if __name__ == "__main__":
     main()

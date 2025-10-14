@@ -1,0 +1,12 @@
+# Allow all search engines to crawl the site
+User-agent: *
+Allow: /
+
+# Sitemap location
+Sitemap: https://influesco.live/sitemap.xml
+
+# Optional: Disallow admin and authentication pages from search results
+User-agent: *
+Disallow: /admin
+Disallow: /login
+Disallow: /register

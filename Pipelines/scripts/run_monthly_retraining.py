@@ -121,9 +121,8 @@ def main():
 
         # Version the new model with DVC
         logger.info(f"Versioning new model '{model_path}' with DVC...")
-        # We need to run DVC commands from within the pipeline directory
-        subprocess.run(['dvc', 'add', model_path], check=True)
-        subprocess.run(['dvc', 'push'], check=True)
+        subprocess.run(['dvc', '--cd', BASE_PATH, 'add', model_path], check=True)
+        subprocess.run(['dvc', '--cd', BASE_PATH, 'push'], check=True)
         
         # Commit the new .dvc file to Git
         commit_message = f"chore(retrain): Add new KMeans model for {date_str} with k={best_k}"

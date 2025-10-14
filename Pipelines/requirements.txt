@@ -16,3 +16,6 @@ numpy
 
 pandas
 prophet
+
+dvc[s3]
+mlflow

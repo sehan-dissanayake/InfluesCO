@@ -24,7 +24,10 @@ class Settings(BaseSettings):
     # Google OAuth Configuration
     google_client_id: str
     google_client_secret: str
-    google_redirect_uri: str = "http://127.0.0.1:8000/auth/google/callback"
+    google_redirect_uri: str
+    
+    # Frontend URL Configuration
+    frontend_url: str
     
     # CORS Configuration
     allowed_origins: str = "*"
@@ -47,10 +50,10 @@ class Settings(BaseSettings):
     payhere_sandbox_api_url: str = "https://sandbox.payhere.lk/merchant/v1"
     payhere_live_api_url: str = "https://www.payhere.lk/merchant/v1"
     
-    # Payment notification URLs
-    payhere_notify_url: str = "http://localhost:8000/payments/webhook"
-    payhere_return_url: str = "http://localhost:5173/payment/success"
-    payhere_cancel_url: str = "http://localhost:5173/payment/cancel"
+    # Payment notification URLs (configured via environment variables)
+    payhere_notify_url: str
+    payhere_return_url: str
+    payhere_cancel_url: str
     
     @property
     def payhere_checkout_url(self) -> str:

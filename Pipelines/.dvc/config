@@ -1,0 +1,5 @@
+[core]
+    remote = supabase
+['remote "supabase"']
+    url = s3://ml-models
+    endpointurl = https://vsjfpqmkrulksrznxrpu.storage.supabase.co/storage/v1/s3

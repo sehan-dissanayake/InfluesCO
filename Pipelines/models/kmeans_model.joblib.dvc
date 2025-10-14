@@ -1,0 +1,5 @@
+outs:
+- md5: 45fe1eb6ec6a8313b908f58824d3bc8c
+  size: 71803
+  hash: md5
+  path: kmeans_model.joblib

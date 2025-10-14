@@ -27,7 +27,7 @@ POSTGRES_CONNECTION_STRING = os.getenv('POSTGRES_CONNECTION_STRING')
 MLFLOW_TRACKING_URI = os.getenv('MLFLOW_TRACKING_URI')
 
 # Model training parameters
-K_VALUES_TO_TEST = [10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40]
+K_VALUES_TO_TEST = [15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30]
 
 
 def fetch_all_embeddings(pg_conn) -> np.ndarray:
@@ -119,9 +119,10 @@ def main():
         joblib.dump(best_model, model_path)
         logger.info(f"Best model saved to {model_path}")
 
-        # Version the new model with DVC
         logger.info(f"Versioning new model '{model_path}' with DVC...")
-        subprocess.run(['dvc', '--cd', BASE_PATH, 'add', model_path], check=True)
+
+        dvc_model_path = os.path.relpath(model_path, BASE_PATH)
+        subprocess.run(['dvc', '--cd', BASE_PATH, 'add', dvc_model_path], check=True)
         subprocess.run(['dvc', '--cd', BASE_PATH, 'push'], check=True)
         
         # Commit the new .dvc file to Git

@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { AlertCircle, Search, MessageCircle, Filter as FilterIcon, CheckCircle2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useThemeContext } from '../contexts/ThemeContext';
@@ -41,7 +40,6 @@ type SearchFilters = {
 };
 
 export const SearchInfluencer: React.FC = () => {
-  const navigate = useNavigate();
   const { theme: themeMode } = useThemeContext();
   
   // Main state
@@ -215,7 +213,9 @@ export const SearchInfluencer: React.FC = () => {
   const handleChannelAnalysis = (channelId: string) => {
     // Log activity
     ActivityService.logInfluencerViewed(channelId, items.find(item => item.channel_id === channelId)?.title || 'Unknown Channel');
-    navigate(`/brand/analyze-channel?channelId=${channelId}`);
+    
+    // Open in new tab to preserve search results
+    window.open(`/brand/analyze-channel?channelId=${channelId}`, '_blank');
   };
 
   const checkSavedStatus = async (channelId: string) => {

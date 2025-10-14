@@ -7,6 +7,14 @@ Sitemap: https://influesco.live/sitemap.xml
 
 # Optional: Disallow admin and authentication pages from search results
 User-agent: *
-Disallow: /admin
-Disallow: /login
-Disallow: /register
+Disallow: /admin/
+Disallow: /brand/login
+Disallow: /brand/register
+Disallow: /brand/dashboard
+Disallow: /brand/search-influencer
+Disallow: /brand/analyze-channel
+Disallow: /brand/saved-influencers
+Disallow: /brand/my-plan
+Disallow: /profile
+Disallow: /auth/
+Disallow: /payment/

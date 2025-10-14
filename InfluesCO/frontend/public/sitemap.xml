@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   
-  <!-- Home Page -->
+  <!-- Home Page (Public) -->
   <url>
     <loc>https://influesco.live/</loc>
     <lastmod>2025-10-14</lastmod>
@@ -9,36 +9,20 @@
     <priority>1.0</priority>
   </url>
   
-  <!-- Search Influencer Page -->
+  <!-- Brand Login Page (Public - for discovery) -->
   <url>
-    <loc>https://influesco.live/search</loc>
-    <lastmod>2025-10-14</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-  </url>
-  
-  <!-- Brand Login Page -->
-  <url>
-    <loc>https://influesco.live/login</loc>
+    <loc>https://influesco.live/brand/login</loc>
     <lastmod>2025-10-14</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <priority>0.5</priority>
   </url>
   
-  <!-- Brand Register Page -->
+  <!-- Brand Register Page (Public - for discovery) -->
   <url>
-    <loc>https://influesco.live/register</loc>
+    <loc>https://influesco.live/brand/register</loc>
     <lastmod>2025-10-14</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <!-- Dashboard Page -->
-  <url>
-    <loc>https://influesco.live/dashboard</loc>
-    <lastmod>2025-10-14</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.5</priority>
   </url>
   
 </urlset>

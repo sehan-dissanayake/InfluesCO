@@ -21,7 +21,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
-import type { ClarifyingQuestion } from '../../services/groq';
+import type { ClarifyingQuestion } from '../../services/gemini';
 
 interface QuestionsStepProps {
   questions: ClarifyingQuestion[];

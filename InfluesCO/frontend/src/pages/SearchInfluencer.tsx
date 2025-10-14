@@ -6,8 +6,8 @@ import { useThemeContext } from '../contexts/ThemeContext';
 import api from '../services/api';
 import { savedSearchService } from '../services/savedSearchService';
 import type { SavedSearch } from '../services/savedSearchService';
-import GroqService from '../services/groq';
-import type { ClarifyingQuestion, QuestionResponse } from '../services/groq';
+import GeminiService from '../services/gemini';
+import type { ClarifyingQuestion, QuestionResponse } from '../services/gemini';
 import { ActivityService } from '../services/activityService';
 import toast from 'react-hot-toast';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -35,7 +35,7 @@ type SearchStep = 'initial' | 'questions' | 'tier-filter' | 'results';
 type InfluencerTier = 'Nano-Influencer' | 'Micro-Influencer' | 'Mid-Tier Influencer' | 'Macro-Influencer' | 'Mega-Influencer';
 
 type SearchFilters = {
-  strategy: 'smoothed'; // Fixed to smoothed
+  strategy: 'raw'; // Fixed to raw
   subscriberTier: InfluencerTier | null;
   topK: number; // Fixed to 10
 };
@@ -69,18 +69,18 @@ export const SearchInfluencer: React.FC = () => {
   
   // Filter state
   const [filters, setFilters] = useState<SearchFilters>({
-    strategy: 'smoothed',
+    strategy: 'raw',
     subscriberTier: null,
     topK: 10,
   });
 
-  // Subscriber tier definitions (in log1p format for API)
+  // Subscriber tier definitions (raw values for channel_embeddings_v6)
   const subscriberTiers = {
-    'Nano-Influencer': { min: 0, max: Math.log1p(999), label: '1-999 subscribers' },
-    'Micro-Influencer': { min: Math.log1p(1000), max: Math.log1p(49999), label: '1K-50K subscribers' },
-    'Mid-Tier Influencer': { min: Math.log1p(50000), max: Math.log1p(499999), label: '50K-500K subscribers' },
-    'Macro-Influencer': { min: Math.log1p(500000), max: Math.log1p(999999), label: '500K-1M subscribers' },
-    'Mega-Influencer': { min: Math.log1p(1000000), max: Infinity, label: '1M+ subscribers' },
+    'Nano-Influencer': { min: 0, max: 999, label: '1-999 subscribers' },
+    'Micro-Influencer': { min: 1000, max: 49999, label: '1K-50K subscribers' },
+    'Mid-Tier Influencer': { min: 50000, max: 499999, label: '50K-500K subscribers' },
+    'Macro-Influencer': { min: 500000, max: 999999, label: '500K-1M subscribers' },
+    'Mega-Influencer': { min: 1000000, max: Infinity, label: '1M+ subscribers' },
   };
 
   const handleInitialSearch = async () => {
@@ -94,7 +94,7 @@ export const SearchInfluencer: React.FC = () => {
     
     try {
       // Generate questions first
-      const generatedQuestions = await GroqService.generateClarifyingQuestions(query.trim());
+      const generatedQuestions = await GeminiService.generateClarifyingQuestions(query.trim());
       
       // Always add target audience question as mandatory
       const targetAudienceQuestion: ClarifyingQuestion = {
@@ -161,7 +161,7 @@ export const SearchInfluencer: React.FC = () => {
     
     try {
       // Generate refined description
-      const refinedDescription = await GroqService.generateRefinedDescription(
+      const refinedDescription = await GeminiService.generateRefinedDescription(
         query, 
         questionResponses
       );
@@ -180,6 +180,13 @@ export const SearchInfluencer: React.FC = () => {
         if (tier.max !== Infinity) {
           searchParams.max_subscribers = tier.max;
         }
+      } else {
+        // WORKAROUND: PostgreSQL/pgvector has a bug where ORDER BY distance fails without filters
+        // Always add extremely wide range filters when no tier is selected
+        searchParams.min_subscribers = 1000;
+        searchParams.max_subscribers = 999999999;
+        searchParams.min_views = 10000;
+        searchParams.max_views = 999999999999;
       }
 
       // Search for influencers
@@ -229,8 +236,8 @@ export const SearchInfluencer: React.FC = () => {
         channel_title: item.title,
         channel_description: item.description,
         thumbnail_url: item.thumbnail_url,
-        subscriber_count: Math.exp(item.subscriber_count), // Convert from log1p
-        view_count: Math.exp(item.view_count), // Convert from log1p
+        subscriber_count: item.subscriber_count, // channel_embeddings_v6 stores raw values
+        view_count: item.view_count, // channel_embeddings_v6 stores raw values
         topics: item.topics || [],
         tags: item.tags || [],
       };
@@ -243,7 +250,7 @@ export const SearchInfluencer: React.FC = () => {
       await ActivityService.logInfluencerSaved(
         item.channel_id,
         item.title,
-        Math.exp(item.subscriber_count)
+        item.subscriber_count
       );
       
       toast.success(`${item.title} saved to favorites!`);

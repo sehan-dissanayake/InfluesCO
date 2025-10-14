@@ -7,8 +7,8 @@ import {
   Loader2,
 } from 'lucide-react';
 import { useThemeContext } from '../contexts/ThemeContext';
-import GroqService from '../services/groq';
-import type { ClarifyingQuestion, QuestionResponse } from '../services/groq';
+import GeminiService from '../services/gemini';
+import type { ClarifyingQuestion, QuestionResponse } from '../services/gemini';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -59,11 +59,11 @@ export const ProductDescriptionRefinement: React.FC<ProductDescriptionRefinement
   const generateQuestions = async () => {
     console.log('=== REFINEMENT COMPONENT DEBUG ===');
     console.log('Initial description:', initialDescription);
-    console.log('API configured:', GroqService.isConfigured());
+    console.log('API configured:', GeminiService.isConfigured());
     
-    if (!GroqService.isConfigured()) {
+    if (!GeminiService.isConfigured()) {
       console.error('API not configured!');
-      setError('Groq API key is not configured. Please add VITE_GROQ_API_KEY to your environment variables.');
+      setError('Gemini API key is not configured. Please add VITE_GEMINI_API_KEY to your environment variables.');
       return;
     }
 
@@ -71,8 +71,8 @@ export const ProductDescriptionRefinement: React.FC<ProductDescriptionRefinement
     setError(null);
     
     try {
-      console.log('Calling GroqService.generateClarifyingQuestions...');
-      const generatedQuestions = await GroqService.generateClarifyingQuestions(initialDescription);
+      console.log('Calling GeminiService.generateClarifyingQuestions...');
+      const generatedQuestions = await GeminiService.generateClarifyingQuestions(initialDescription);
       
       // Always add target audience question as mandatory
       const targetAudienceQuestion: ClarifyingQuestion = {
@@ -126,7 +126,7 @@ export const ProductDescriptionRefinement: React.FC<ProductDescriptionRefinement
     setError(null);
     
     try {
-      const description = await GroqService.generateRefinedDescription(
+      const description = await GeminiService.generateRefinedDescription(
         initialDescription, 
         questionResponses
       );

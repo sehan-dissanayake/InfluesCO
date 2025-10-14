@@ -419,7 +419,7 @@ export const ResultsStep: React.FC<ResultsStepProps> = ({
                             <div>
                               <p className="text-xs text-muted-foreground">Subscribers</p>
                               <p className="text-sm font-bold text-foreground">
-                                {Math.round(Math.exp(item.subscriber_count)).toLocaleString()}
+                                {Math.round(item.subscriber_count).toLocaleString()}
                               </p>
                             </div>
                           </div>
@@ -431,7 +431,7 @@ export const ResultsStep: React.FC<ResultsStepProps> = ({
                             <div>
                               <p className="text-xs text-muted-foreground">Total Views</p>
                               <p className="text-sm font-bold text-foreground">
-                                {Math.round(Math.exp(item.view_count)).toLocaleString()}
+                                {Math.round(item.view_count).toLocaleString()}
                               </p>
                             </div>
                           </div>

@@ -14,9 +14,12 @@ class Settings(BaseSettings):
     # Postgres / pgvector (accept both postgres_dsn and postgres_uri for compatibility)
     postgres_dsn: str | None = None
     postgres_uri: str | None = None
-    embeddings_table: str = "channel_embeddings_v2"
-    # Embedding strategy default
-    default_embedding_strategy: str = "smoothed"  # raw | smoothed | graph
+    # Updated to use new AI-enhanced embeddings table
+    # To rollback to old table, change to: "channel_embeddings_v2"
+    embeddings_table: str = "channel_embeddings_v6"
+    # Embedding strategy default (v6 uses 'embedding' column with LLM-generated profiles)
+    # Note: v6 only has 'embedding' column (all strategies map to same column)
+    default_embedding_strategy: str = "raw"  # For v6, use 'raw' (which contains LLM embeddings)
     
     # Google OAuth Configuration
     google_client_id: str

@@ -45,13 +45,14 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   // Check if user is already logged in
   useEffect(() => {
     const token = localStorage.getItem('token');
-    if (token && !user) {  // Only fetch if we don't have user data
+    if (token) {
       api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
       fetchCurrentUser();
     } else {
       setLoading(false);
     }
-  }, [user]); // Add user as dependency
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // Run only once on mount
 
   const fetchCurrentUser = async () => {
     try {
@@ -79,7 +80,17 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       setUser(userData);
       toast.success(`Welcome back, ${userData.full_name}!`);
     } catch (error: any) {
-      const message = error.response?.data?.detail || 'Login failed';
+      console.error('Login error:', error);
+      let message = 'Login failed';
+      
+      if (error.response?.data?.detail) {
+        message = error.response.data.detail;
+      } else if (error.response?.data?.message) {
+        message = error.response.data.message;
+      } else if (error.message) {
+        message = error.message;
+      }
+      
       toast.error(message);
       throw error;
     }
@@ -101,7 +112,17 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       setUser(userData);
       toast.success(`Welcome to InfluesCO, ${userData.full_name}!`);
     } catch (error: any) {
-      const message = error.response?.data?.detail || 'Registration failed';
+      console.error('Registration error:', error);
+      let message = 'Registration failed';
+      
+      if (error.response?.data?.detail) {
+        message = error.response.data.detail;
+      } else if (error.response?.data?.message) {
+        message = error.response.data.message;
+      } else if (error.message) {
+        message = error.message;
+      }
+      
       toast.error(message);
       throw error;
     }

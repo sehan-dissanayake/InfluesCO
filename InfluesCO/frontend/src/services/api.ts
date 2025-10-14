@@ -28,9 +28,19 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
-      // Token expired or invalid
-      localStorage.removeItem('token');
-      window.location.href = '/';
+      const token = localStorage.getItem('token');
+      
+      // Only redirect if user was already logged in (has token)
+      // Don't redirect during login/register attempts
+      const isAuthEndpoint = error.config?.url?.includes('/auth/login') || 
+                             error.config?.url?.includes('/auth/register');
+      
+      if (token && !isAuthEndpoint) {
+        // Token expired or invalid - redirect to home
+        localStorage.removeItem('token');
+        delete api.defaults.headers.common['Authorization'];
+        window.location.href = '/';
+      }
     }
     return Promise.reject(error);
   }

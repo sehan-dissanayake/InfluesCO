@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useEffect, useState, useRef } from 'react';
+import { useNavigate, useSearchParams, Navigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { PageLoader } from '@/components/ui/spinner';
 import toast from 'react-hot-toast';
@@ -7,11 +7,18 @@ import toast from 'react-hot-toast';
 export default function AuthCallback() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { setAuthenticatedUser } = useAuth();
+  const { setAuthenticatedUser, user } = useAuth();
   const [isProcessing, setIsProcessing] = useState(true);
+  const [redirectPath, setRedirectPath] = useState<string | null>(null);
+  const hasProcessed = useRef(false);
 
   useEffect(() => {
+    // Prevent multiple executions (especially in React Strict Mode)
+    if (hasProcessed.current) return;
+    
     const handleCallback = async () => {
+      hasProcessed.current = true;
+      
       try {
         const token = searchParams.get('token');
         const userId = searchParams.get('user_id');
@@ -21,7 +28,7 @@ export default function AuthCallback() {
 
         if (!token || !userId || !email) {
           toast.error('Invalid authentication callback');
-          navigate('/login/brand');
+          navigate('/brand/login', { replace: true });
           return;
         }
         
@@ -38,26 +45,33 @@ export default function AuthCallback() {
         // Update auth context
         setAuthenticatedUser(userData, token);
 
+        // Show welcome message
         toast.success(`Welcome, ${name || email}!`);
         
-        // Redirect based on role
+        // Set redirect path based on role
         if (role === 'admin') {
-          navigate('/admin/dashboard');
+          setRedirectPath('/admin/dashboard');
         } else {
-          navigate('/brand/dashboard');
+          setRedirectPath('/brand/dashboard');
         }
         
       } catch (error) {
         console.error('Auth callback error:', error);
         toast.error('Authentication failed');
-        navigate('/login/brand');
+        navigate('/brand/login', { replace: true });
       } finally {
         setIsProcessing(false);
       }
     };
 
     handleCallback();
+    // Only depend on searchParams to avoid re-running when other values change
   }, [searchParams, navigate, setAuthenticatedUser]);
+
+  // Wait for user to be set in context before redirecting
+  if (user && redirectPath) {
+    return <Navigate to={redirectPath} replace />;
+  }
 
   if (isProcessing) {
     return <PageLoader text="Completing authentication..." />;

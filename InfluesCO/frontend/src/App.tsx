@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 
 import { AuthProvider } from './contexts/AuthContext';
@@ -23,14 +23,11 @@ import PaymentSuccess from './pages/PaymentSuccess';
 import PaymentCancel from './pages/PaymentCancel';
 
 function AppContent() {
-  const location = useLocation();
-  const isHomePage = location.pathname === '/';
-
   return (
     <div className="flex flex-col min-h-screen">
       <ScrollToTop />
       <Navbar />
-      <main className={`flex-1 relative ${isHomePage ? '' : 'py-4'}`}>
+      <main className="flex-1 relative">
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/brand/login" element={<BrandLogin />} />

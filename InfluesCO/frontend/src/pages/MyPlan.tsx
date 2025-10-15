@@ -346,18 +346,18 @@ const MyPlan: React.FC = () => {
         <div className="absolute top-20 left-10 w-72 h-72 bg-gradient-to-r from-blue-500/5 to-purple-500/5 rounded-full blur-3xl" />
         <div className="absolute bottom-20 right-10 w-96 h-96 bg-gradient-to-r from-emerald-500/5 to-cyan-500/5 rounded-full blur-3xl" />
 
-        <div className="container mx-auto px-6 max-w-7xl relative z-10">
+        <div className="container mx-auto px-6 py-6 max-w-7xl relative z-10">
           {/* Premium Hero Section */}
           <motion.div 
-            className="mb-12"
+            className="mb-12 pt-2"
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease: "easeOut" }}
           >
-            <div className="flex items-center justify-between mb-8">
+            <div className="flex items-center justify-between mb-6">
               <div>
                 <motion.h1 
-                  className="text-4xl md:text-5xl font-black mb-2 tracking-tight"
+                  className="text-5xl md:text-6xl font-black mb-4 tracking-tight leading-tight"
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.8, delay: 0.2 }}

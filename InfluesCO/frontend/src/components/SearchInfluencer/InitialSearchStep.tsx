@@ -77,23 +77,8 @@ export const InitialSearchStep: React.FC<InitialSearchStepProps> = ({
         exit={{ opacity: 0, y: -40 }}
         transition={{ duration: 0.8, ease: "easeOut" }}
       >
-        <motion.div
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="mb-6"
-        >
-          <Badge 
-            variant="outline" 
-            className="px-6 py-2 text-sm font-medium border-primary/20 bg-primary/5 mb-6"
-          >
-            <Brain className="w-4 h-4 mr-2 text-primary" />
-            AI-Powered Discovery
-          </Badge>
-        </motion.div>
-
         <motion.h1 
-          className="text-4xl md:text-5xl lg:text-6xl font-black mb-6 tracking-tight"
+          className="text-5xl md:text-6xl font-black mb-6 tracking-tight leading-tight"
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1.2, delay: 0.3, ease: "easeOut" }}
@@ -102,7 +87,7 @@ export const InitialSearchStep: React.FC<InitialSearchStepProps> = ({
           <span className="block bg-clip-text text-transparent bg-gradient-to-r from-blue-600 via-purple-600 to-emerald-600 drop-shadow-2xl mb-2">
             Sri Lankan Influencers
           </span>
-          <span className="block text-2xl md:text-3xl lg:text-4xl font-bold text-foreground/90">
+          <span className="block text-2xl md:text-3xl font-bold text-foreground/90">
             for Your Brand
           </span>
         </motion.h1>

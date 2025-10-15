@@ -243,10 +243,10 @@ export const AnalyzeChannel: React.FC = () => {
         transition={{ duration: 6, repeat: Infinity, delay: 2 }}
       />
 
-      <div className="container mx-auto px-6 py-8 relative z-10 max-w-7xl">
+      <div className="container mx-auto px-6 py-6 relative z-10 max-w-7xl">
         {/* Premium Header Section */}
         <motion.div 
-          className="mb-8"
+          className="mb-12 pt-2"
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: "easeOut" }}
@@ -254,7 +254,7 @@ export const AnalyzeChannel: React.FC = () => {
           <div className="flex items-start justify-between mb-6">
             <div className="flex-1">
               <motion.h1 
-                className="text-4xl md:text-5xl lg:text-6xl font-black mb-4 tracking-tight"
+                className="text-5xl md:text-6xl font-black mb-4 tracking-tight leading-tight"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.8, delay: 0.2 }}

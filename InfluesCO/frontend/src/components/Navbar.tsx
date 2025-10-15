@@ -154,7 +154,7 @@ export const Navbar: React.FC = () => {
           "relative z-50 transition-all duration-500 ease-out",
           isHomePage ? 'fixed' : 'sticky',
           "top-0 left-0 right-0",
-          isScrolled && isHomePage ? 'py-2' : 'py-3'
+          (isScrolled && isHomePage) || !isHomePage ? 'py-2' : 'py-3'
         )}
         style={{
           opacity: isHomePage ? Math.max(scrollProgress, 0.1) : 1,
@@ -162,25 +162,25 @@ export const Navbar: React.FC = () => {
           pointerEvents: isHomePage && scrollProgress < 0.1 ? 'none' : 'auto',
           background: theme === 'dark'
             ? `linear-gradient(135deg, 
-                rgba(15,15,30,${isScrolled ? '0.98' : '0.95'}) 0%, 
-                rgba(25,25,45,${isScrolled ? '0.95' : '0.9'}) 100%)`
+                rgba(15,15,30,${(isScrolled && isHomePage) || !isHomePage ? '0.98' : '0.95'}) 0%, 
+                rgba(25,25,45,${(isScrolled && isHomePage) || !isHomePage ? '0.95' : '0.9'}) 100%)`
             : `linear-gradient(135deg, 
-                rgba(255,255,255,${isScrolled ? '0.99' : '0.98'}) 0%, 
-                rgba(248,251,255,${isScrolled ? '0.98' : '0.95'}) 100%)`,
+                rgba(255,255,255,${(isScrolled && isHomePage) || !isHomePage ? '0.99' : '0.98'}) 0%, 
+                rgba(248,251,255,${(isScrolled && isHomePage) || !isHomePage ? '0.98' : '0.95'}) 100%)`,
           backdropFilter: 'blur(20px) saturate(180%)',
           WebkitBackdropFilter: 'blur(20px) saturate(180%)',
           borderBottom: theme === 'dark' 
             ? '1px solid rgba(255,255,255,0.12)' 
             : '1px solid rgba(0,0,0,0.08)',
           boxShadow: theme === 'dark'
-            ? `0 ${isScrolled ? '4px' : '8px'} 32px rgba(0,0,0,0.3), 0 ${isScrolled ? '1px' : '2px'} 8px rgba(0,0,0,0.15)`
-            : `0 ${isScrolled ? '4px' : '8px'} 32px rgba(0,0,0,0.08), 0 ${isScrolled ? '1px' : '2px'} 8px rgba(0,0,0,0.04)`,
+            ? `0 ${(isScrolled && isHomePage) || !isHomePage ? '4px' : '8px'} 32px rgba(0,0,0,0.3), 0 ${(isScrolled && isHomePage) || !isHomePage ? '1px' : '2px'} 8px rgba(0,0,0,0.15)`
+            : `0 ${(isScrolled && isHomePage) || !isHomePage ? '4px' : '8px'} 32px rgba(0,0,0,0.08), 0 ${(isScrolled && isHomePage) || !isHomePage ? '1px' : '2px'} 8px rgba(0,0,0,0.04)`,
         }}
       >
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className={cn(
             "flex items-center justify-between",
-            isScrolled && isHomePage ? 'min-h-[56px]' : 'min-h-[64px]'
+            (isScrolled && isHomePage) || !isHomePage ? 'min-h-[56px]' : 'min-h-[64px]'
           )}>
             {/* Logo Section - Enhanced */}
             <Link
@@ -194,7 +194,7 @@ export const Navbar: React.FC = () => {
                   alt="InfluesCO"
                   className={cn(
                     "object-contain transition-all duration-300",
-                    isScrolled && isHomePage ? 'h-9' : 'h-10'
+                    (isScrolled && isHomePage) || !isHomePage ? 'h-9' : 'h-10'
                   )}
                   style={{
                     filter: theme === 'dark' 

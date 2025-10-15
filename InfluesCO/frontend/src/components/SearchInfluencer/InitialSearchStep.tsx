@@ -162,8 +162,8 @@ export const InitialSearchStep: React.FC<InitialSearchStepProps> = ({
             <div className="flex items-start gap-4 mb-6 p-5 rounded-xl bg-gradient-to-r from-blue-500/10 via-purple-500/10 to-emerald-500/10 border-2 border-blue-500/20">
               <Lightbulb className="w-5 h-5 text-blue-500 flex-shrink-0 mt-0.5" />
               <div>
-                <h4 className="text-sm font-semibold text-foreground mb-1">Pro Tips for Better Results</h4>
-                <p className="text-xs text-muted-foreground leading-relaxed">
+                <h4 className="text-base font-semibold text-foreground mb-1">Pro Tips for Better Results</h4>
+                <p className="text-sm text-muted-foreground leading-relaxed">
                   Include your target audience, product categories, brand values, and campaign goals. The more specific you are, the better matches you'll get!
                 </p>
               </div>
@@ -172,11 +172,11 @@ export const InitialSearchStep: React.FC<InitialSearchStepProps> = ({
             {/* Main Textarea */}
             <div className="mb-6">
               <div className="flex items-center justify-between mb-3">
-                <label className="text-sm font-semibold text-foreground flex items-center gap-2">
+                <label className="text-base font-semibold text-foreground flex items-center gap-2">
                   <Target className="w-4 h-4 text-primary" />
                   Brand & Campaign Description
                 </label>
-                <Badge variant="outline" className="text-xs">
+                <Badge variant="outline" className="text-sm">
                   <Zap className="w-3 h-3 mr-1" />
                   AI-Enhanced
                 </Badge>

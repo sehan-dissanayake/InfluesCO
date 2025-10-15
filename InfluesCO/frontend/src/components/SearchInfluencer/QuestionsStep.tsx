@@ -5,11 +5,9 @@ import {
   ArrowLeft,
   Sparkles, 
   Loader2, 
-  Brain, 
   CheckCircle2,
   Circle,
   RotateCcw,
-  MessageCircle,
   Lightbulb,
   Zap,
   Package,
@@ -65,102 +63,34 @@ export const QuestionsStep: React.FC<QuestionsStepProps> = ({
   const currentQuestion = questions[currentQuestionIndex];
   const currentAnswer = answers[currentQuestion?.id] || '';
   const isAnswered = currentAnswer.trim().length > 0;
-  const progressPercentage = ((currentQuestionIndex + 1) / questions.length) * 100;
-  const answeredCount = Object.values(answers).filter(a => a.trim().length > 0).length;
   const currentColors = categoryColors[currentQuestion?.category] || categoryColors.product;
 
   return (
     <>
-      {/* Premium Header with Progress */}
+      {/* Premium Header */}
       <motion.div 
-        className="text-center mb-8"
+        className="text-center mb-12"
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
       >
-        <motion.div
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="mb-4"
-        >
-          <Badge 
-            variant="outline" 
-            className="px-6 py-2 text-sm font-medium border-primary/20 bg-primary/5"
-          >
-            <Brain className="w-4 h-4 mr-2 text-primary" />
-            Refining Your Search
-          </Badge>
-        </motion.div>
-
         <motion.h2 
-          className="text-3xl md:text-4xl font-black mb-3 tracking-tight text-foreground"
+          className="text-4xl md:text-5xl font-black mb-4 tracking-tight text-foreground leading-tight"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.3 }}
+          transition={{ duration: 0.8, delay: 0.2 }}
         >
           Help us find the perfect match
         </motion.h2>
 
         <motion.p 
-          className="text-muted-foreground max-w-2xl mx-auto mb-6"
+          className="text-xl text-muted-foreground max-w-2xl mx-auto"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.4 }}
+          transition={{ duration: 0.8, delay: 0.3 }}
         >
           Answer a few quick questions to refine your influencer recommendations
         </motion.p>
-
-        {/* Progress Overview */}
-        <motion.div
-          className="max-w-3xl mx-auto"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.5 }}
-        >
-          <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center gap-2">
-              <MessageCircle className="w-4 h-4 text-primary" />
-              <span className="text-sm font-semibold text-foreground">
-                Question {currentQuestionIndex + 1} of {questions.length}
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-green-500" />
-              <span className="text-sm font-medium text-muted-foreground">
-                {answeredCount}/{questions.length} answered
-              </span>
-            </div>
-          </div>
-          
-          <div className="relative h-3 bg-muted rounded-full overflow-hidden">
-            <motion.div
-              initial={{ width: 0 }}
-              animate={{ width: `${progressPercentage}%` }}
-              className="h-full bg-gradient-to-r from-blue-500 via-purple-500 to-emerald-500 rounded-full"
-              transition={{ duration: 0.5 }}
-            />
-          </div>
-
-          {/* Question Progress Dots */}
-          <div className="flex items-center justify-center gap-2 mt-4">
-            {questions.map((_, index) => (
-              <motion.div
-                key={index}
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                transition={{ delay: 0.6 + index * 0.05 }}
-                className={`h-2 rounded-full transition-all duration-300 ${
-                  index < currentQuestionIndex 
-                    ? 'w-8 bg-green-500' 
-                    : index === currentQuestionIndex 
-                      ? 'w-12 bg-primary'
-                      : 'w-2 bg-muted-foreground/30'
-                }`}
-              />
-            ))}
-          </div>
-        </motion.div>
       </motion.div>
 
       {/* Question Card */}
@@ -214,15 +144,15 @@ export const QuestionsStep: React.FC<QuestionsStepProps> = ({
                         >
                           {currentQuestion?.category}
                         </Badge>
-                        <Badge variant="outline" className="text-xs">
+                        <Badge variant="outline" className="text-sm">
                           <Zap className="w-3 h-3 mr-1" />
                           AI Question
                         </Badge>
                       </div>
-                      <h3 className="text-2xl font-bold mb-2 text-foreground leading-tight">
+                      <h3 className="text-2xl md:text-3xl font-bold mb-3 text-foreground leading-tight">
                         {currentQuestion?.question}
                       </h3>
-                      <p className="text-sm text-muted-foreground flex items-center gap-2">
+                      <p className="text-base text-muted-foreground flex items-center gap-2">
                         <Lightbulb className="w-4 h-4" />
                         Be specific to get better recommendations
                       </p>
@@ -232,7 +162,7 @@ export const QuestionsStep: React.FC<QuestionsStepProps> = ({
                   {/* Answer Textarea */}
                   <div className="relative">
                     <Textarea
-                      className="w-full min-h-[150px] p-5 rounded-xl border-2 bg-background/50 text-foreground resize-none transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50 text-base leading-relaxed"
+                      className="w-full min-h-[180px] p-5 rounded-xl border-2 bg-background/50 text-foreground resize-none transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50 text-base leading-relaxed"
                       placeholder="Type your answer here... The more detail you provide, the better matches we can find."
                       value={currentAnswer}
                       onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => onAnswerChange(currentQuestion?.id, e.target.value)}
@@ -241,7 +171,7 @@ export const QuestionsStep: React.FC<QuestionsStepProps> = ({
 
                     {/* Character count */}
                     <div className="absolute bottom-4 right-4 opacity-50 hover:opacity-100 transition-opacity">
-                      <Badge variant="secondary" className="text-xs font-mono">
+                      <Badge variant="secondary" className="text-sm font-mono">
                         {currentAnswer.length} chars
                       </Badge>
                     </div>
@@ -259,7 +189,7 @@ export const QuestionsStep: React.FC<QuestionsStepProps> = ({
                         {isAnswered ? (
                           <>
                             <CheckCircle2 className="w-4 h-4 text-green-500" />
-                            <span className="text-sm text-green-600 dark:text-green-400 font-medium">
+                            <span className="text-base text-green-600 dark:text-green-400 font-medium">
                               Great! Ready for next question
                             </span>
                           </>

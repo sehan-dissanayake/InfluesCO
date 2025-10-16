@@ -7,7 +7,7 @@ from pymongo import MongoClient
 from datetime import datetime, timedelta, timezone
 
 logging.basicConfig(
-    level=logging.INFO,
+    level=logging.INFO,  # Keep at INFO level
     format='%(asctime)s - %(levelname)s - %(message)s',
     handlers=[logging.StreamHandler(sys.stdout)]
 )
@@ -77,39 +77,44 @@ def main():
 
         for channel_id in active_channel_ids:
             try:
-                latest_prediction_doc = predictions_collection.find_one(
-                    {"channel_id": channel_id},
-                    sort=[("generated_at", -1)]  
-                )
+                # Get the prediction document for this channel (each channel has one document)
+                prediction_doc = predictions_collection.find_one({"channel_id": channel_id})
 
-                if not latest_prediction_doc:
+                if not prediction_doc:
                     logger.warning(f"Skipping {channel_id}: No prediction document found in MongoDB.")
                     continue
 
-                past_predictions = []
-                for p in latest_prediction_doc.get("predictions", []):
+                # Extract predictions that match the last 7 days
+                matched_predictions = []
+                for p in prediction_doc.get("predictions", []):
                     try:
                         # Handle different date formats from MongoDB
                         date_str = p["date"]
                         if date_str.endswith("Z"):
-                            # Format: "2025-10-16T02:08:06.933105Z"
                             pred_datetime = datetime.fromisoformat(date_str.replace("Z", "+00:00"))
                         elif "T" in date_str and not date_str.endswith("+00:00"):
-                            # Format: "2025-10-16T02:08:06.933105"
                             pred_datetime = datetime.fromisoformat(date_str + "+00:00")
                         else:
-                            # Other ISO formats
                             pred_datetime = datetime.fromisoformat(date_str)
                         
-                        if start_date <= pred_datetime < end_date:
-                            past_predictions.append(p)
+                        pred_date = pred_datetime.date()
+                        
+                        # Check if this prediction date falls in our 7-day window
+                        if start_date.date() <= pred_date < end_date.date():
+                            matched_predictions.append({
+                                "date": pred_date,
+                                "predicted_subscriber_count": p["predicted_subscriber_count"],
+                                "predicted_view_count": p["predicted_view_count"]
+                            })
                     except (ValueError, KeyError) as e:
-                        logger.warning(f"Could not parse date from prediction: {p.get('date', 'N/A')} - {e}")
+                        logger.warning(f"Could not parse prediction: {p.get('date', 'N/A')} - {e}")
                         continue
-                if not past_predictions:
-                    logger.warning(f"Skipping {channel_id}: The latest forecast document has no predictions for the target week.")
+                
+                if not matched_predictions:
+                    logger.warning(f"Skipping {channel_id}: No predictions found for the past 7 days.")
                     continue
 
+                # Get actual metrics from PostgreSQL for the same period
                 sql_query = """
                 SELECT DATE(time), AVG(subscriber_count)::bigint, AVG(view_count)::bigint
                 FROM channel_metrics
@@ -120,29 +125,21 @@ def main():
                 actual_data_rows = pg_cursor.fetchall()
                 
                 actuals_map = {row[0]: {"subs": row[1], "views": row[2]} for row in actual_data_rows}
+                
+                if not actuals_map:
+                    logger.warning(f"Skipping {channel_id}: No actual data found in PostgreSQL for the target period.")
+                    continue
+                
+                # Match predictions with actuals by date
                 actual_subs, pred_subs, actual_views, pred_views = [], [], [], []
 
-                for pred in past_predictions:
-                    try:
-                        # Handle different date formats from MongoDB
-                        date_str = pred["date"]
-                        if date_str.endswith("Z"):
-                            pred_datetime = datetime.fromisoformat(date_str.replace("Z", "+00:00"))
-                        elif "T" in date_str and not date_str.endswith("+00:00"):
-                            pred_datetime = datetime.fromisoformat(date_str + "+00:00")
-                        else:
-                            pred_datetime = datetime.fromisoformat(date_str)
-                        
-                        pred_date = pred_datetime.date()
-                        
-                        if pred_date in actuals_map:
-                            actual_subs.append(actuals_map[pred_date]["subs"])
-                            pred_subs.append(pred["predicted_subscriber_count"])
-                            actual_views.append(actuals_map[pred_date]["views"])
-                            pred_views.append(pred["predicted_view_count"])
-                    except (ValueError, KeyError) as e:
-                        logger.warning(f"Could not process prediction date {pred.get('date', 'N/A')}: {e}")
-                        continue
+                for pred in matched_predictions:
+                    pred_date = pred["date"]
+                    if pred_date in actuals_map:
+                        actual_subs.append(actuals_map[pred_date]["subs"])
+                        pred_subs.append(pred["predicted_subscriber_count"])
+                        actual_views.append(actuals_map[pred_date]["views"])
+                        pred_views.append(pred["predicted_view_count"])
                 
                 if not actual_subs:
                     logger.warning(f"Skipping {channel_id}: Could not align any actual data with predictions.")
@@ -159,7 +156,7 @@ def main():
                     }
                 }
 
-                predictions_collection.update_one({"_id": latest_prediction_doc["_id"]}, update_payload)
+                predictions_collection.update_one({"_id": prediction_doc["_id"]}, update_payload)
                 logger.info(f"✅ Successfully calculated and updated accuracy for channel: {channel_id}")
                 evaluated_count += 1
 

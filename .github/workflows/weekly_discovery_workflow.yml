@@ -36,4 +36,6 @@ jobs:
           MONGO_SUMMARIES_COLLECTION: ${{ secrets.MONGO_SUMMARIES_COLLECTION }}
           POSTGRES_CONNECTION_STRING: ${{ secrets.POSTGRES_CONNECTION_STRING }}
           HF_API_TOKEN: ${{ secrets.HF_API_TOKEN }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.SUPABASE_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.SUPABASE_SECRET_ACCESS_KEY }}
         run: python scripts/run_weekly_discovery.py

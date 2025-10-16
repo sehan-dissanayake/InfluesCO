@@ -12,7 +12,6 @@ import {
   Server,
   ArrowRight,
   UserCheck,
-  UserX,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useThemeContext } from '../contexts/ThemeContext';
@@ -281,36 +280,25 @@ export const AdminDashboard: React.FC = () => {
                       Platform Statistics
                     </h2>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      {/* User Stats */}
-                      <div className="p-6 bg-blue-50 dark:bg-blue-900/20 rounded-2xl">
+                      {/* Clustering Models */}
+                      <div 
+                        className="p-6 bg-blue-50 dark:bg-blue-900/20 rounded-2xl cursor-pointer transition-all hover:shadow-lg hover:scale-[1.02]"
+                        onClick={() => navigate('/admin/clustering-models')}
+                      >
                         <div className="flex items-center gap-3 mb-4">
                           <div className="w-12 h-12 bg-blue-600 rounded-xl flex items-center justify-center">
-                            <Users className="w-6 h-6 text-white" />
+                            <BarChart3 className="w-6 h-6 text-white" />
                           </div>
                           <div>
-                            <h3 className="font-semibold text-lg">User Stats</h3>
-                            <p className="text-sm text-gray-600 dark:text-gray-400">Account overview</p>
+                            <h3 className="font-semibold text-lg">Clustering Models</h3>
+                            <p className="text-sm text-gray-600 dark:text-gray-400">Manage clustering models</p>
                           </div>
                         </div>
-                        <div className="space-y-3">
-                          <div className="flex justify-between items-center">
-                            <span className="text-sm text-gray-600 dark:text-gray-400">Active Users</span>
-                            <Badge className="bg-green-500 text-white">
-                              <UserCheck className="w-3 h-3 mr-1" />
-                              {stats.active_users}
-                            </Badge>
-                          </div>
-                          <div className="flex justify-between items-center">
-                            <span className="text-sm text-gray-600 dark:text-gray-400">Inactive Users</span>
-                            <Badge className="bg-gray-500 text-white">
-                              <UserX className="w-3 h-3 mr-1" />
-                              {stats.inactive_users}
-                            </Badge>
-                          </div>
-                          <div className="flex justify-between items-center">
-                            <span className="text-sm text-gray-600 dark:text-gray-400">Brand Accounts</span>
-                            <Badge variant="outline">{stats.total_brands}</Badge>
-                          </div>
+                        <div className="flex items-center justify-between">
+                          <p className="text-sm text-gray-600 dark:text-gray-400">
+                            View and configure all clustering models
+                          </p>
+                          <ArrowRight className="w-5 h-5 text-blue-600" />
                         </div>
                       </div>
 
@@ -349,29 +337,41 @@ export const AdminDashboard: React.FC = () => {
                         </div>
                       </div>
 
-                      {/* Quick Stats */}
+                      {/* Time Series Accuracy */}
                       <div className="p-6 bg-green-50 dark:bg-green-900/20 rounded-2xl">
                         <div className="flex items-center gap-3 mb-4">
                           <div className="w-12 h-12 bg-green-600 rounded-xl flex items-center justify-center">
                             <TrendingUp className="w-6 h-6 text-white" />
                           </div>
                           <div>
-                            <h3 className="font-semibold text-lg">Platform Health</h3>
-                            <p className="text-sm text-gray-600 dark:text-gray-400">System status</p>
+                            <h3 className="font-semibold text-lg">Time Series Accuracy</h3>
+                            <p className="text-sm text-gray-600 dark:text-gray-400">Last 7 days</p>
                           </div>
                         </div>
                         <div className="space-y-3">
                           <div className="flex justify-between items-center">
-                            <span className="text-sm text-gray-600 dark:text-gray-400">API Status</span>
-                            <Badge className="bg-green-500 text-white">Online</Badge>
+                            <span className="text-sm text-gray-600 dark:text-gray-400">Subscriber MAPE</span>
+                            <Badge className="bg-green-600 text-white hover:bg-green-700 font-semibold">
+                              12.5%
+                            </Badge>
                           </div>
                           <div className="flex justify-between items-center">
-                            <span className="text-sm text-gray-600 dark:text-gray-400">Database</span>
-                            <Badge className="bg-green-500 text-white">Connected</Badge>
+                            <span className="text-sm text-gray-600 dark:text-gray-400">Subscriber MAE</span>
+                            <Badge className="bg-green-600 text-white hover:bg-green-700 font-semibold">
+                              1,245
+                            </Badge>
                           </div>
                           <div className="flex justify-between items-center">
-                            <span className="text-sm text-gray-600 dark:text-gray-400">Security</span>
-                            <Badge className="bg-green-500 text-white">Active</Badge>
+                            <span className="text-sm text-gray-600 dark:text-gray-400">View Count MAPE</span>
+                            <Badge className="bg-green-600 text-white hover:bg-green-700 font-semibold">
+                              8.3%
+                            </Badge>
+                          </div>
+                          <div className="flex justify-between items-center">
+                            <span className="text-sm text-gray-600 dark:text-gray-400">View Count MAE</span>
+                            <Badge className="bg-green-600 text-white hover:bg-green-700 font-semibold">
+                              42,568
+                            </Badge>
                           </div>
                         </div>
                       </div>

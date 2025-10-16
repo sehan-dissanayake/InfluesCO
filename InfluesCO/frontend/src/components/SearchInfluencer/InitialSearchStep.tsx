@@ -162,8 +162,8 @@ export const InitialSearchStep: React.FC<InitialSearchStepProps> = ({
 
               <div className="relative">
                 <Textarea
-                  className="w-full min-h-[180px] p-5 rounded-xl border-2 bg-background/50 text-foreground resize-none transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50 text-base leading-relaxed"
-                  placeholder="Example: We are a sustainable fashion brand targeting eco-conscious millennials aged 25-35. We want to collaborate with lifestyle influencers who share values around environmental responsibility, ethical fashion, and conscious living. Our products include organic cotton clothing, recycled accessories, and eco-friendly home goods. We're looking for creators with authentic engagement who create content about sustainable living, fashion hauls, and eco-friendly lifestyle tips..."
+                  className="w-full min-h-[180px] p-5 rounded-xl border-2 bg-background/50 text-foreground resize-none transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50 text-base leading-relaxed placeholder:opacity-60"
+                  placeholder="Example: Hydrating Serum deeply hydrates and brightens skin with hyaluronic acid, niacinamide, and green tea extract. This lightweight formula absorbs quickly, leaving your skin soft, smooth, and radiant all day perfect for daily use on all skin types."
                   value={query}
                   onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setQuery(e.target.value)}
                 />

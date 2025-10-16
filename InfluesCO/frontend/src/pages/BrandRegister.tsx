@@ -6,7 +6,6 @@ import {
   Eye, 
   EyeOff, 
   User, 
-  ShieldCheck, 
   ArrowRight, 
   CheckCircle, 
   AlertCircle
@@ -619,22 +618,6 @@ export const BrandRegister: React.FC = () => {
                 Sign in here
               </button>
             </p>
-          </motion.div>
-
-          {/* Admin Login Link */}
-          <motion.div 
-            className="text-center mt-6"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 1.0 }}
-          >
-            <button
-              onClick={() => handleNavigation('/admin/login')}
-              className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors duration-200 hover:opacity-80"
-            >
-              <ShieldCheck className="w-4 h-4" />
-              Admin? Login here
-            </button>
           </motion.div>
         </div>
       </div>

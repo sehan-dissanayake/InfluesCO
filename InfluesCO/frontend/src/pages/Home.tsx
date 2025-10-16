@@ -690,7 +690,7 @@ export const Home: React.FC = () => {
       </section>
 
       {/* Premium Testimonials Section */}
-      <section className="py-32 relative overflow-hidden bg-gradient-to-b from-background/95 to-background">
+      <section className="pt-16 pb-32 relative overflow-hidden bg-gradient-to-b from-background/95 to-background">
         {/* Background Elements */}
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(139,92,246,0.03),transparent_50%)]" />
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_80%,rgba(59,130,246,0.03),transparent_50%)]" />

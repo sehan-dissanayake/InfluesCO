@@ -7,15 +7,19 @@ import asyncio
 import joblib
 import re
 import html
+import subprocess
+import json
+import pandas as pd
 from datetime import datetime, timezone
 from typing import Dict, List, Optional, Set
-from pymongo import MongoClient
+from pymongo import MongoClient, UpdateOne
+from pymongo.database import Database
 import psycopg2
+from psycopg2.extras import execute_batch
 from bs4 import BeautifulSoup
 from huggingface_hub import AsyncInferenceClient
 import numpy as np
 
-# --- 1. Setup Logging ---
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(levelname)s - %(message)s',
@@ -23,7 +27,6 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-# --- 2. Configuration from Environment Variables ---
 YOUTUBE_API_KEY = os.getenv('YOUTUBE_API_KEY')
 MONGO_CONNECTION_STRING = os.getenv('MONGO_CONNECTION_STRING')
 MONGO_DATABASE_NAME = os.getenv('MONGO_DATABASE_NAME')
@@ -31,8 +34,8 @@ MONGO_CHANNELS_COLLECTION = os.getenv('MONGO_CHANNELS_COLLECTION')
 MONGO_SUMMARIES_COLLECTION = os.getenv('MONGO_SUMMARIES_COLLECTION')
 POSTGRES_CONNECTION_STRING = os.getenv('POSTGRES_CONNECTION_STRING')
 HF_API_TOKEN = os.getenv('HF_API_TOKEN')
+BASE_PATH = "Pipelines" 
 
-# --- 3. Helper Functions & Classes ---
 
 def scrape_popular_channels() -> Set[str]:
     """Scrapes youtubers.me for a unique set of Sri Lankan channel names."""
@@ -40,7 +43,7 @@ def scrape_popular_channels() -> Set[str]:
     all_names = set()
     base_url = "https://us.youtubers.me/sri-lanka/all/top-1000-most-popular-youtube-channels-in-sri-lanka?page="
     try:
-        for page in range(1, 6): # Scrape first 5 pages
+        for page in range(1, 6): 
             resp = requests.get(f"{base_url}{page}", timeout=20)
             resp.raise_for_status()
             soup = BeautifulSoup(resp.text, "html.parser")
@@ -50,7 +53,7 @@ def scrape_popular_channels() -> Set[str]:
                     name = cols[1].get_text(strip=True)
                     if name:
                         all_names.add(name)
-            time.sleep(1) # Be respectful to the server
+            time.sleep(1) 
     except requests.RequestException as e:
         logger.error(f"Web scraping failed: {e}")
     logger.info(f"Scraped {len(all_names)} unique channel names.")
@@ -60,7 +63,6 @@ def normalize_name(name: str) -> str:
     """Converts a channel name to a simple, comparable format."""
     if not name:
         return ""
-    # Convert to lowercase, remove whitespace and common separators
     return re.sub(r'[\s|_-]+', '', name.lower())
 
 def get_existing_channel_names(db: 'Database') -> Set[str]:
@@ -118,7 +120,6 @@ class YouTubeAPI:
                 videos_details_res = requests.get(f"{self.BASE_URL}/videos", params=videos_details_params, timeout=15).json()
                 full_data['recent_videos'] = videos_details_res.get('items', [])
 
-                # Get comments for the most recent video
                 if full_data['recent_videos']:
                     latest_video_id = full_data['recent_videos'][0]['id']
                     comment_params = {'part': 'snippet', 'videoId': latest_video_id, 'maxResults': 10, 'key': YOUTUBE_API_KEY}
@@ -137,13 +138,12 @@ class EmbeddingService:
         self.model_name = "sentence-transformers/paraphrase-multilingual-mpnet-base-v2"
         self.client = AsyncInferenceClient(token=HF_API_TOKEN)
         self.max_retries = 3
-        self.base_delay = 5  # Increased delay for cold starts
+        self.base_delay = 5  
     async def embed(self, text: str) -> List[float]:
         if not text or not text.strip(): return [0.0] * 768
         for attempt in range(self.max_retries):
             try:
                 result = await self.client.feature_extraction(text=text, model=self.model_name)
-                # Ensure the result is converted to float64 before returning
                 embedding_array = np.array(result, dtype=np.float64)
                 return embedding_array.tolist()
             except Exception as e:
@@ -162,7 +162,6 @@ def clean_text(text):
     return text
 
 def create_channel_representation(doc: Dict) -> Dict:
-    # This function creates the text blob for embedding
     info = doc.get('data', {}).get('channel_info', {})
     snippet = info.get('snippet', {})
     branding = info.get('brandingSettings', {}).get('channel', {})
@@ -188,132 +187,179 @@ def log_run_status_to_db(db, status: str, message: str):
     except Exception as e:
         logger.error(f"Could not log run status to database. Error: {e}")
 
+def get_active_model_path(db: Database) -> str:
+    """
+    Fetches the active K-Means model path from the system_config collection in MongoDB.
+    """
+    logger.info("Fetching active model configuration from MongoDB...")
+    try:
+        config_collection = db['system_config']
+        active_model_config = config_collection.find_one({"_id": "active_models"})
+        
+        if active_model_config and 'kmeans_model_path' in active_model_config:
+            model_path = active_model_config['kmeans_model_path']
+            logger.info(f"Found active model path: {model_path}")
+            return model_path
+        else:
+            logger.error("Active model configuration not found in database.")
+            raise FileNotFoundError("Active model path not configured in system_config.")
+            
+    except Exception as e:
+        logger.error(f"Could not retrieve active model path from MongoDB: {e}")
+        raise
 
-# --- 4. Main Execution Logic ---
+def recluster_and_update_all_channels(kmeans_model, pg_conn, db: Database, new_channels_data: List[Dict]):
+    """
+    Fetches all embeddings, re-predicts clusters, and bulk-updates both
+    MongoDB summaries and the new PostgreSQL cluster table.
+    """
+    logger.info("--- Starting global re-clustering of all channels ---")
+    try:
+        # 1. Fetch all channel IDs and embeddings from PostgreSQL
+        logger.info("Fetching all embeddings for re-clustering...")
+        df_embeddings = pd.read_sql("SELECT channel_id, embedding FROM channel_embeddings_v2", pg_conn)
+        if df_embeddings.empty:
+            logger.warning("No embeddings found in PostgreSQL. Skipping re-clustering.")
+            return
+
+        channel_ids = df_embeddings['channel_id'].tolist()
+        embeddings_list = df_embeddings['embedding'].apply(json.loads).tolist()
+        embeddings_np = np.array(embeddings_list, dtype=np.float32)
+
+        # 2. Predict new clusters for all embeddings
+        logger.info(f"Predicting new clusters for {len(channel_ids)} channels...")
+        all_cluster_ids = kmeans_model.predict(embeddings_np)
+
+        # 3. Perform an efficient bulk update in MongoDB
+        summaries_collection = db[MONGO_SUMMARIES_COLLECTION]
+        update_operations = []
+        new_channel_titles = {
+            ch['data']['channel_info']['id']: ch['data']['channel_info']['snippet']['title']
+            for ch in new_channels_data
+        }
+        for i, channel_id in enumerate(channel_ids):
+            new_cluster_id = int(all_cluster_ids[i])
+            update_doc = {
+                "cluster_id": new_cluster_id,
+                "last_updated": datetime.now(timezone.utc)
+            }
+            if channel_id in new_channel_titles:
+                update_doc["channel_title"] = new_channel_titles[channel_id]
+                update_doc["channel_id"] = channel_id
+            update_operations.append(
+                UpdateOne({"_id": channel_id}, {"$set": update_doc}, upsert=True)
+            )
+        
+        if update_operations:
+            logger.info(f"Performing bulk upsert for {len(update_operations)} channels in MongoDB summaries...")
+            result = summaries_collection.bulk_write(update_operations)
+            logger.info(f"MongoDB bulk upsert complete. Matched: {result.matched_count}, Modified: {result.modified_count}, Upserted: {result.upserted_count}.")
+
+        # --- 4. NEW: Perform an efficient bulk upsert in PostgreSQL ---
+        logger.info(f"Performing bulk upsert for {len(channel_ids)} channels in PostgreSQL table 'channel_embedding_v3'...")
+        data_to_upsert = [
+            (channel_id, int(all_cluster_ids[i]))
+            for i, channel_id in enumerate(channel_ids)
+        ]
+        upsert_query = """
+            INSERT INTO channel_embedding_v3 (channel_id, cluster_id)
+            VALUES (%s, %s)
+            ON CONFLICT (channel_id) DO UPDATE SET
+                cluster_id = EXCLUDED.cluster_id;
+        """
+        with pg_conn.cursor() as cur:
+            execute_batch(cur, upsert_query, data_to_upsert)
+            pg_conn.commit()
+        logger.info("PostgreSQL bulk upsert to 'channel_embedding_v3' complete.")
+        
+        logger.info("--- Global re-clustering finished successfully ---")
+
+    except Exception as e:
+        logger.error(f"An error occurred during global re-clustering: {e}", exc_info=True)
+        raise
+
 
 async def main():
     logger.info("🚀 Starting Weekly New Channel Discovery Workflow...")
     
-    # --- Step 1: Scrape and Identify New Channels ---
-    scraped_names = scrape_popular_channels()
-    if not scraped_names:
-        logger.warning("Scraping returned no names. Exiting workflow.")
-        # We need a DB connection to log the status
-        try:
-            mongo_client = MongoClient(MONGO_CONNECTION_STRING)
-            db = mongo_client[MONGO_DATABASE_NAME]
-            log_run_status_to_db(db, "SUCCESS", "Scraping returned no names. No new channels to process.")
-            mongo_client.close()
-        except Exception as e:
-            logger.error(f"Could not connect to DB to log empty scrape status: {e}")
-        return
-
     try:
         mongo_client = MongoClient(MONGO_CONNECTION_STRING)
         db = mongo_client[MONGO_DATABASE_NAME]
-        existing_normalized_names = get_existing_channel_names(db)
-        
-        new_names_to_process = []
-        for name in scraped_names:
-            if normalize_name(name) not in existing_normalized_names:
-                new_names_to_process.append(name)
-                
-        logger.info(f"Found {len(new_names_to_process)} potential new channels to process.")
-        if not new_names_to_process:
-            log_run_status_to_db(db, "SUCCESS", "No new channels found to process.")
-            mongo_client.close()
-            return
-            
+        pg_conn = psycopg2.connect(POSTGRES_CONNECTION_STRING)
     except Exception as e:
-        logger.fatal(f"Failed to connect to MongoDB or get existing names. Exiting. Error: {e}")
+        logger.fatal(f"Failed to establish initial database connections. Exiting. Error: {e}")
         sys.exit(1)
 
-    # --- Step 2: Process Each New Channel ---
-    yt_api = YouTubeAPI()
-    embedding_service = EmbeddingService()
-    kmeans_model = joblib.load('./models/kmeans_model.joblib')
-    pg_conn = psycopg2.connect(POSTGRES_CONNECTION_STRING)
-    
-    channels_collection = db[MONGO_CHANNELS_COLLECTION]
-    summaries_collection = db[MONGO_SUMMARIES_COLLECTION]
-    
-    processed_count = 0
-    for name in new_names_to_process:
-        logger.info(f"--- Processing potential new channel: {name} ---")
-        channel_id = yt_api.search_channel(name)
-        if not channel_id:
-            logger.warning(f"Could not find a channel ID for '{name}'. Skipping.")
-            continue
+    try:
+        scraped_names = scrape_popular_channels()
+        if not scraped_names:
+            log_run_status_to_db(db, "SUCCESS", "Scraping returned no names.")
+            return
 
-        full_data = yt_api.get_channel_details(channel_id)
-        if not full_data:
-            logger.warning(f"Could not fetch full details for channel ID '{channel_id}'. Skipping.")
-            continue
+        existing_normalized_names = get_existing_channel_names(db)
+        new_names_to_process = [
+            name for name in scraped_names 
+            if normalize_name(name) not in existing_normalized_names
+        ]
         
-        # 1. Store raw data in MongoDB using upsert (THE SAFEGUARD)
-        doc_to_insert = {
-            "uploaded_at": datetime.now(timezone.utc),
-            "data": full_data,
-            "original_search_name": name
-        }
-        channels_collection.update_one(
-            {"_id": channel_id}, 
-            {"$set": doc_to_insert, "$setOnInsert": {"_id": channel_id}}, 
-            upsert=True
-        )
-        logger.info(f"Upserted raw data for {channel_id} in MongoDB.")
+        if not new_names_to_process:
+            log_run_status_to_db(db, "SUCCESS", "No new channels found to process.")
+            return
+            
+        logger.info(f"Found {len(new_names_to_process)} potential new channels to process.")
 
-        # 2. Create representation and embedding
-        representation = create_channel_representation({"_id": channel_id, **doc_to_insert})
-        embedding = await embedding_service.embed(representation['text_blob'])
-        logger.info(f"Generated embedding for {channel_id}.")
+        yt_api = YouTubeAPI()
+        embedding_service = EmbeddingService()
+        channels_collection = db[MONGO_CHANNELS_COLLECTION]
+        
+        newly_processed_channels_data = [] 
+        for name in new_names_to_process:
+            logger.info(f"--- Processing new channel: {name} ---")
+            channel_id = yt_api.search_channel(name)
+            if not channel_id: continue
+            
+            full_data = yt_api.get_channel_details(channel_id)
+            if not full_data: continue
 
-        # 3. Store embedding in PostgreSQL
-        try:
+            doc_to_insert = {
+                "_id": channel_id,
+                "uploaded_at": datetime.now(timezone.utc),
+                "data": full_data,
+                "original_search_name": name
+            }
+            channels_collection.update_one({"_id": channel_id}, {"$set": doc_to_insert}, upsert=True)
+            newly_processed_channels_data.append(doc_to_insert) 
+
+            representation = create_channel_representation(doc_to_insert)
+            embedding = await embedding_service.embed(representation['text_blob'])
+
             with pg_conn.cursor() as cur:
                 cur.execute(
-                    """
-                    INSERT INTO channel_embeddings_v2 (channel_id, embedding, last_updated)
-                    VALUES (%s, %s, NOW())
-                    ON CONFLICT (channel_id) DO UPDATE SET embedding = EXCLUDED.embedding, last_updated = NOW();
-                    """,
-                    (channel_id, embedding)
+                    "INSERT INTO channel_embeddings_v2 (channel_id, embedding, last_updated) VALUES (%s, %s, NOW()) "
+                    "ON CONFLICT (channel_id) DO UPDATE SET embedding = EXCLUDED.embedding, last_updated = NOW();",
+                    (channel_id, json.dumps(embedding)) 
                 )
                 pg_conn.commit()
             logger.info(f"Stored embedding for {channel_id} in PostgreSQL.")
-        except Exception as e:
-            pg_conn.rollback()
-            logger.error(f"Failed to store embedding for {channel_id}: {e}")
-            continue
 
-        # 4. Assign cluster ID
-        # Debug: Check embedding type and convert properly
-        logger.info(f"Embedding type: {type(embedding)}, length: {len(embedding) if hasattr(embedding, '__len__') else 'N/A'}")
+        logger.info("Running 'dvc pull' to sync models...")
+        subprocess.run(['dvc', '--cd', BASE_PATH, 'pull'], check=True)
         
-        # Ensure embedding is properly shaped and typed for K-means prediction
-        # Convert to numpy array with explicit float32 dtype
-        embedding_np = np.array(embedding, dtype=np.float32).reshape(1, -1)
-        cluster_id = kmeans_model.predict(embedding_np)[0]
-        logger.info(f"Converted embedding shape: {embedding_np.shape}, dtype: {embedding_np.dtype}")
-        logger.info(f"Assigned cluster ID {cluster_id} to {channel_id}.")
+        active_model_path = get_active_model_path(db)
+        kmeans_model = joblib.load(active_model_path)
+        
+        recluster_and_update_all_channels(kmeans_model, pg_conn, db, newly_processed_channels_data)
+        
+        log_run_status_to_db(db, "SUCCESS", f"Processed {len(newly_processed_channels_data)} new channels and re-clustered all known channels.")
 
-        # 5. Store summary with cluster ID (Corrected and Explicit Version)
-        summary_doc = {
-            "_id": channel_id,
-            "channel_id": channel_id,
-            "channel_title": full_data['channel_info']['snippet']['title'],
-            "last_updated": datetime.now(timezone.utc),
-            "cluster_id": int(cluster_id)
-        }
-        summaries_collection.update_one({"_id": channel_id}, {"$set": summary_doc}, upsert=True)
-        logger.info(f"Stored summary with cluster ID for {channel_id}.")
-        processed_count += 1
-    
-    pg_conn.close()
-    found_count = len(new_names_to_process)
-    log_run_status_to_db(db, "SUCCESS", f"Found {found_count} potential new channels. Successfully processed and stored {processed_count} of them.")
-    mongo_client.close()
-    logger.info("✅ Weekly New Channel Discovery Workflow COMPLETED SUCCESSFULLY.")
+    except Exception as e:
+        logger.fatal(f"A fatal error occurred in the workflow: {e}", exc_info=True)
+        log_run_status_to_db(db, "FAILED", f"A fatal error occurred: {e}")
+        sys.exit(1)
+    finally:
+        if 'pg_conn' in locals() and pg_conn: pg_conn.close()
+        if 'mongo_client' in locals() and mongo_client: mongo_client.close()
+        logger.info("Weekly New Channel Discovery Workflow finished.")
 
 if __name__ == "__main__":
     asyncio.run(main())

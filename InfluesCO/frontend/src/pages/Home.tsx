@@ -8,14 +8,12 @@ import {
   BarChart,
   Play,
   Zap,
-  Shield,
   Users,
   Star,
   ChevronRight,
   Brain,
   Eye,
   Award,
-  Clock,
   DollarSign,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -111,12 +109,6 @@ const testimonials = [
   }
 ];
 
-const trustSignals = [
-  { icon: Shield, text: "SOC 2 Compliant", subtext: "Enterprise Security" },
-  { icon: Clock, text: "99.9% Uptime", subtext: "Reliable Service" },
-  { icon: Users, text: "500+ Brands", subtext: "Trusted Platform" },
-  { icon: Award, text: "Industry Leader", subtext: "Award Winning" }
-];
 
 const MotionCard = motion(Card);
 const MotionButton = motion(Button);
@@ -182,7 +174,7 @@ export const Home: React.FC = () => {
         </div>
         
         {/* Hero Content */}
-        <div className="container mx-auto px-6 max-w-7xl relative z-20">
+        <div className="container mx-auto px-6 max-w-7xl relative z-20 mt-8 md:mt-10 lg:mt-12">
           <motion.div 
             className="text-center max-w-5xl mx-auto"
             initial={{ opacity: 0, y: 40 }}
@@ -192,7 +184,7 @@ export const Home: React.FC = () => {
             
             {/* Hero Headline */}
             <motion.h1 
-              className="text-3xl md:text-4xl lg:text-5xl font-black mb-4 tracking-tight text-white leading-tight"
+              className="text-4xl md:text-6xl lg:text-7xl font-black mb-4 tracking-tight text-white leading-tight"
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 1.2, delay: 0.3, ease: "easeOut" }}
@@ -201,20 +193,19 @@ export const Home: React.FC = () => {
               <span className="block bg-clip-text text-transparent bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 drop-shadow-2xl mb-1">
                 Sri Lankan YouTubers
               </span>
-              <span className="block text-2xl md:text-3xl lg:text-4xl font-bold text-white/90">
+              <span className="block text-3xl md:text-5xl lg:text-6xl font-bold text-white/90">
                 for Your Brand
               </span>
             </motion.h1>
             
             {/* Hero Description */}
             <motion.p 
-              className="text-base md:text-lg lg:text-xl text-white/80 mb-6 max-w-3xl mx-auto leading-relaxed font-light"
+              className="text-base md:text-lg lg:text-xl text-white mb-6 max-w-3xl mx-auto leading-relaxed font-light"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 1, delay: 0.5, ease: "easeOut" }}
             >
-              Discover, analyze, and partner with Sri Lankan YouTube creators using AI-powered insights, 
-              predictive analytics, and advanced audience matching technology.
+              Find and partner with top Sri Lankan YouTubers using AI insights, predictive analytics and smart audience matching.
             </motion.p>
             
             {/* CTA Buttons */}
@@ -235,7 +226,7 @@ export const Home: React.FC = () => {
                 whileTap={{ scale: 0.98 }}
               >
                 <Link to="/brand/register" className="flex items-center gap-2 relative z-10">
-                  <span>Start Free Trial</span>
+                  <span>Get Started</span>
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-300" />
                 </Link>
               </MotionButton>
@@ -255,32 +246,6 @@ export const Home: React.FC = () => {
               </MotionButton>
             </motion.div>
             
-            {/* Trust Indicators */}
-            <motion.div 
-              className="flex flex-wrap justify-center gap-6 mb-20"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.8, delay: 1 }}
-            >
-              {trustSignals.map((signal, index) => {
-                const Icon = signal.icon;
-                return (
-                  <motion.div 
-                    key={index}
-                    className="flex items-center gap-2 text-white/70"
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5, delay: 1.1 + index * 0.1 }}
-                  >
-                    <Icon className="w-4 h-4 text-white/50" />
-                    <div className="text-xs">
-                      <div className="font-medium">{signal.text}</div>
-                      <div className="text-xs text-white/50">{signal.subtext}</div>
-                    </div>
-                  </motion.div>
-                );
-              })}
-            </motion.div>
           </motion.div>
         </div>
         

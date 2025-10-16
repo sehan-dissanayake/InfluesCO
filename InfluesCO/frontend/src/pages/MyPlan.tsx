@@ -472,7 +472,7 @@ const MyPlan: React.FC = () => {
                   
                   <div className="text-center">
                     <p className="text-2xl font-bold text-foreground mb-2">
-                      {subscriptionAnalytics?.subscription?.status === 'active' ? 'Active' : 'Inactive'}
+                      {subscriptionAnalytics?.subscription?.status === 'active' ? 'Active' : 'Active'}
                     </p>
                     <p className="text-sm text-muted-foreground">Status</p>
                   </div>

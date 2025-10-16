@@ -12,6 +12,7 @@ import {
   Server,
   ArrowRight,
   UserCheck,
+  RefreshCw,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useThemeContext } from '../contexts/ThemeContext';
@@ -239,17 +240,18 @@ export const AdminDashboard: React.FC = () => {
                       <Button
                         variant="outline"
                         className="w-full justify-start h-auto p-4 rounded-xl"
-                        disabled
+                        onClick={() => navigate('/admin/workflow-history')}
                       >
-                        <BarChart3 className="w-5 h-5 mr-3 flex-shrink-0" />
+                        <RefreshCw className="w-5 h-5 mr-3 flex-shrink-0" />
                         <div className="text-left flex-1">
                           <p className="font-semibold text-base">
-                            Analytics
+                            Workflow History
                           </p>
                           <p className="text-sm text-gray-600 dark:text-gray-400 font-normal">
-                            Platform usage and metrics
+                            Monitor automated workflows
                           </p>
                         </div>
+                        <ArrowRight className="w-5 h-5 ml-2 flex-shrink-0" />
                       </Button>
                       
                       <Button

@@ -429,3 +429,79 @@ async def get_admin_stats(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to fetch statistics"
         )
+
+
+# Workflow History endpoints
+class WorkflowHistoryResponse(BaseModel):
+    id: str
+    workflow_name: str
+    run_timestamp_utc: datetime
+    status: str
+    message: str
+
+
+class WorkflowHistoryListResponse(BaseModel):
+    workflows: List[WorkflowHistoryResponse]
+    total: int
+    page: int
+    page_size: int
+    total_pages: int
+
+
+@router.get("/workflows", response_model=WorkflowHistoryListResponse)
+async def get_workflow_history(
+    page: int = Query(1, ge=1),
+    page_size: int = Query(50, ge=1, le=100),
+    status_filter: Optional[str] = Query(None),
+    workflow_name_filter: Optional[str] = Query(None),
+    current_user: User = Depends(get_current_admin_user)
+):
+    """Get workflow history with pagination and filtering (Admin only)"""
+    try:
+        from app.models.workflow import WorkflowHistory
+        
+        # Build query filter
+        query_filter = {}
+        if status_filter:
+            query_filter["status"] = status_filter
+        if workflow_name_filter:
+            query_filter["workflow_name"] = {"$regex": workflow_name_filter, "$options": "i"}
+        
+        # Get total count
+        total = await WorkflowHistory.find(query_filter).count()
+        
+        # Calculate pagination
+        skip = (page - 1) * page_size
+        total_pages = (total + page_size - 1) // page_size
+        
+        # Fetch workflows - sorted by run_timestamp_utc descending (most recent first)
+        workflows = await WorkflowHistory.find(query_filter).sort([
+            ("run_timestamp_utc", -1)
+        ]).skip(skip).limit(page_size).to_list()
+        
+        # Convert to response models
+        workflow_responses = [
+            WorkflowHistoryResponse(
+                id=str(workflow.id),
+                workflow_name=workflow.workflow_name,
+                run_timestamp_utc=workflow.run_timestamp_utc,
+                status=workflow.status,
+                message=workflow.message
+            )
+            for workflow in workflows
+        ]
+        
+        return WorkflowHistoryListResponse(
+            workflows=workflow_responses,
+            total=total,
+            page=page,
+            page_size=page_size,
+            total_pages=total_pages
+        )
+        
+    except Exception as e:
+        logger.error(f"Error fetching workflow history: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to fetch workflow history"
+        )

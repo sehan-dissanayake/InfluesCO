@@ -16,6 +16,7 @@ import { AdminDashboard } from './pages/AdminDashboard';
 import { AdminUsers } from './pages/AdminUsers';
 import { AdminChannels } from './pages/AdminChannels';
 import { AdminClusteringModels } from './pages/AdminClusteringModels';
+import { AdminWorkflowHistory } from './pages/AdminWorkflowHistory';
 import { Profile } from './pages/Profile';
 import { SearchInfluencer } from './pages/SearchInfluencer';
 import { AnalyzeChannel } from './pages/AnalyzeChannel';
@@ -108,6 +109,14 @@ function AppContent() {
             element={
               <ProtectedRoute allowedRoles={['admin']}>
                 <AdminClusteringModels />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/workflow-history"
+            element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <AdminWorkflowHistory />
               </ProtectedRoute>
             }
           />

@@ -121,3 +121,38 @@ export const getAdminStats = async (): Promise<AdminStats> => {
   const response = await api.get('/admin/stats');
   return response.data;
 };
+
+// Workflow History
+export interface WorkflowHistory {
+  id: string;
+  workflow_name: string;
+  run_timestamp_utc: string;
+  status: string;
+  message: string;
+}
+
+export interface WorkflowHistoryListResponse {
+  workflows: WorkflowHistory[];
+  total: number;
+  page: number;
+  page_size: number;
+  total_pages: number;
+}
+
+export const getWorkflowHistory = async (
+  page: number = 1,
+  pageSize: number = 50,
+  statusFilter?: string,
+  workflowNameFilter?: string
+): Promise<WorkflowHistoryListResponse> => {
+  const params = new URLSearchParams({
+    page: page.toString(),
+    page_size: pageSize.toString(),
+  });
+
+  if (statusFilter) params.append('status_filter', statusFilter);
+  if (workflowNameFilter) params.append('workflow_name_filter', workflowNameFilter);
+
+  const response = await api.get(`/admin/workflows?${params.toString()}`);
+  return response.data;
+};

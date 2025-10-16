@@ -10,6 +10,7 @@ from app.models.channel import Channel, ChannelSummary, ChannelPrediction
 from app.models.saved_search import SavedSearch
 from app.models.saved_influencer import SavedInfluencer
 from app.models.activity_log import ActivityLog
+from app.models.workflow import WorkflowHistory
 
 logger = logging.getLogger(__name__)
 
@@ -32,7 +33,7 @@ class Database:
             # Initialize Beanie with all document models
             await init_beanie(
                 database=cls.client[settings.database_name],
-                document_models=[User, Payment, Subscription, Channel, ChannelSummary, ChannelPrediction, SavedSearch, SavedInfluencer, ActivityLog]
+                document_models=[User, Payment, Subscription, Channel, ChannelSummary, ChannelPrediction, SavedSearch, SavedInfluencer, ActivityLog, WorkflowHistory]
             )
             logger.info("Beanie initialized successfully")
             

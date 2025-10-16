@@ -155,7 +155,7 @@ export const BrandLogin: React.FC = () => {
         <div 
           className="absolute inset-0 w-full h-full bg-gray-900"
           style={{
-            backgroundImage: `url('/images/login.png')`,
+            backgroundImage: `url('/images/login.webp')`,
             backgroundSize: 'cover',
             backgroundPosition: 'center',
             backgroundRepeat: 'no-repeat',

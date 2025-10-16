@@ -645,7 +645,7 @@ export const BrandRegister: React.FC = () => {
         <div 
           className="absolute inset-0 w-full h-full bg-gray-900"
           style={{
-            backgroundImage: `url('/images/register.png')`,
+            backgroundImage: `url('/images/register.webp')`,
             backgroundSize: 'cover',
             backgroundPosition: 'center',
             backgroundRepeat: 'no-repeat',

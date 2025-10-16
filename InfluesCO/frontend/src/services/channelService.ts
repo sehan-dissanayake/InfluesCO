@@ -63,7 +63,36 @@ export interface BasicChannelInfo {
   found_in_summaries: boolean;
 }
 
+export interface AutocompleteResult {
+  channel_id: string;
+  title: string;
+  subscriber_count: string;
+  cluster_id?: number;
+}
+
 class ChannelService {
+  /**
+   * Get autocomplete suggestions for channel search
+   */
+  async getAutocompleteSuggestions(query: string, limit: number = 10): Promise<AutocompleteResult[]> {
+    try {
+      if (!query || query.trim().length === 0) {
+        return [];
+      }
+      
+      const response = await api.get(`/channels/autocomplete`, {
+        params: {
+          query: query.trim(),
+          limit
+        }
+      });
+      return response.data as AutocompleteResult[];
+    } catch (error) {
+      console.error('Error fetching autocomplete suggestions:', error);
+      return [];
+    }
+  }
+
   /**
    * Analyze channel by name - single endpoint that searches and returns full analysis
    */

@@ -1,12 +1,85 @@
 from fastapi import APIRouter, HTTPException, status, Query
-from typing import Optional
+from typing import Optional, List
 import logging
 
 from app.services.channel_service import ChannelService
 from app.models.channel import ChannelAnalysisResponse, LookalikeChannelsResponse
+from pydantic import BaseModel
 
 router = APIRouter(prefix="/channels", tags=["channels"])
 logger = logging.getLogger(__name__)
+
+
+class AutocompleteResult(BaseModel):
+    channel_id: str
+    title: str
+    subscriber_count: str
+    cluster_id: Optional[int] = None
+
+
+@router.get("/autocomplete", response_model=List[AutocompleteResult])
+async def autocomplete_channels(
+    query: str = Query(..., min_length=1, description="Search query for channel name"),
+    limit: int = Query(10, ge=1, le=20, description="Maximum number of results")
+):
+    """
+    Get channel suggestions based on partial name match.
+    Returns a list of channels that match the search query.
+    """
+    from app.models.channel import Channel, ChannelSummary
+    import re
+    
+    try:
+        logger.info(f"Autocomplete search for: {query}")
+        
+        # Search for channels with partial name match (case-insensitive)
+        channel_results = await Channel.find({
+            "data.channel_info.snippet.title": {
+                "$regex": re.escape(query),
+                "$options": "i"
+            }
+        }).limit(limit).to_list()
+        
+        if not channel_results:
+            return []
+        
+        # Get cluster information for all channels using raw query to avoid validation errors
+        channel_ids = [str(ch.id) for ch in channel_results]
+        
+        # Use get_motor_collection to bypass Pydantic validation
+        cluster_map = {}
+        try:
+            summaries_collection = ChannelSummary.get_motor_collection()
+            summaries_cursor = summaries_collection.find({
+                "channel_id": {"$in": channel_ids}
+            })
+            
+            async for summary in summaries_cursor:
+                cluster_map[summary["channel_id"]] = summary.get("cluster_id")
+        except Exception as e:
+            logger.warning(f"Could not fetch cluster info: {str(e)}")
+            # Continue without cluster info
+        
+        # Build response
+        results = []
+        for channel in channel_results:
+            channel_id = str(channel.id)
+            results.append(AutocompleteResult(
+                channel_id=channel_id,
+                title=channel.data.channel_info.snippet.title,
+                subscriber_count=channel.data.channel_info.statistics.subscriberCount,
+                cluster_id=cluster_map.get(channel_id)
+            ))
+        
+        logger.info(f"Found {len(results)} autocomplete results for: {query}")
+        return results
+        
+    except Exception as e:
+        logger.error(f"Error in autocomplete_channels: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to search channels"
+        )
 
 
 @router.get("/analyze-by-name/{channel_name}", response_model=ChannelAnalysisResponse)

@@ -357,11 +357,12 @@ async def main():
             raise
         
         active_model_path = get_active_model_path(db)
-        
-        # Ensure the model path is absolute and exists
         if not os.path.isabs(active_model_path):
-            # If relative path, make it relative to BASE_PATH
-            absolute_model_path = os.path.join(BASE_PATH, active_model_path)
+            if active_model_path.startswith("Pipelines/"):
+                relative_path = active_model_path[len("Pipelines/"):]
+                absolute_model_path = os.path.join(BASE_PATH, relative_path)
+            else:
+                absolute_model_path = os.path.join(BASE_PATH, active_model_path)
         else:
             absolute_model_path = active_model_path
             

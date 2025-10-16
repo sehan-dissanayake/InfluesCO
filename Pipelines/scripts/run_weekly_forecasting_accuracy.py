@@ -64,7 +64,7 @@ def main():
         logger.info(f"Calculating accuracy for the period: {start_date.isoformat()} to {end_date.isoformat()}")
 
         pg_cursor.execute("""
-            SELECT DISTINCT channel_id2 FROM channel_metrics
+            SELECT DISTINCT channel_id FROM channel_metrics
             WHERE timestamp >= %s AND timestamp < %s;
         """, (start_date, end_date))
         active_channel_ids = [row[0] for row in pg_cursor.fetchall()]
@@ -97,7 +97,7 @@ def main():
                 sql_query = """
                 SELECT DATE(timestamp), AVG(subscriber_count)::bigint, AVG(view_count)::bigint
                 FROM channel_metrics
-                WHERE channel_id2 = %s AND timestamp >= %s AND timestamp < %s
+                WHERE channel_id = %s AND timestamp >= %s AND timestamp < %s
                 GROUP BY DATE(timestamp) ORDER BY DATE(timestamp);
                 """
                 pg_cursor.execute(sql_query, (channel_id, start_date, end_date))

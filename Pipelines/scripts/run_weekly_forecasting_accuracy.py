@@ -65,7 +65,7 @@ def main():
 
         pg_cursor.execute("""
             SELECT DISTINCT channel_id FROM channel_metrics
-            WHERE timestamp >= %s AND timestamp < %s;
+            WHERE time >= %s AND time < %s;
         """, (start_date, end_date))
         active_channel_ids = [row[0] for row in pg_cursor.fetchall()]
         
@@ -86,19 +86,35 @@ def main():
                     logger.warning(f"Skipping {channel_id}: No prediction document found in MongoDB.")
                     continue
 
-                past_predictions = [
-                    p for p in latest_prediction_doc.get("predictions", [])
-                    if start_date <= datetime.fromisoformat(p["date"].replace("Z", "+00:00")) < end_date
-                ]
+                past_predictions = []
+                for p in latest_prediction_doc.get("predictions", []):
+                    try:
+                        # Handle different date formats from MongoDB
+                        date_str = p["date"]
+                        if date_str.endswith("Z"):
+                            # Format: "2025-10-16T02:08:06.933105Z"
+                            pred_datetime = datetime.fromisoformat(date_str.replace("Z", "+00:00"))
+                        elif "T" in date_str and not date_str.endswith("+00:00"):
+                            # Format: "2025-10-16T02:08:06.933105"
+                            pred_datetime = datetime.fromisoformat(date_str + "+00:00")
+                        else:
+                            # Other ISO formats
+                            pred_datetime = datetime.fromisoformat(date_str)
+                        
+                        if start_date <= pred_datetime < end_date:
+                            past_predictions.append(p)
+                    except (ValueError, KeyError) as e:
+                        logger.warning(f"Could not parse date from prediction: {p.get('date', 'N/A')} - {e}")
+                        continue
                 if not past_predictions:
                     logger.warning(f"Skipping {channel_id}: The latest forecast document has no predictions for the target week.")
                     continue
 
                 sql_query = """
-                SELECT DATE(timestamp), AVG(subscriber_count)::bigint, AVG(view_count)::bigint
+                SELECT DATE(time), AVG(subscriber_count)::bigint, AVG(view_count)::bigint
                 FROM channel_metrics
-                WHERE channel_id = %s AND timestamp >= %s AND timestamp < %s
-                GROUP BY DATE(timestamp) ORDER BY DATE(timestamp);
+                WHERE channel_id = %s AND time >= %s AND time < %s
+                GROUP BY DATE(time) ORDER BY DATE(time);
                 """
                 pg_cursor.execute(sql_query, (channel_id, start_date, end_date))
                 actual_data_rows = pg_cursor.fetchall()
@@ -107,12 +123,26 @@ def main():
                 actual_subs, pred_subs, actual_views, pred_views = [], [], [], []
 
                 for pred in past_predictions:
-                    pred_date = datetime.fromisoformat(pred["date"].replace("Z", "+00:00")).date()
-                    if pred_date in actuals_map:
-                        actual_subs.append(actuals_map[pred_date]["subs"])
-                        pred_subs.append(pred["predicted_subscriber_count"])
-                        actual_views.append(actuals_map[pred_date]["views"])
-                        pred_views.append(pred["predicted_view_count"])
+                    try:
+                        # Handle different date formats from MongoDB
+                        date_str = pred["date"]
+                        if date_str.endswith("Z"):
+                            pred_datetime = datetime.fromisoformat(date_str.replace("Z", "+00:00"))
+                        elif "T" in date_str and not date_str.endswith("+00:00"):
+                            pred_datetime = datetime.fromisoformat(date_str + "+00:00")
+                        else:
+                            pred_datetime = datetime.fromisoformat(date_str)
+                        
+                        pred_date = pred_datetime.date()
+                        
+                        if pred_date in actuals_map:
+                            actual_subs.append(actuals_map[pred_date]["subs"])
+                            pred_subs.append(pred["predicted_subscriber_count"])
+                            actual_views.append(actuals_map[pred_date]["views"])
+                            pred_views.append(pred["predicted_view_count"])
+                    except (ValueError, KeyError) as e:
+                        logger.warning(f"Could not process prediction date {pred.get('date', 'N/A')}: {e}")
+                        continue
                 
                 if not actual_subs:
                     logger.warning(f"Skipping {channel_id}: Could not align any actual data with predictions.")

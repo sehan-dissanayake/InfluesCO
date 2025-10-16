@@ -256,13 +256,13 @@ def recluster_and_update_all_channels(kmeans_model, pg_conn, db: Database, new_c
             logger.info(f"MongoDB bulk upsert complete. Matched: {result.matched_count}, Modified: {result.modified_count}, Upserted: {result.upserted_count}.")
 
         # --- 4. NEW: Perform an efficient bulk upsert in PostgreSQL ---
-        logger.info(f"Performing bulk upsert for {len(channel_ids)} channels in PostgreSQL table 'channel_embedding_v3'...")
+        logger.info(f"Performing bulk upsert for {len(channel_ids)} channels in PostgreSQL table 'channel_embeddings_v3'...")
         data_to_upsert = [
             (channel_id, int(all_cluster_ids[i]))
             for i, channel_id in enumerate(channel_ids)
         ]
         upsert_query = """
-            INSERT INTO channel_embedding_v3 (channel_id, cluster_id)
+            INSERT INTO channel_embeddings_v3 (channel_id, cluster_id)
             VALUES (%s, %s)
             ON CONFLICT (channel_id) DO UPDATE SET
                 cluster_id = EXCLUDED.cluster_id;
@@ -270,7 +270,7 @@ def recluster_and_update_all_channels(kmeans_model, pg_conn, db: Database, new_c
         with pg_conn.cursor() as cur:
             execute_batch(cur, upsert_query, data_to_upsert)
             pg_conn.commit()
-        logger.info("PostgreSQL bulk upsert to 'channel_embedding_v3' complete.")
+        logger.info("PostgreSQL bulk upsert to 'channel_embeddings_v3' complete.")
         
         logger.info("--- Global re-clustering finished successfully ---")
 
@@ -357,11 +357,12 @@ async def main():
             raise
         
         active_model_path = get_active_model_path(db)
-        
-        # Ensure the model path is absolute and exists
         if not os.path.isabs(active_model_path):
-            # If relative path, make it relative to BASE_PATH
-            absolute_model_path = os.path.join(BASE_PATH, active_model_path)
+            if active_model_path.startswith("Pipelines/"):
+                relative_path = active_model_path[len("Pipelines/"):]
+                absolute_model_path = os.path.join(BASE_PATH, relative_path)
+            else:
+                absolute_model_path = os.path.join(BASE_PATH, active_model_path)
         else:
             absolute_model_path = active_model_path
             

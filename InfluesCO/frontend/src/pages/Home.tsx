@@ -3,9 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   Target,
   TrendingUp,
-  ThumbsUp,
   ArrowRight,
-  BarChart,
   Play,
   Zap,
   Users,
@@ -54,14 +52,14 @@ const features = [
 
 const stats = [
   { 
-    value: '1,247', 
+    value: '1,000+', 
     label: 'Sri Lankan Creators', 
     icon: Users,
     trend: '+12%',
     description: 'Active creators analyzed'
   },
   { 
-    value: '94.2%', 
+    value: 'High', 
     label: 'Prediction Accuracy', 
     icon: Award,
     trend: '+2.1%',
@@ -82,7 +80,7 @@ const testimonials = [
     author: "Priya Wickramasinghe",
     position: "Head of Marketing",
     company: "Colombo Fashion Co.",
-    avatar: "/avatars/priya.jpg",
+    avatar: "https://avatar.iran.liara.run/public/67",
     rating: 5,
     verified: true,
     results: "340% higher engagement"
@@ -92,7 +90,7 @@ const testimonials = [
     author: "Kamal Fernando",
     position: "Brand Director",
     company: "TechLanka Solutions",
-    avatar: "/avatars/kamal.jpg",
+    avatar: "https://avatar.iran.liara.run/public/7",
     rating: 5,
     verified: true,
     results: "67% better ROI"
@@ -102,7 +100,7 @@ const testimonials = [
     author: "Anjali Perera",
     position: "Digital Marketing Lead",
     company: "Island Beauty",
-    avatar: "/avatars/anjali.jpg",
+    avatar: "https://avatar.iran.liara.run/public/85",
     rating: 5,
     verified: true,
     results: "89% match accuracy"
@@ -292,20 +290,6 @@ export const Home: React.FC = () => {
             transition={{ duration: 0.8, ease: "easeOut" }}
             viewport={{ once: true }}
           >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.8 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              viewport={{ once: true }}
-            >
-              <Badge 
-                variant="outline" 
-                className="px-6 py-2 text-sm font-medium border-primary/20 bg-primary/5 mb-8"
-              >
-                <Brain className="w-4 h-4 mr-2 text-primary" />
-                Advanced AI Technology
-            </Badge>
-            </motion.div>
             
             <motion.h2 
               className="text-4xl md:text-5xl lg:text-6xl font-black mb-6 tracking-tight"
@@ -437,14 +421,7 @@ export const Home: React.FC = () => {
                 transition={{ duration: 0.8, delay: 0.2 }}
                 viewport={{ once: true }}
               >
-                <Badge 
-                  variant="outline" 
-                  className="px-6 py-2 text-sm font-medium border-blue-500/30 bg-blue-500/10 mb-8 text-blue-400"
-                >
-                  <BarChart className="w-4 h-4 mr-2 text-blue-400" />
-                  Real-Time Analytics
-              </Badge>
-              
+                              
                 <h2 className="text-4xl md:text-5xl font-black mb-6 text-white leading-tight">
                   <span className="block">Predictive</span>
                   <span className="block bg-clip-text text-transparent bg-gradient-to-r from-blue-400 via-purple-400 to-emerald-400">
@@ -453,7 +430,7 @@ export const Home: React.FC = () => {
               </h2>
               
                 <p className="text-lg text-white/80 mb-8 leading-relaxed">
-                  Our advanced AI models analyze 50+ metrics to forecast creator growth with 94.2% accuracy, 
+                  Our advanced AI models analyze metrics to forecast creator growth with High accuracy, 
                   giving you unprecedented insights into the Sri Lankan creator ecosystem.
                 </p>
                 
@@ -463,7 +440,7 @@ export const Home: React.FC = () => {
                     { 
                       icon: TrendingUp, 
                       title: "Subscriber Growth Forecasting", 
-                      desc: "94.2% accuracy rate",
+                      desc: "High accuracy rate",
                       color: "text-green-400"
                     },
                     { 
@@ -534,7 +511,7 @@ export const Home: React.FC = () => {
                   <div className="flex items-center justify-between mb-6">
                     <div>
                       <h3 className="text-lg font-bold text-white">Growth Predictions</h3>
-                      <p className="text-white/60 text-sm">Next 6 months forecast</p>
+                      <p className="text-white/60 text-sm">Next 2 months forecast</p>
                     </div>
                     <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-green-500/20 border border-green-500/30">
                       <div className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
@@ -579,11 +556,11 @@ export const Home: React.FC = () => {
                   {/* Stats Grid */}
                   <div className="grid grid-cols-2 gap-3 mt-6">
                     <div className="bg-slate-700/30 rounded-lg p-3 border border-slate-600/30">
-                      <div className="text-xl font-bold text-white">94.2%</div>
+                      <div className="text-xl font-bold text-white">High</div>
                       <div className="text-xs text-white/60">Accuracy Rate</div>
                     </div>
                     <div className="bg-slate-700/30 rounded-lg p-3 border border-slate-600/30">
-                      <div className="text-xl font-bold text-white">1,247</div>
+                      <div className="text-xl font-bold text-white">1,000+</div>
                       <div className="text-xs text-white/60">Channels Analyzed</div>
                     </div>
                   </div>
@@ -721,42 +698,28 @@ export const Home: React.FC = () => {
         <div className="container mx-auto px-6 max-w-7xl relative z-10">
           {/* Section Header */}
           <motion.div 
-            className="text-center mb-20"
+            className="text-center mb-16"
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
+            transition={{ duration: 0.8, ease: "easeOut" }}
             viewport={{ once: true }}
           >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.8 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              viewport={{ once: true }}
-            >
-              <Badge 
-                variant="outline" 
-                className="px-6 py-2 text-sm font-medium border-primary/20 bg-primary/5 mb-8"
-              >
-              <ThumbsUp className="w-4 h-4 mr-2 text-primary" />
-                Customer Success Stories
-            </Badge>
-            </motion.div>
             
             <motion.h2 
-              className="text-5xl md:text-6xl lg:text-7xl font-black mb-8 tracking-tight"
+              className="text-4xl md:text-5xl lg:text-6xl font-black mb-6 tracking-tight pb-3"
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.3 }}
               viewport={{ once: true }}
             >
-              <span className="block text-foreground">Trusted by</span>
-              <span className="block bg-clip-text text-transparent bg-gradient-to-r from-blue-600 via-purple-600 to-emerald-600">
+              <span className="block text-foreground leading-[1.2]">Trusted by</span>
+              <span className="block bg-clip-text text-transparent bg-gradient-to-r from-blue-600 via-purple-600 to-emerald-600 leading-[1.2] pb-1">
                 Leading Brands
               </span>
             </motion.h2>
             
             <motion.p 
-              className="text-xl md:text-2xl text-muted-foreground max-w-4xl mx-auto leading-relaxed"
+              className="text-lg md:text-xl text-muted-foreground max-w-4xl mx-auto leading-relaxed"
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.4 }}
@@ -923,7 +886,7 @@ export const Home: React.FC = () => {
                   whileTap={{ scale: 0.98 }}
                 >
                   <Link to="/brand/register" className="flex items-center gap-3 relative z-10">
-                    <span>Start Free Trial</span>
+                    <span>Get Started</span>
                     <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform duration-300" />
                   </Link>
                 </MotionButton>
@@ -938,7 +901,7 @@ export const Home: React.FC = () => {
                 >
                   <Link to="/brand/my-plan" className="flex items-center gap-3">
                     <DollarSign className="w-5 h-5" />
-                    <span>View Pro Plan - LKR 2,500/mo</span>
+                    <span>Watch Demo</span>
                   </Link>
                 </MotionButton>
               </motion.div>

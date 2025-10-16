@@ -343,7 +343,7 @@ async def main():
             logger.info(f"Stored embedding for {channel_id} in PostgreSQL.")
 
         logger.info("Running 'dvc pull' to sync models...")
-        subprocess.run(['dvc', '--cd', BASE_PATH, 'pull'], check=True)
+        subprocess.run(['dvc', 'pull'], check=True, cwd=BASE_PATH)
         
         active_model_path = get_active_model_path(db)
         kmeans_model = joblib.load(active_model_path)

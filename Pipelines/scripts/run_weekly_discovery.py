@@ -34,7 +34,7 @@ MONGO_CHANNELS_COLLECTION = os.getenv('MONGO_CHANNELS_COLLECTION')
 MONGO_SUMMARIES_COLLECTION = os.getenv('MONGO_SUMMARIES_COLLECTION')
 POSTGRES_CONNECTION_STRING = os.getenv('POSTGRES_CONNECTION_STRING')
 HF_API_TOKEN = os.getenv('HF_API_TOKEN')
-BASE_PATH = "Pipelines" 
+BASE_PATH = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # Points to Pipelines directory 
 
 
 def scrape_popular_channels() -> Set[str]:
@@ -282,6 +282,11 @@ def recluster_and_update_all_channels(kmeans_model, pg_conn, db: Database, new_c
 async def main():
     logger.info("🚀 Starting Weekly New Channel Discovery Workflow...")
     
+    # Log environment and path information for debugging
+    logger.info(f"Current working directory: {os.getcwd()}")
+    logger.info(f"Script BASE_PATH: {BASE_PATH}")
+    logger.info(f"BASE_PATH exists: {os.path.exists(BASE_PATH)}")
+    
     try:
         mongo_client = MongoClient(MONGO_CONNECTION_STRING)
         db = mongo_client[MONGO_DATABASE_NAME]
@@ -343,10 +348,28 @@ async def main():
             logger.info(f"Stored embedding for {channel_id} in PostgreSQL.")
 
         logger.info("Running 'dvc pull' to sync models...")
-        subprocess.run(['dvc', 'pull'], check=True, cwd=BASE_PATH)
+        try:
+            # Change to the BASE_PATH directory and run dvc pull
+            result = subprocess.run(['dvc', 'pull'], check=True, cwd=BASE_PATH, capture_output=True, text=True)
+            logger.info(f"DVC pull completed successfully: {result.stdout}")
+        except subprocess.CalledProcessError as e:
+            logger.error(f"DVC pull failed: {e.stderr}")
+            raise
         
         active_model_path = get_active_model_path(db)
-        kmeans_model = joblib.load(active_model_path)
+        
+        # Ensure the model path is absolute and exists
+        if not os.path.isabs(active_model_path):
+            # If relative path, make it relative to BASE_PATH
+            absolute_model_path = os.path.join(BASE_PATH, active_model_path)
+        else:
+            absolute_model_path = active_model_path
+            
+        if not os.path.exists(absolute_model_path):
+            raise FileNotFoundError(f"Model file not found at: {absolute_model_path}")
+            
+        logger.info(f"Loading K-means model from: {absolute_model_path}")
+        kmeans_model = joblib.load(absolute_model_path)
         
         recluster_and_update_all_channels(kmeans_model, pg_conn, db, newly_processed_channels_data)
         

@@ -20,6 +20,7 @@ import {
   Info,
   Search,
   X,
+  Mail,
 } from 'lucide-react';
 import { useThemeContext } from '../../contexts/ThemeContext';
 import { Button } from '@/components/ui/button';
@@ -471,6 +472,16 @@ export const ResultsStep: React.FC<ResultsStepProps> = ({
                           >
                             <BarChart3 className="w-4 h-4 mr-2" />
                             Analyze Channel
+                          </Button>
+
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => window.open(`https://youtube.com/channel/${item.channel_id}/about`, '_blank')}
+                            className="border-green-500/50 text-green-600 dark:text-green-400 hover:bg-green-500/10"
+                          >
+                            <Mail className="w-4 h-4 mr-2" />
+                            Contact
                           </Button>
 
                           <Button

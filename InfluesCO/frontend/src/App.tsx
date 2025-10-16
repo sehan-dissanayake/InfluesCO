@@ -13,6 +13,8 @@ import { AdminLogin } from './pages/AdminLogin';
 import { BrandRegister } from './pages/BrandRegister';
 import { BrandDashboard } from './pages/BrandDashboard';
 import { AdminDashboard } from './pages/AdminDashboard';
+import { AdminUsers } from './pages/AdminUsers';
+import { AdminChannels } from './pages/AdminChannels';
 import { Profile } from './pages/Profile';
 import { SearchInfluencer } from './pages/SearchInfluencer';
 import { AnalyzeChannel } from './pages/AnalyzeChannel';
@@ -81,6 +83,22 @@ function AppContent() {
             element={
               <ProtectedRoute allowedRoles={['admin']}>
                 <AdminDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/users"
+            element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <AdminUsers />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/channels"
+            element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <AdminChannels />
               </ProtectedRoute>
             }
           />

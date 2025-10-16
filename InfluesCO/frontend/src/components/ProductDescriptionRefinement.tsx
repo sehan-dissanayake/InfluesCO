@@ -25,7 +25,7 @@ export const ProductDescriptionRefinement: React.FC<ProductDescriptionRefinement
   onAutoSearch,
   onCancel,
 }) => {
-  const { theme: themeMode } = useThemeContext();
+  const { theme: themeMode} = useThemeContext();
   const [step, setStep] = useState(0); // 0: questions, 1: answers
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -34,6 +34,35 @@ export const ProductDescriptionRefinement: React.FC<ProductDescriptionRefinement
   const [otherTexts, setOtherTexts] = useState<Record<string, string>>({});
 
   const steps = ['Generate Questions', 'Provide Answers'];
+
+  // Helper to parse multiple answers (stored as comma-separated string)
+  const getSelectedAnswers = (questionId: string): string[] => {
+    const answer = answers[questionId] || '';
+    return answer ? answer.split('|||').filter(a => a.trim()) : [];
+  };
+
+  // Helper to check if an answer is selected (for multi-select)
+  const isAnswerSelected = (questionId: string, answerText: string): boolean => {
+    const selected = getSelectedAnswers(questionId);
+    return selected.includes(answerText);
+  };
+
+  // Helper to toggle answer selection (for multi-select)
+  const toggleAnswer = (questionId: string, answerText: string) => {
+    const selected = getSelectedAnswers(questionId);
+    let newSelected: string[];
+    
+    if (selected.includes(answerText)) {
+      // Remove answer
+      newSelected = selected.filter(a => a !== answerText);
+    } else {
+      // Add answer
+      newSelected = [...selected, answerText];
+    }
+    
+    // Join with ||| separator (triple pipe to avoid conflicts with answer text)
+    handleAnswerChange(questionId, newSelected.join('|||'));
+  };
 
   const categoryColors = {
     product: '#FF6B6B',
@@ -254,31 +283,66 @@ export const ProductDescriptionRefinement: React.FC<ProductDescriptionRefinement
                       
                       {/* Multiple Choice Options */}
                       <div className="space-y-2">
-                        {question.choices.map((choice) => (
-                          <button
-                            key={choice.id}
-                            type="button"
-                            onClick={() => handleAnswerChange(question.id, choice.text)}
-                            className={`w-full text-left px-4 py-3 rounded-xl border-2 transition-all duration-200 ${
-                              answers[question.id] === choice.text
-                                ? 'border-blue-500 bg-blue-50 dark:bg-blue-950/30 font-medium'
-                                : 'border-gray-200 dark:border-gray-700 hover:border-blue-300 dark:hover:border-blue-700 hover:bg-gray-50 dark:hover:bg-gray-800/50'
-                            }`}
-                          >
-                            <div className="flex items-center gap-3">
-                              <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${
-                                answers[question.id] === choice.text
-                                  ? 'border-blue-500 bg-blue-500'
-                                  : 'border-gray-300 dark:border-gray-600'
-                              }`}>
-                                {answers[question.id] === choice.text && (
-                                  <div className="w-2 h-2 rounded-full bg-white" />
+                        {question.choices.map((choice) => {
+                          const isSelected = question.multipleAnswers 
+                            ? isAnswerSelected(question.id, choice.text)
+                            : answers[question.id] === choice.text;
+                          
+                          return (
+                            <button
+                              key={choice.id}
+                              type="button"
+                              onClick={() => {
+                                if (question.multipleAnswers) {
+                                  toggleAnswer(question.id, choice.text);
+                                } else {
+                                  handleAnswerChange(question.id, choice.text);
+                                }
+                              }}
+                              className={`w-full text-left px-4 py-3 rounded-xl border-2 transition-all duration-200 ${
+                                isSelected
+                                  ? 'border-blue-500 bg-blue-50 dark:bg-blue-950/30 font-medium'
+                                  : 'border-gray-200 dark:border-gray-700 hover:border-blue-300 dark:hover:border-blue-700 hover:bg-gray-50 dark:hover:bg-gray-800/50'
+                              }`}
+                            >
+                              <div className="flex items-center gap-3">
+                                {/* Radio button for single answer, Checkbox for multiple */}
+                                {question.multipleAnswers ? (
+                                  // Checkbox
+                                  <div className={`w-5 h-5 rounded-md border-2 flex items-center justify-center flex-shrink-0 ${
+                                    isSelected
+                                      ? 'border-blue-500 bg-blue-500'
+                                      : 'border-gray-300 dark:border-gray-600'
+                                  }`}>
+                                    {isSelected && (
+                                      <svg
+                                        className="w-3 h-3 text-white"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="3"
+                                      >
+                                        <polyline points="20 6 9 17 4 12" />
+                                      </svg>
+                                    )}
+                                  </div>
+                                ) : (
+                                  // Radio button
+                                  <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${
+                                    isSelected
+                                      ? 'border-blue-500 bg-blue-500'
+                                      : 'border-gray-300 dark:border-gray-600'
+                                  }`}>
+                                    {isSelected && (
+                                      <div className="w-2 h-2 rounded-full bg-white" />
+                                    )}
+                                  </div>
                                 )}
+                                <span className="text-sm">{choice.text}</span>
                               </div>
-                              <span className="text-sm">{choice.text}</span>
-                            </div>
-                          </button>
-                        ))}
+                            </button>
+                          );
+                        })}
                         
                         {/* "Other" option if enabled */}
                         {question.hasOther && (

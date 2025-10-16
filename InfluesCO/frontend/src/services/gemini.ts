@@ -18,11 +18,12 @@ export interface ClarifyingQuestion {
   category: 'product' | 'features' | 'benefits' | 'audience' | 'differentiators' | 'context';
   choices: AnswerChoice[];
   hasOther: boolean;
+  multipleAnswers: boolean; // true = checkbox (select multiple), false = radio (select one)
 }
 
 export interface QuestionResponse {
   questionId: string;
-  answer: string;
+  answer: string; // For multiple answers, this will be comma-separated
 }
 
 export class GeminiService {
@@ -57,15 +58,18 @@ Each question must include:
 3. Whether an "Other" option should be included (for questions where user might have unique answers)
 
 Question types to generate:
-- Yes/No questions (2 choices)
-- Category selection (3-5 choices)
-- Multiple relevant options (2-6 choices)
+- Yes/No questions (2 choices, single answer)
+- Category selection (3-5 choices, single answer)
+- Multiple relevant options (2-6 choices, can be single or multiple answers depending on question)
 
 Guidelines for generating choices:
 - Make choices specific and relevant to the question
 - Include realistic, common answers
 - For some questions, add "hasOther": true to allow custom input
 - Decide intelligently which questions need "Other" option (e.g., target audience might need it, but yes/no questions don't)
+- Decide intelligently which questions allow multiple answers with "multipleAnswers": true
+  * Use "multipleAnswers": true for questions where selecting multiple options makes sense (e.g., "What features does your product have?", "What benefits does it provide?", "Who is your target audience?" when multiple demographics apply)
+  * Use "multipleAnswers": false for questions where only one answer makes sense (e.g., "What is the primary category?", "What is the price range?", yes/no questions)
 
 Strict output requirements:
 - Return ONLY a valid JSON array
@@ -84,7 +88,8 @@ Required JSON structure for each question:
     {"id": "c3", "text": "Technology & Electronics"},
     {"id": "c4", "text": "Fashion & Accessories"}
   ],
-  "hasOther": true
+  "hasOther": true,
+  "multipleAnswers": false
 }
 
 Example output structure:
@@ -100,7 +105,8 @@ Example output structure:
       {"id": "c4", "text": "Fashion & Accessories"},
       {"id": "c5", "text": "Health & Wellness"}
     ],
-    "hasOther": true
+    "hasOther": true,
+    "multipleAnswers": false
   },
   {
     "id": "q2",
@@ -112,21 +118,26 @@ Example output structure:
       {"id": "c3", "text": "Premium (Rs. 5,000 - 15,000)"},
       {"id": "c4", "text": "Luxury (Above Rs. 15,000)"}
     ],
-    "hasOther": false
+    "hasOther": false,
+    "multipleAnswers": false
   },
   {
     "id": "q3",
-    "question": "Is this product suitable for daily use?",
-    "category": "features",
+    "question": "What key benefits does this product provide? (Select all that apply)",
+    "category": "benefits",
     "choices": [
-      {"id": "c1", "text": "Yes, designed for daily use"},
-      {"id": "c2", "text": "No, occasional use only"}
+      {"id": "c1", "text": "Improves skin texture"},
+      {"id": "c2", "text": "Reduces wrinkles"},
+      {"id": "c3", "text": "Brightens complexion"},
+      {"id": "c4", "text": "Hydrates deeply"},
+      {"id": "c5", "text": "Protects from sun damage"}
     ],
-    "hasOther": false
+    "hasOther": true,
+    "multipleAnswers": true
   },
   {
     "id": "q4",
-    "question": "Who is your target audience?",
+    "question": "Who is your target audience? (Select all that apply)",
     "category": "audience",
     "choices": [
       {"id": "c1", "text": "Young adults (18-25 years)"},
@@ -134,7 +145,8 @@ Example output structure:
       {"id": "c3", "text": "Parents and families"},
       {"id": "c4", "text": "Seniors (50+ years)"}
     ],
-    "hasOther": true
+    "hasOther": true,
+    "multipleAnswers": true
   }
 ]
 
@@ -143,6 +155,9 @@ IMPORTANT:
 - Vary the number of choices per question (2-6 choices)
 - Use "hasOther": true for questions where custom answers make sense
 - Use "hasOther": false for binary or fixed-category questions
+- Use "multipleAnswers": true for questions where multiple selections make sense
+- Use "multipleAnswers": false for questions where only one answer should be selected
+- For multiple-answer questions, consider adding "(Select all that apply)" to the question text
 - Respond with ONLY the JSON array, nothing else.`;
 
     const userPrompt = `Raw product description: ${rawInput}
@@ -203,6 +218,7 @@ Generate 3-5 clarifying questions with multiple-choice answers as a JSON array. 
         category: q.category || 'product',
         choices: q.choices || [],
         hasOther: q.hasOther !== undefined ? q.hasOther : false,
+        multipleAnswers: q.multipleAnswers !== undefined ? q.multipleAnswers : false,
       }));
 
       // Validate that all questions have at least one choice

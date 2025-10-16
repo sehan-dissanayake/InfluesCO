@@ -50,6 +50,50 @@ export const QuestionsStep: React.FC<QuestionsStepProps> = ({
     console.log('QuestionsStep - currentQuestion:', questions[currentQuestionIndex]);
   }, [questions, currentQuestionIndex]);
 
+  // Helper to parse multiple answers (stored as comma-separated string)
+  const getSelectedAnswers = (questionId: string): string[] => {
+    const answer = answers[questionId] || '';
+    return answer ? answer.split('|||').filter(a => a.trim()) : [];
+  };
+
+  // Helper to check if an answer is selected (for multi-select)
+  const isAnswerSelected = (questionId: string, answerText: string): boolean => {
+    const selected = getSelectedAnswers(questionId);
+    return selected.includes(answerText);
+  };
+
+  // Helper to check if "Other" option is selected (checks for __OTHER__ marker or custom text not in choices)
+  const isOtherSelected = (question: ClarifyingQuestion): boolean => {
+    if (question.multipleAnswers) {
+      const selected = getSelectedAnswers(question.id);
+      // Check if __OTHER__ is in the array OR if any answer doesn't match the predefined choices
+      return selected.some(answer => 
+        answer === '__OTHER__' || !question.choices.find(c => c.text === answer)
+      );
+    } else {
+      const answer = answers[question.id];
+      // For single-select, check if it's __OTHER__ or custom text
+      return answer === '__OTHER__' || (!!answer && !question.choices.find(c => c.text === answer));
+    }
+  };
+
+  // Helper to toggle answer selection (for multi-select)
+  const toggleAnswer = (questionId: string, answerText: string) => {
+    const selected = getSelectedAnswers(questionId);
+    let newSelected: string[];
+    
+    if (selected.includes(answerText)) {
+      // Remove answer
+      newSelected = selected.filter(a => a !== answerText);
+    } else {
+      // Add answer
+      newSelected = [...selected, answerText];
+    }
+    
+    // Join with ||| separator (triple pipe to avoid conflicts with answer text)
+    onAnswerChange(questionId, newSelected.join('|||'));
+  };
+
   const categoryColors = {
     product: { bg: 'from-red-500/20 to-pink-500/20', text: 'text-red-500', border: 'border-red-500/30', badge: 'bg-red-500' },
     features: { bg: 'from-cyan-500/20 to-teal-500/20', text: 'text-cyan-500', border: 'border-cyan-500/30', badge: 'bg-cyan-500' },
@@ -183,68 +227,33 @@ export const QuestionsStep: React.FC<QuestionsStepProps> = ({
                       </h3>
                       <p className="text-base text-muted-foreground flex items-center gap-2">
                         <Lightbulb className="w-4 h-4" />
-                        Select the best answer that matches your product
+                        {currentQuestion.multipleAnswers 
+                          ? 'Select all that apply' 
+                          : 'Select the best answer that matches your product'}
                       </p>
                     </div>
                   </div>
 
                   {/* Multiple Choice Options */}
                   <div className="space-y-3">
-                    {currentQuestion.choices && Array.isArray(currentQuestion.choices) && currentQuestion.choices.map((choice) => (
-                      <motion.button
-                        key={choice.id}
-                        type="button"
-                        onClick={() => onAnswerChange(currentQuestion.id, choice.text)}
-                        className={`w-full text-left px-5 py-4 rounded-xl border-2 transition-all duration-200 ${
-                          currentAnswer === choice.text
-                            ? 'border-blue-500 bg-blue-50 dark:bg-blue-950/30 shadow-md scale-[1.02]'
-                            : 'border-gray-200 dark:border-gray-700 hover:border-blue-300 dark:hover:border-blue-700 hover:bg-gray-50 dark:hover:bg-gray-800/50 hover:scale-[1.01]'
-                        }`}
-                        whileHover={{ y: -2 }}
-                        whileTap={{ scale: 0.98 }}
-                      >
-                        <div className="flex items-center gap-4">
-                          <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-all ${
-                            currentAnswer === choice.text
-                              ? 'border-blue-500 bg-blue-500 shadow-lg'
-                              : 'border-gray-300 dark:border-gray-600'
-                          }`}>
-                            {currentAnswer === choice.text && (
-                              <motion.div 
-                                className="w-3 h-3 rounded-full bg-white"
-                                initial={{ scale: 0 }}
-                                animate={{ scale: 1 }}
-                                transition={{ type: "spring", stiffness: 500 }}
-                              />
-                            )}
-                          </div>
-                          <span className={`text-base ${
-                            currentAnswer === choice.text 
-                              ? 'font-semibold text-foreground' 
-                              : 'text-foreground/80'
-                          }`}>
-                            {choice.text}
-                          </span>
-                        </div>
-                      </motion.button>
-                    ))}
-                    
-                    {/* "Other" option if enabled */}
-                    {currentQuestion.hasOther && (
-                      <div>
+                    {currentQuestion.choices && Array.isArray(currentQuestion.choices) && currentQuestion.choices.map((choice) => {
+                      const isSelected = currentQuestion.multipleAnswers 
+                        ? isAnswerSelected(currentQuestion.id, choice.text)
+                        : currentAnswer === choice.text;
+                      
+                      return (
                         <motion.button
+                          key={choice.id}
                           type="button"
                           onClick={() => {
-                            const otherValue = otherTexts[currentQuestion.id] || '';
-                            if (otherValue.trim()) {
-                              onAnswerChange(currentQuestion.id, otherValue);
+                            if (currentQuestion.multipleAnswers) {
+                              toggleAnswer(currentQuestion.id, choice.text);
                             } else {
-                              // Just select "Other" to show the input
-                              onAnswerChange(currentQuestion.id, '__OTHER__');
+                              onAnswerChange(currentQuestion.id, choice.text);
                             }
                           }}
                           className={`w-full text-left px-5 py-4 rounded-xl border-2 transition-all duration-200 ${
-                            currentAnswer && !currentQuestion.choices.find(c => c.text === currentAnswer)
+                            isSelected
                               ? 'border-blue-500 bg-blue-50 dark:bg-blue-950/30 shadow-md scale-[1.02]'
                               : 'border-gray-200 dark:border-gray-700 hover:border-blue-300 dark:hover:border-blue-700 hover:bg-gray-50 dark:hover:bg-gray-800/50 hover:scale-[1.01]'
                           }`}
@@ -252,22 +261,123 @@ export const QuestionsStep: React.FC<QuestionsStepProps> = ({
                           whileTap={{ scale: 0.98 }}
                         >
                           <div className="flex items-center gap-4">
-                            <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-all ${
-                              currentAnswer && !currentQuestion.choices.find(c => c.text === currentAnswer)
-                                ? 'border-blue-500 bg-blue-500 shadow-lg'
-                                : 'border-gray-300 dark:border-gray-600'
-                            }`}>
-                              {currentAnswer && !currentQuestion.choices.find(c => c.text === currentAnswer) && (
-                                <motion.div 
-                                  className="w-3 h-3 rounded-full bg-white"
-                                  initial={{ scale: 0 }}
-                                  animate={{ scale: 1 }}
-                                  transition={{ type: "spring", stiffness: 500 }}
-                                />
-                              )}
-                            </div>
+                            {/* Radio button for single answer, Checkbox for multiple */}
+                            {currentQuestion.multipleAnswers ? (
+                              // Checkbox
+                              <div className={`w-6 h-6 rounded-md border-2 flex items-center justify-center flex-shrink-0 transition-all ${
+                                isSelected
+                                  ? 'border-blue-500 bg-blue-500 shadow-lg'
+                                  : 'border-gray-300 dark:border-gray-600'
+                              }`}>
+                                {isSelected && (
+                                  <motion.svg
+                                    className="w-4 h-4 text-white"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="3"
+                                    initial={{ scale: 0, rotate: -180 }}
+                                    animate={{ scale: 1, rotate: 0 }}
+                                    transition={{ type: "spring", stiffness: 500 }}
+                                  >
+                                    <polyline points="20 6 9 17 4 12" />
+                                  </motion.svg>
+                                )}
+                              </div>
+                            ) : (
+                              // Radio button
+                              <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-all ${
+                                isSelected
+                                  ? 'border-blue-500 bg-blue-500 shadow-lg'
+                                  : 'border-gray-300 dark:border-gray-600'
+                              }`}>
+                                {isSelected && (
+                                  <motion.div 
+                                    className="w-3 h-3 rounded-full bg-white"
+                                    initial={{ scale: 0 }}
+                                    animate={{ scale: 1 }}
+                                    transition={{ type: "spring", stiffness: 500 }}
+                                  />
+                                )}
+                              </div>
+                            )}
                             <span className={`text-base ${
-                              currentAnswer && !currentQuestion.choices.find(c => c.text === currentAnswer)
+                              isSelected 
+                                ? 'font-semibold text-foreground' 
+                                : 'text-foreground/80'
+                            }`}>
+                              {choice.text}
+                            </span>
+                          </div>
+                        </motion.button>
+                      );
+                    })}
+                    
+                    {/* "Other" option if enabled */}
+                    {currentQuestion.hasOther && (
+                      <div>
+                        <motion.button
+                          type="button"
+                          onClick={() => {
+                            if (currentQuestion.multipleAnswers) {
+                              // For multiple answers, toggle the __OTHER__ marker
+                              toggleAnswer(currentQuestion.id, '__OTHER__');
+                            } else {
+                              // For single answer, just select __OTHER__
+                              onAnswerChange(currentQuestion.id, '__OTHER__');
+                            }
+                          }}
+                          className={`w-full text-left px-5 py-4 rounded-xl border-2 transition-all duration-200 ${
+                            isOtherSelected(currentQuestion)
+                              ? 'border-blue-500 bg-blue-50 dark:bg-blue-950/30 shadow-md scale-[1.02]'
+                              : 'border-gray-200 dark:border-gray-700 hover:border-blue-300 dark:hover:border-blue-700 hover:bg-gray-50 dark:hover:bg-gray-800/50 hover:scale-[1.01]'
+                          }`}
+                          whileHover={{ y: -2 }}
+                          whileTap={{ scale: 0.98 }}
+                        >
+                          <div className="flex items-center gap-4">
+                            {/* Radio button for single answer, Checkbox for multiple */}
+                            {currentQuestion.multipleAnswers ? (
+                              // Checkbox
+                              <div className={`w-6 h-6 rounded-md border-2 flex items-center justify-center flex-shrink-0 transition-all ${
+                                isOtherSelected(currentQuestion)
+                                  ? 'border-blue-500 bg-blue-500 shadow-lg'
+                                  : 'border-gray-300 dark:border-gray-600'
+                              }`}>
+                                {isOtherSelected(currentQuestion) && (
+                                  <motion.svg
+                                    className="w-4 h-4 text-white"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="3"
+                                    initial={{ scale: 0, rotate: -180 }}
+                                    animate={{ scale: 1, rotate: 0 }}
+                                    transition={{ type: "spring", stiffness: 500 }}
+                                  >
+                                    <polyline points="20 6 9 17 4 12" />
+                                  </motion.svg>
+                                )}
+                              </div>
+                            ) : (
+                              // Radio button
+                              <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-all ${
+                                isOtherSelected(currentQuestion)
+                                  ? 'border-blue-500 bg-blue-500 shadow-lg'
+                                  : 'border-gray-300 dark:border-gray-600'
+                              }`}>
+                                {isOtherSelected(currentQuestion) && (
+                                  <motion.div 
+                                    className="w-3 h-3 rounded-full bg-white"
+                                    initial={{ scale: 0 }}
+                                    animate={{ scale: 1 }}
+                                    transition={{ type: "spring", stiffness: 500 }}
+                                  />
+                                )}
+                              </div>
+                            )}
+                            <span className={`text-base ${
+                              isOtherSelected(currentQuestion)
                                 ? 'font-semibold text-foreground' 
                                 : 'text-foreground/80'
                             }`}>
@@ -277,7 +387,7 @@ export const QuestionsStep: React.FC<QuestionsStepProps> = ({
                         </motion.button>
                         
                         {/* Show text input when "Other" is selected */}
-                        {currentAnswer && !currentQuestion.choices.find(c => c.text === currentAnswer) && (
+                        {isOtherSelected(currentQuestion) && (
                           <motion.div 
                             className="mt-3 ml-10"
                             initial={{ opacity: 0, height: 0 }}
@@ -294,8 +404,35 @@ export const QuestionsStep: React.FC<QuestionsStepProps> = ({
                                   ...prev,
                                   [currentQuestion.id]: e.target.value,
                                 }));
-                                if (e.target.value.trim()) {
-                                  onAnswerChange(currentQuestion.id, e.target.value);
+                                
+                                // Update the answer with the actual text
+                                if (currentQuestion.multipleAnswers) {
+                                  // For multi-select, find and replace the "Other" answer
+                                  const selected = getSelectedAnswers(currentQuestion.id);
+                                  
+                                  // Find the "Other" answer - it's either __OTHER__ or a custom text not in choices
+                                  const otherIndex = selected.findIndex(answer => 
+                                    answer === '__OTHER__' || !currentQuestion.choices.find(c => c.text === answer)
+                                  );
+                                  
+                                  if (otherIndex !== -1) {
+                                    if (e.target.value.trim()) {
+                                      // Replace with the actual text
+                                      selected[otherIndex] = e.target.value.trim();
+                                    } else {
+                                      // If empty, use __OTHER__ marker so checkbox stays checked
+                                      selected[otherIndex] = '__OTHER__';
+                                    }
+                                    onAnswerChange(currentQuestion.id, selected.join('|||'));
+                                  }
+                                } else {
+                                  // For single-select, just replace with the text
+                                  if (e.target.value.trim()) {
+                                    onAnswerChange(currentQuestion.id, e.target.value.trim());
+                                  } else {
+                                    // Keep __OTHER__ marker if empty
+                                    onAnswerChange(currentQuestion.id, '__OTHER__');
+                                  }
                                 }
                               }}
                               autoFocus

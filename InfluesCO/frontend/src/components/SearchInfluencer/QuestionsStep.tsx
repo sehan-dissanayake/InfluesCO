@@ -6,7 +6,6 @@ import {
   Sparkles, 
   Loader2, 
   CheckCircle2,
-  Circle,
   RotateCcw,
   Lightbulb,
   Zap,
@@ -18,7 +17,6 @@ import { useThemeContext } from '../../contexts/ThemeContext';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Textarea } from '@/components/ui/textarea';
 import type { ClarifyingQuestion } from '../../services/gemini';
 
 interface QuestionsStepProps {
@@ -43,6 +41,14 @@ export const QuestionsStep: React.FC<QuestionsStepProps> = ({
   onResetSearch,
 }) => {
   const { theme: themeMode } = useThemeContext();
+  const [otherTexts, setOtherTexts] = React.useState<Record<string, string>>({});
+
+  // Debug logging
+  React.useEffect(() => {
+    console.log('QuestionsStep - questions:', questions);
+    console.log('QuestionsStep - currentQuestionIndex:', currentQuestionIndex);
+    console.log('QuestionsStep - currentQuestion:', questions[currentQuestionIndex]);
+  }, [questions, currentQuestionIndex]);
 
   const categoryColors = {
     product: { bg: 'from-red-500/20 to-pink-500/20', text: 'text-red-500', border: 'border-red-500/30', badge: 'bg-red-500' },
@@ -50,6 +56,7 @@ export const QuestionsStep: React.FC<QuestionsStepProps> = ({
     benefits: { bg: 'from-blue-500/20 to-indigo-500/20', text: 'text-blue-500', border: 'border-blue-500/30', badge: 'bg-blue-500' },
     audience: { bg: 'from-green-500/20 to-emerald-500/20', text: 'text-green-500', border: 'border-green-500/30', badge: 'bg-green-500' },
     differentiators: { bg: 'from-yellow-500/20 to-orange-500/20', text: 'text-yellow-500', border: 'border-yellow-500/30', badge: 'bg-yellow-500' },
+    context: { bg: 'from-purple-500/20 to-violet-500/20', text: 'text-purple-500', border: 'border-purple-500/30', badge: 'bg-purple-500' },
   };
 
   const categoryIcons = {
@@ -58,12 +65,34 @@ export const QuestionsStep: React.FC<QuestionsStepProps> = ({
     benefits: Sparkles,
     audience: Users,
     differentiators: Target,
+    context: Lightbulb,
   };
 
   const currentQuestion = questions[currentQuestionIndex];
   const currentAnswer = answers[currentQuestion?.id] || '';
   const isAnswered = currentAnswer.trim().length > 0;
-  const currentColors = categoryColors[currentQuestion?.category] || categoryColors.product;
+  const currentColors = categoryColors[currentQuestion?.category as keyof typeof categoryColors] || categoryColors.product;
+  const CategoryIcon = currentQuestion ? (categoryIcons[currentQuestion.category as keyof typeof categoryIcons] || Package) : Package;
+
+  // Guard: if no current question, don't render
+  if (!currentQuestion) {
+    return (
+      <div className="text-center p-8">
+        <p className="text-muted-foreground">No question available at index {currentQuestionIndex}</p>
+      </div>
+    );
+  }
+
+  // Guard: if no choices available
+  if (!currentQuestion.choices || !Array.isArray(currentQuestion.choices) || currentQuestion.choices.length === 0) {
+    return (
+      <div className="text-center p-8">
+        <p className="text-red-500">Error: Question has no choices available</p>
+        <p className="text-sm text-muted-foreground mt-2">Question: {currentQuestion.question}</p>
+        <Button onClick={onResetSearch} className="mt-4">Start Over</Button>
+      </div>
+    );
+  }
 
   return (
     <>
@@ -135,14 +164,14 @@ export const QuestionsStep: React.FC<QuestionsStepProps> = ({
                       animate={{ rotate: 0, scale: 1 }}
                       transition={{ type: "spring", stiffness: 200 }}
                     >
-                      {React.createElement(categoryIcons[currentQuestion?.category], { className: `w-10 h-10 ${currentColors.text}` })}
+                      <CategoryIcon className={`w-10 h-10 ${currentColors.text}`} />
                     </motion.div>
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-3">
                         <Badge 
                           className={`text-xs font-semibold ${currentColors.badge} text-white`}
                         >
-                          {currentQuestion?.category}
+                          {currentQuestion.category}
                         </Badge>
                         <Badge variant="outline" className="text-sm">
                           <Zap className="w-3 h-3 mr-1" />
@@ -150,57 +179,146 @@ export const QuestionsStep: React.FC<QuestionsStepProps> = ({
                         </Badge>
                       </div>
                       <h3 className="text-2xl md:text-3xl font-bold mb-3 text-foreground leading-tight">
-                        {currentQuestion?.question}
+                        {currentQuestion.question}
                       </h3>
                       <p className="text-base text-muted-foreground flex items-center gap-2">
                         <Lightbulb className="w-4 h-4" />
-                        Be specific to get better recommendations
+                        Select the best answer that matches your product
                       </p>
                     </div>
                   </div>
 
-                  {/* Answer Textarea */}
-                  <div className="relative">
-                    <Textarea
-                      className="w-full min-h-[180px] p-5 rounded-xl border-2 bg-background/50 text-foreground resize-none transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50 text-base leading-relaxed"
-                      placeholder="Type your answer here... The more detail you provide, the better matches we can find."
-                      value={currentAnswer}
-                      onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => onAnswerChange(currentQuestion?.id, e.target.value)}
-                      autoFocus
-                    />
-
-                    {/* Character count */}
-                    <div className="absolute bottom-4 right-4 opacity-50 hover:opacity-100 transition-opacity">
-                      <Badge variant="secondary" className="text-sm font-mono">
-                        {currentAnswer.length} chars
-                      </Badge>
-                    </div>
+                  {/* Multiple Choice Options */}
+                  <div className="space-y-3">
+                    {currentQuestion.choices && Array.isArray(currentQuestion.choices) && currentQuestion.choices.map((choice) => (
+                      <motion.button
+                        key={choice.id}
+                        type="button"
+                        onClick={() => onAnswerChange(currentQuestion.id, choice.text)}
+                        className={`w-full text-left px-5 py-4 rounded-xl border-2 transition-all duration-200 ${
+                          currentAnswer === choice.text
+                            ? 'border-blue-500 bg-blue-50 dark:bg-blue-950/30 shadow-md scale-[1.02]'
+                            : 'border-gray-200 dark:border-gray-700 hover:border-blue-300 dark:hover:border-blue-700 hover:bg-gray-50 dark:hover:bg-gray-800/50 hover:scale-[1.01]'
+                        }`}
+                        whileHover={{ y: -2 }}
+                        whileTap={{ scale: 0.98 }}
+                      >
+                        <div className="flex items-center gap-4">
+                          <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-all ${
+                            currentAnswer === choice.text
+                              ? 'border-blue-500 bg-blue-500 shadow-lg'
+                              : 'border-gray-300 dark:border-gray-600'
+                          }`}>
+                            {currentAnswer === choice.text && (
+                              <motion.div 
+                                className="w-3 h-3 rounded-full bg-white"
+                                initial={{ scale: 0 }}
+                                animate={{ scale: 1 }}
+                                transition={{ type: "spring", stiffness: 500 }}
+                              />
+                            )}
+                          </div>
+                          <span className={`text-base ${
+                            currentAnswer === choice.text 
+                              ? 'font-semibold text-foreground' 
+                              : 'text-foreground/80'
+                          }`}>
+                            {choice.text}
+                          </span>
+                        </div>
+                      </motion.button>
+                    ))}
+                    
+                    {/* "Other" option if enabled */}
+                    {currentQuestion.hasOther && (
+                      <div>
+                        <motion.button
+                          type="button"
+                          onClick={() => {
+                            const otherValue = otherTexts[currentQuestion.id] || '';
+                            if (otherValue.trim()) {
+                              onAnswerChange(currentQuestion.id, otherValue);
+                            } else {
+                              // Just select "Other" to show the input
+                              onAnswerChange(currentQuestion.id, '__OTHER__');
+                            }
+                          }}
+                          className={`w-full text-left px-5 py-4 rounded-xl border-2 transition-all duration-200 ${
+                            currentAnswer && !currentQuestion.choices.find(c => c.text === currentAnswer)
+                              ? 'border-blue-500 bg-blue-50 dark:bg-blue-950/30 shadow-md scale-[1.02]'
+                              : 'border-gray-200 dark:border-gray-700 hover:border-blue-300 dark:hover:border-blue-700 hover:bg-gray-50 dark:hover:bg-gray-800/50 hover:scale-[1.01]'
+                          }`}
+                          whileHover={{ y: -2 }}
+                          whileTap={{ scale: 0.98 }}
+                        >
+                          <div className="flex items-center gap-4">
+                            <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-all ${
+                              currentAnswer && !currentQuestion.choices.find(c => c.text === currentAnswer)
+                                ? 'border-blue-500 bg-blue-500 shadow-lg'
+                                : 'border-gray-300 dark:border-gray-600'
+                            }`}>
+                              {currentAnswer && !currentQuestion.choices.find(c => c.text === currentAnswer) && (
+                                <motion.div 
+                                  className="w-3 h-3 rounded-full bg-white"
+                                  initial={{ scale: 0 }}
+                                  animate={{ scale: 1 }}
+                                  transition={{ type: "spring", stiffness: 500 }}
+                                />
+                              )}
+                            </div>
+                            <span className={`text-base ${
+                              currentAnswer && !currentQuestion.choices.find(c => c.text === currentAnswer)
+                                ? 'font-semibold text-foreground' 
+                                : 'text-foreground/80'
+                            }`}>
+                              Other (please specify)
+                            </span>
+                          </div>
+                        </motion.button>
+                        
+                        {/* Show text input when "Other" is selected */}
+                        {currentAnswer && !currentQuestion.choices.find(c => c.text === currentAnswer) && (
+                          <motion.div 
+                            className="mt-3 ml-10"
+                            initial={{ opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: 'auto' }}
+                            transition={{ duration: 0.3 }}
+                          >
+                            <input
+                              type="text"
+                              className="w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-background text-foreground"
+                              placeholder="Please specify your answer..."
+                              value={otherTexts[currentQuestion.id] || ''}
+                              onChange={(e) => {
+                                setOtherTexts(prev => ({
+                                  ...prev,
+                                  [currentQuestion.id]: e.target.value,
+                                }));
+                                if (e.target.value.trim()) {
+                                  onAnswerChange(currentQuestion.id, e.target.value);
+                                }
+                              }}
+                              autoFocus
+                            />
+                          </motion.div>
+                        )}
+                      </div>
+                    )}
                   </div>
 
                   {/* Answer validation */}
                   <AnimatePresence>
-                    {currentAnswer.length > 0 && (
+                    {isAnswered && (
                       <motion.div
                         initial={{ opacity: 0, y: -10 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -10 }}
-                        className="mt-3 flex items-center gap-2"
+                        className="mt-4 flex items-center gap-2 p-3 rounded-lg bg-green-50 dark:bg-green-950/20 border border-green-200 dark:border-green-800"
                       >
-                        {isAnswered ? (
-                          <>
-                            <CheckCircle2 className="w-4 h-4 text-green-500" />
-                            <span className="text-base text-green-600 dark:text-green-400 font-medium">
-                              Great! Ready for next question
-                            </span>
-                          </>
-                        ) : (
-                          <>
-                            <Circle className="w-4 h-4 text-muted-foreground" />
-                            <span className="text-sm text-muted-foreground">
-                              Add more details for better results
-                            </span>
-                          </>
-                        )}
+                        <CheckCircle2 className="w-5 h-5 text-green-500" />
+                        <span className="text-base text-green-600 dark:text-green-400 font-medium">
+                          Great choice! Ready to continue
+                        </span>
                       </motion.div>
                     )}
                   </AnimatePresence>

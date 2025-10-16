@@ -31,6 +31,7 @@ export const ProductDescriptionRefinement: React.FC<ProductDescriptionRefinement
   const [error, setError] = useState<string | null>(null);
   const [questions, setQuestions] = useState<ClarifyingQuestion[]>([]);
   const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [otherTexts, setOtherTexts] = useState<Record<string, string>>({});
 
   const steps = ['Generate Questions', 'Provide Answers'];
 
@@ -40,6 +41,7 @@ export const ProductDescriptionRefinement: React.FC<ProductDescriptionRefinement
     benefits: '#45B7D1',
     audience: '#96CEB4',
     differentiators: '#FECA57',
+    context: '#A78BFA',
   };
 
   const categoryIcons = {
@@ -48,6 +50,7 @@ export const ProductDescriptionRefinement: React.FC<ProductDescriptionRefinement
     benefits: '✨',
     audience: '👥',
     differentiators: '🎯',
+    context: '💡',
   };
 
   React.useEffect(() => {
@@ -74,18 +77,8 @@ export const ProductDescriptionRefinement: React.FC<ProductDescriptionRefinement
       console.log('Calling GeminiService.generateClarifyingQuestions...');
       const generatedQuestions = await GeminiService.generateClarifyingQuestions(initialDescription);
       
-      // Always add target audience question as mandatory
-      const targetAudienceQuestion: ClarifyingQuestion = {
-        id: 'target_audience',
-        question: 'Who is your target audience? (Please describe their age group, demographics, lifestyle, interests, and any other relevant characteristics)',
-        category: 'audience'
-      };
-      
-      // Combine AI-generated questions with mandatory target audience question
-      const allQuestions = [targetAudienceQuestion, ...generatedQuestions];
-      
-      console.log('Questions generated successfully:', allQuestions);
-      setQuestions(allQuestions);
+      console.log('Questions generated successfully:', generatedQuestions);
+      setQuestions(generatedQuestions);
       setStep(1);
     } catch (err: any) {
       console.error('Error in generateQuestions:', err);
@@ -110,13 +103,6 @@ export const ProductDescriptionRefinement: React.FC<ProductDescriptionRefinement
         answer: answers[q.id],
       }));
 
-    // Check if target audience question is answered
-    const targetAudienceAnswer = answers['target_audience'];
-    if (!targetAudienceAnswer?.trim()) {
-      setError('Please provide information about your target audience before proceeding.');
-      return;
-    }
-
     if (questionResponses.length === 0) {
       setError('Please provide at least one answer before proceeding.');
       return;
@@ -128,7 +114,8 @@ export const ProductDescriptionRefinement: React.FC<ProductDescriptionRefinement
     try {
       const description = await GeminiService.generateRefinedDescription(
         initialDescription, 
-        questionResponses
+        questionResponses,
+        questions
       );
       
       // Automatically send to backend for search instead of showing to user
@@ -264,13 +251,93 @@ export const ProductDescriptionRefinement: React.FC<ProductDescriptionRefinement
                       <p className="text-base mb-4">
                         {question.question}
                       </p>
-                      <textarea
-                        className="w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
-                        rows={2}
-                        placeholder="Your answer..."
-                        value={answers[question.id] || ''}
-                        onChange={(e) => handleAnswerChange(question.id, e.target.value)}
-                      />
+                      
+                      {/* Multiple Choice Options */}
+                      <div className="space-y-2">
+                        {question.choices.map((choice) => (
+                          <button
+                            key={choice.id}
+                            type="button"
+                            onClick={() => handleAnswerChange(question.id, choice.text)}
+                            className={`w-full text-left px-4 py-3 rounded-xl border-2 transition-all duration-200 ${
+                              answers[question.id] === choice.text
+                                ? 'border-blue-500 bg-blue-50 dark:bg-blue-950/30 font-medium'
+                                : 'border-gray-200 dark:border-gray-700 hover:border-blue-300 dark:hover:border-blue-700 hover:bg-gray-50 dark:hover:bg-gray-800/50'
+                            }`}
+                          >
+                            <div className="flex items-center gap-3">
+                              <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${
+                                answers[question.id] === choice.text
+                                  ? 'border-blue-500 bg-blue-500'
+                                  : 'border-gray-300 dark:border-gray-600'
+                              }`}>
+                                {answers[question.id] === choice.text && (
+                                  <div className="w-2 h-2 rounded-full bg-white" />
+                                )}
+                              </div>
+                              <span className="text-sm">{choice.text}</span>
+                            </div>
+                          </button>
+                        ))}
+                        
+                        {/* "Other" option if enabled */}
+                        {question.hasOther && (
+                          <div className="mt-3">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const otherValue = otherTexts[question.id] || '';
+                                if (otherValue.trim()) {
+                                  handleAnswerChange(question.id, otherValue);
+                                } else {
+                                  // Just select "Other" to show the input
+                                  handleAnswerChange(question.id, '__OTHER__');
+                                }
+                              }}
+                              className={`w-full text-left px-4 py-3 rounded-xl border-2 transition-all duration-200 ${
+                                answers[question.id] && !question.choices.find(c => c.text === answers[question.id])
+                                  ? 'border-blue-500 bg-blue-50 dark:bg-blue-950/30 font-medium'
+                                  : 'border-gray-200 dark:border-gray-700 hover:border-blue-300 dark:hover:border-blue-700 hover:bg-gray-50 dark:hover:bg-gray-800/50'
+                              }`}
+                            >
+                              <div className="flex items-center gap-3">
+                                <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${
+                                  answers[question.id] && !question.choices.find(c => c.text === answers[question.id])
+                                    ? 'border-blue-500 bg-blue-500'
+                                    : 'border-gray-300 dark:border-gray-600'
+                                }`}>
+                                  {answers[question.id] && !question.choices.find(c => c.text === answers[question.id]) && (
+                                    <div className="w-2 h-2 rounded-full bg-white" />
+                                  )}
+                                </div>
+                                <span className="text-sm">Other</span>
+                              </div>
+                            </button>
+                            
+                            {/* Show text input when "Other" is selected */}
+                            {answers[question.id] && !question.choices.find(c => c.text === answers[question.id]) && (
+                              <div className="mt-2 ml-8">
+                                <input
+                                  type="text"
+                                  className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                  placeholder="Please specify..."
+                                  value={otherTexts[question.id] || ''}
+                                  onChange={(e) => {
+                                    setOtherTexts(prev => ({
+                                      ...prev,
+                                      [question.id]: e.target.value,
+                                    }));
+                                    if (e.target.value.trim()) {
+                                      handleAnswerChange(question.id, e.target.value);
+                                    }
+                                  }}
+                                  autoFocus
+                                />
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -287,7 +354,7 @@ export const ProductDescriptionRefinement: React.FC<ProductDescriptionRefinement
               </Button>
               <Button
                 onClick={generateRefinedDescription}
-                disabled={loading || getAnsweredCount() === 0 || !answers['target_audience']?.trim()}
+                disabled={loading || getAnsweredCount() === 0}
                 className="flex-1 gap-2"
                 style={{
                   background: themeMode === 'dark'

@@ -94,15 +94,7 @@ export const SearchInfluencer: React.FC = () => {
       // Generate questions first
       const generatedQuestions = await GeminiService.generateClarifyingQuestions(query.trim());
       
-      // Always add target audience question as mandatory
-      const targetAudienceQuestion: ClarifyingQuestion = {
-        id: 'target_audience',
-        question: 'Who is your target audience? (Please describe their age group, demographics, lifestyle, interests, and any other relevant characteristics)',
-        category: 'audience'
-      };
-      
-      const allQuestions = [targetAudienceQuestion, ...generatedQuestions];
-      setQuestions(allQuestions);
+      setQuestions(generatedQuestions);
       setCurrentQuestionIndex(0);
       setCurrentStep('questions');
     } catch (err: any) {
@@ -142,13 +134,6 @@ export const SearchInfluencer: React.FC = () => {
         answer: answers[q.id],
       }));
 
-    // Check if target audience question is answered
-    const targetAudienceAnswer = answers['target_audience'];
-    if (!targetAudienceAnswer?.trim()) {
-      setError('Please provide information about your target audience before proceeding.');
-      return;
-    }
-
     if (questionResponses.length === 0) {
       setError('Please provide at least one answer before proceeding.');
       return;
@@ -161,7 +146,8 @@ export const SearchInfluencer: React.FC = () => {
       // Generate refined description
       const refinedDescription = await GeminiService.generateRefinedDescription(
         query, 
-        questionResponses
+        questionResponses,
+        questions
       );
       
       // Build search parameters with filters

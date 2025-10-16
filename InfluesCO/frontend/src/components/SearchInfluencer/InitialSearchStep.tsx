@@ -101,28 +101,6 @@ export const InitialSearchStep: React.FC<InitialSearchStepProps> = ({
           Describe your brand and campaign goals - our AI will ask clarifying questions to find the most relevant YouTube creators
         </motion.p>
 
-        {/* Quick Stats */}
-        <motion.div
-          className="flex items-center justify-center gap-8 mt-8"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.7 }}
-        >
-          <div className="text-center">
-            <div className="text-2xl font-bold text-foreground">1,247</div>
-            <div className="text-sm text-muted-foreground">Sri Lankan Creators</div>
-          </div>
-          <div className="h-8 w-px bg-border" />
-          <div className="text-center">
-            <div className="text-2xl font-bold text-foreground">94.2%</div>
-            <div className="text-sm text-muted-foreground">Match Accuracy</div>
-          </div>
-          <div className="h-8 w-px bg-border" />
-          <div className="text-center">
-            <div className="text-2xl font-bold text-foreground">50+</div>
-            <div className="text-sm text-muted-foreground">Metrics Analyzed</div>
-          </div>
-        </motion.div>
       </motion.div>
 
       {/* Advanced Search Form */}

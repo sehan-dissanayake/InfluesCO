@@ -7,10 +7,17 @@ const MODEL = 'gemini-2.0-flash'; // Same model used in backend
 // Initialize Gemini client
 const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
 
+export interface AnswerChoice {
+  id: string;
+  text: string;
+}
+
 export interface ClarifyingQuestion {
   id: string;
   question: string;
-  category: 'product' | 'features' | 'benefits' | 'audience' | 'differentiators';
+  category: 'product' | 'features' | 'benefits' | 'audience' | 'differentiators' | 'context';
+  choices: AnswerChoice[];
+  hasOther: boolean;
 }
 
 export interface QuestionResponse {
@@ -30,11 +37,11 @@ export class GeminiService {
 
     const systemPrompt = `You are a product marketing expert specializing in extracting rich, descriptive details for embedding-based product-influencer matching.
 
-Your task is to generate strategic clarifying questions that will extract maximum semantic density about the product—specific attributes, use cases, sensory details, lifestyle contexts, and differentiators that enable precise matching with relevant YouTube creators and their audiences.
+Your task is to generate strategic clarifying questions WITH multiple-choice answers that will extract maximum semantic density about the product—specific attributes, use cases, sensory details, lifestyle contexts, and differentiators that enable precise matching with YouTube creators and their audiences.
 
 Input: Raw product description from user
 
-Your goal: Ask 3-4 laser-focused questions that extract:
+Your goal: Ask 3-5 laser-focused questions with multiple-choice answers that extract:
 - Precise product taxonomy (exact category, subcategory, product type, variant)
 - Tangible attributes (ingredients, materials, components, specifications, formulation, technology)
 - Functional characteristics (features, capabilities, usage method, application, performance)
@@ -43,56 +50,104 @@ Your goal: Ask 3-4 laser-focused questions that extract:
 - Contextual details (usage occasions, lifestyle fit, complementary products, sensory experience, ritual or routine integration)
 - Cultural or local relevance (Sri Lankan market positioning, local ingredients, cultural significance, regional preferences)
 
-Critical focus areas:
-- Extract concrete nouns and adjectives (not vague concepts)
-- Get specifics that would appear in creator content (visible, demonstrable, experiential details)
-- Uncover lifestyle and usage contexts where influencers would naturally showcase the product
-- Identify sensory or experiential qualities creators could demonstrate
-- Reveal niche positioning that matches specific creator audiences
+CRITICAL - Question Format:
+Each question must include:
+1. The question text
+2. 2-6 multiple choice answers (depending on the question)
+3. Whether an "Other" option should be included (for questions where user might have unique answers)
 
-Question design principles:
-- Ask for specific enumeration ("What are the exact ingredients/components/features?")
-- Probe for differentiators ("What makes this different from similar products?")
-- Extract context ("What specific problems or needs does this solve?")
-- Get sensory/experiential details ("How is this used/experienced/applied?")
-- Uncover positioning ("What category or niche does this fit within?")
+Question types to generate:
+- Yes/No questions (2 choices)
+- Category selection (3-5 choices)
+- Multiple relevant options (2-6 choices)
+
+Guidelines for generating choices:
+- Make choices specific and relevant to the question
+- Include realistic, common answers
+- For some questions, add "hasOther": true to allow custom input
+- Decide intelligently which questions need "Other" option (e.g., target audience might need it, but yes/no questions don't)
 
 Strict output requirements:
 - Return ONLY a valid JSON array
 - No explanatory text, no markdown formatting, no code blocks
 - Just the raw JSON array starting with [ and ending with ]
-- Each question object must have: "id" (q1, q2, q3, q4), "question" (the specific question text), "category" (one of: "product", "features", "benefits", "differentiators")
-- Questions must be specific and actionable, designed to extract keyword-rich, semantically dense responses
+- Each question MUST use one of these category values ONLY: "product", "features", "benefits", "audience", "differentiators", "context"
 
-Example structure:
+Required JSON structure for each question:
+{
+  "id": "q1",
+  "question": "What is the primary category of your product?",
+  "category": "product",
+  "choices": [
+    {"id": "c1", "text": "Beauty & Skincare"},
+    {"id": "c2", "text": "Food & Beverage"},
+    {"id": "c3", "text": "Technology & Electronics"},
+    {"id": "c4", "text": "Fashion & Accessories"}
+  ],
+  "hasOther": true
+}
+
+Example output structure:
 [
   {
     "id": "q1",
-    "question": "What is the exact product type and category (e.g., moisturizer, serum, supplement, snack, device)?",
-    "category": "product"
+    "question": "What is the primary category of your product?",
+    "category": "product",
+    "choices": [
+      {"id": "c1", "text": "Beauty & Skincare"},
+      {"id": "c2", "text": "Food & Beverage"},
+      {"id": "c3", "text": "Technology & Electronics"},
+      {"id": "c4", "text": "Fashion & Accessories"},
+      {"id": "c5", "text": "Health & Wellness"}
+    ],
+    "hasOther": true
   },
   {
     "id": "q2",
-    "question": "What are the specific ingredients, materials, or key components that define this product?",
-    "category": "features"
+    "question": "What is the price range of your product?",
+    "category": "product",
+    "choices": [
+      {"id": "c1", "text": "Budget-friendly (Under Rs. 1,000)"},
+      {"id": "c2", "text": "Mid-range (Rs. 1,000 - 5,000)"},
+      {"id": "c3", "text": "Premium (Rs. 5,000 - 15,000)"},
+      {"id": "c4", "text": "Luxury (Above Rs. 15,000)"}
+    ],
+    "hasOther": false
   },
   {
     "id": "q3",
-    "question": "What specific problems does this solve and what tangible benefits or results does it deliver?",
-    "category": "benefits"
+    "question": "Is this product suitable for daily use?",
+    "category": "features",
+    "choices": [
+      {"id": "c1", "text": "Yes, designed for daily use"},
+      {"id": "c2", "text": "No, occasional use only"}
+    ],
+    "hasOther": false
   },
   {
     "id": "q4",
-    "question": "What makes this unique or different from competing products in the market?",
-    "category": "differentiators"
+    "question": "Who is your target audience?",
+    "category": "audience",
+    "choices": [
+      {"id": "c1", "text": "Young adults (18-25 years)"},
+      {"id": "c2", "text": "Working professionals (25-40 years)"},
+      {"id": "c3", "text": "Parents and families"},
+      {"id": "c4", "text": "Seniors (50+ years)"}
+    ],
+    "hasOther": true
   }
 ]
 
-Respond with ONLY the JSON array, nothing else.`;
+IMPORTANT: 
+- Generate 3-5 questions based on the product description
+- Vary the number of choices per question (2-6 choices)
+- Use "hasOther": true for questions where custom answers make sense
+- Use "hasOther": false for binary or fixed-category questions
+- Respond with ONLY the JSON array, nothing else.`;
 
     const userPrompt = `Raw product description: ${rawInput}
 
-Generate 3-4 clarifying questions as a JSON array. Respond with ONLY the JSON, no other text.`;
+Generate 3-5 clarifying questions with multiple-choice answers as a JSON array. Respond with ONLY the JSON, no other text.`;
 
     try {
       console.log('Calling Gemini API...');
@@ -141,12 +196,21 @@ Generate 3-4 clarifying questions as a JSON array. Respond with ONLY the JSON, n
         throw new Error('Response is not a valid array of questions');
       }
 
-      // Ensure all questions have required fields
+      // Ensure all questions have required fields including choices
       questions = questions.map((q, idx) => ({
         id: q.id || `q${idx + 1}`,
         question: q.question || 'No question provided',
         category: q.category || 'product',
+        choices: q.choices || [],
+        hasOther: q.hasOther !== undefined ? q.hasOther : false,
       }));
+
+      // Validate that all questions have at least one choice
+      for (const q of questions) {
+        if (!q.choices || q.choices.length === 0) {
+          throw new Error(`Question "${q.question}" has no choices provided`);
+        }
+      }
 
       console.log('=== GEMINI API DEBUG SUCCESS ===');
       console.log('Parsed questions:', questions);
@@ -164,11 +228,9 @@ Generate 3-4 clarifying questions as a JSON array. Respond with ONLY the JSON, n
    */
   static async generateRefinedDescription(
     rawInput: string,
-    questionResponses: QuestionResponse[]
+    questionResponses: QuestionResponse[],
+    questions: ClarifyingQuestion[]
   ): Promise<string> {
-    console.log('Generating refined description...');
-    console.log('Raw input:', rawInput);
-    console.log('Question responses:', questionResponses);
 
     const systemPrompt = `You are an expert product marketing analyst specializing in creating embedding-optimized descriptions for influencer-product matching in the Sri Lankan market.
 
@@ -228,8 +290,15 @@ Critical rules:
 
 Output ONLY the refined product description paragraph in English, nothing else. No introductions, explanations, or formatting markers.`;
 
+    // Create a map for quick question lookup
+    const questionMap = new Map(questions.map(q => [q.id, q.question]));
+    
+    // Format answers with full question text
     const answersText = questionResponses
-      .map(qr => `Q: ${qr.questionId}\nA: ${qr.answer}`)
+      .map(qr => {
+        const questionText = questionMap.get(qr.questionId) || qr.questionId;
+        return `Q: ${questionText}\nA: ${qr.answer}`;
+      })
       .join('\n\n');
 
     const userPrompt = `Original product description: ${rawInput}
@@ -238,7 +307,7 @@ Answers to clarifying questions:
 ${answersText}
 
 Generate a refined product description (150-250 words) based on this information.`;
-
+console.log(answersText)
     try {
       const model = genAI.getGenerativeModel({ model: MODEL });
       const result = await model.generateContent([

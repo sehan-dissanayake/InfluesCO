@@ -13,7 +13,6 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { LoadingOverlay } from '@/components/ui/spinner';
 import { InitialSearchStep } from '../components/SearchInfluencer/InitialSearchStep';
 import { QuestionsStep } from '../components/SearchInfluencer/QuestionsStep';
-import { TierFilterStep } from '../components/SearchInfluencer/TierFilterStep';
 import { ResultsStep } from '../components/SearchInfluencer/ResultsStep';
 import { SavedSearchesSheet } from '../components/SearchInfluencer/SavedSearchesSheet';
 
@@ -29,15 +28,7 @@ type Item = {
   thumbnail_url?: string;
 };
 
-type SearchStep = 'initial' | 'questions' | 'tier-filter' | 'results';
-
-type InfluencerTier = 'Nano-Influencer' | 'Micro-Influencer' | 'Mid-Tier Influencer' | 'Macro-Influencer' | 'Mega-Influencer';
-
-type SearchFilters = {
-  strategy: 'raw'; // Fixed to raw
-  subscriberTier: InfluencerTier | null;
-  topK: number; // Fixed to 10
-};
+type SearchStep = 'initial' | 'questions' | 'results';
 
 export const SearchInfluencer: React.FC = () => {
   const { theme: themeMode } = useThemeContext();
@@ -64,22 +55,6 @@ export const SearchInfluencer: React.FC = () => {
   const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set());
   const [savedInfluencers, setSavedInfluencers] = useState<Set<string>>(new Set());
   const [savingInfluencer, setSavingInfluencer] = useState<string | null>(null);
-  
-  // Filter state
-  const [filters, setFilters] = useState<SearchFilters>({
-    strategy: 'raw',
-    subscriberTier: null,
-    topK: 10,
-  });
-
-  // Subscriber tier definitions (raw values for channel_embeddings_v6)
-  const subscriberTiers = {
-    'Nano-Influencer': { min: 0, max: 999, label: '1-999 subscribers' },
-    'Micro-Influencer': { min: 1000, max: 49999, label: '1K-50K subscribers' },
-    'Mid-Tier Influencer': { min: 50000, max: 499999, label: '50K-500K subscribers' },
-    'Macro-Influencer': { min: 500000, max: 999999, label: '500K-1M subscribers' },
-    'Mega-Influencer': { min: 1000000, max: Infinity, label: '1M+ subscribers' },
-  };
 
   const handleInitialSearch = async () => {
     if (query.trim().length < 20) {
@@ -115,8 +90,8 @@ export const SearchInfluencer: React.FC = () => {
     if (currentQuestionIndex < questions.length - 1) {
       setCurrentQuestionIndex(prev => prev + 1);
     } else {
-      // All questions answered, proceed to tier filter
-      setCurrentStep('tier-filter');
+      // All questions answered, proceed to search
+      handleFinalSearch();
     }
   };
 
@@ -150,28 +125,19 @@ export const SearchInfluencer: React.FC = () => {
         questions
       );
       
-      // Build search parameters with filters
+      // Build search parameters - always fetch 15 results without tier filtering
       const searchParams: any = {
         brand_desc: refinedDescription.trim(),
-        top_k: filters.topK,
-        strategy: filters.strategy,
+        top_k: 12,
+        strategy: 'raw',
       };
 
-      // Add subscriber tier filters
-      if (filters.subscriberTier) {
-        const tier = subscriberTiers[filters.subscriberTier];
-        searchParams.min_subscribers = tier.min;
-        if (tier.max !== Infinity) {
-          searchParams.max_subscribers = tier.max;
-        }
-      } else {
-        // WORKAROUND: PostgreSQL/pgvector has a bug where ORDER BY distance fails without filters
-        // Always add extremely wide range filters when no tier is selected
-        searchParams.min_subscribers = 1000;
-        searchParams.max_subscribers = 999999999;
-        searchParams.min_views = 10000;
-        searchParams.max_views = 999999999999;
-      }
+      // WORKAROUND: PostgreSQL/pgvector has a bug where ORDER BY distance fails without filters
+      // Always add extremely wide range filters
+      searchParams.min_subscribers = 1000;
+      searchParams.max_subscribers = 999999999;
+      searchParams.min_views = 10000;
+      searchParams.max_views = 999999999999;
 
       // Search for influencers
       const res = await api.post('/recommendations/influencers', searchParams);
@@ -187,7 +153,7 @@ export const SearchInfluencer: React.FC = () => {
       await ActivityService.logSearchPerformed(
         query,
         searchResults.length,
-        filters.strategy
+        'raw'
       );
     } catch (e: any) {
       setError(e.response?.data?.detail || 'Search failed');
@@ -389,11 +355,6 @@ export const SearchInfluencer: React.FC = () => {
     });
   };
 
-  const handleTierSelection = (tier: InfluencerTier) => {
-    setFilters(prev => ({ ...prev, subscriberTier: tier }));
-    handleFinalSearch();
-  };
-
   return (
     <LoadingOverlay isLoading={loading} text="Searching for perfect influencers...">
       <div className="min-h-screen bg-background relative overflow-hidden w-full">
@@ -436,18 +397,6 @@ export const SearchInfluencer: React.FC = () => {
                 onNextQuestion={handleNextQuestion}
                 onPreviousQuestion={handlePreviousQuestion}
                 onResetSearch={resetSearch}
-              />
-          )}
-
-          {/* Tier Filter Step */}
-          {currentStep === 'tier-filter' && (
-              <TierFilterStep
-              key="tier-filter"
-                onTierSelection={handleTierSelection}
-                onSkipTierSelection={() => {
-                        setFilters(prev => ({ ...prev, subscriberTier: null }));
-                        handleFinalSearch();
-                      }}
               />
           )}
 

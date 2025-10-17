@@ -21,6 +21,10 @@ import {
   Search,
   X,
   Mail,
+  User,
+  Users2,
+  Crown,
+  ChevronRight,
 } from 'lucide-react';
 import { useThemeContext } from '../../contexts/ThemeContext';
 import { Button } from '@/components/ui/button';
@@ -39,6 +43,20 @@ type Item = {
   tags?: string[];
   thumbnail_url?: string;
 };
+
+type InfluencerTier = 'Nano-Influencer' | 'Micro-Influencer' | 'Mid-Tier Influencer' | 'Macro-Influencer' | 'Mega-Influencer';
+
+interface TierConfig {
+  id: InfluencerTier;
+  min: number;
+  max: number;
+  label: string;
+  description: string;
+  icon: React.ElementType;
+  gradient: string;
+  iconGradient: string;
+  borderColor: string;
+}
 
 interface ResultsStepProps {
   items: Item[];
@@ -75,6 +93,76 @@ export const ResultsStep: React.FC<ResultsStepProps> = ({
   const [searchFilter, setSearchFilter] = useState('');
   const [selectedTopics, setSelectedTopics] = useState<Set<string>>(new Set());
   const [showFilters, setShowFilters] = useState(false);
+  const [expandedTiers, setExpandedTiers] = useState<Set<InfluencerTier>>(new Set(['Mega-Influencer', 'Macro-Influencer', 'Mid-Tier Influencer', 'Micro-Influencer', 'Nano-Influencer']));
+
+  // Tier definitions - Ordered from highest to lowest
+  const tierConfigs: TierConfig[] = [
+    { 
+      id: 'Mega-Influencer', 
+      min: 1000000, 
+      max: Infinity, 
+      label: '1M+ Subscribers', 
+      description: 'Celebrity-level creators with viral potential',
+      icon: Zap,
+      gradient: 'from-red-500/20 to-rose-500/20',
+      iconGradient: 'from-red-500 to-rose-500',
+      borderColor: 'border-red-500/30',
+    },
+    { 
+      id: 'Macro-Influencer', 
+      min: 500000, 
+      max: 999999, 
+      label: '500K-1M Subscribers', 
+      description: 'Major influencers with massive impact',
+      icon: Crown,
+      gradient: 'from-yellow-500/20 to-orange-500/20',
+      iconGradient: 'from-yellow-500 to-orange-500',
+      borderColor: 'border-yellow-500/30',
+    },
+    { 
+      id: 'Mid-Tier Influencer', 
+      min: 50000, 
+      max: 499999, 
+      label: '50K-500K Subscribers', 
+      description: 'Established creators with broad reach',
+      icon: Users2,
+      gradient: 'from-emerald-500/20 to-teal-500/20',
+      iconGradient: 'from-emerald-500 to-teal-500',
+      borderColor: 'border-emerald-500/30',
+    },
+    { 
+      id: 'Micro-Influencer', 
+      min: 1000, 
+      max: 49999, 
+      label: '1K-50K Subscribers', 
+      description: 'Perfect balance of reach and engagement',
+      icon: Users,
+      gradient: 'from-purple-500/20 to-pink-500/20',
+      iconGradient: 'from-purple-500 to-pink-500',
+      borderColor: 'border-purple-500/30',
+    },
+    { 
+      id: 'Nano-Influencer', 
+      min: 0, 
+      max: 999, 
+      label: '1-999 Subscribers', 
+      description: 'Niche, authentic engagement',
+      icon: User,
+      gradient: 'from-blue-500/20 to-cyan-500/20',
+      iconGradient: 'from-blue-500 to-cyan-500',
+      borderColor: 'border-blue-500/30',
+    },
+  ];
+
+  // Function to categorize a channel by tier
+  const getTierForChannel = (subscriberCount: number): InfluencerTier => {
+    for (const tier of tierConfigs) {
+      if (subscriberCount >= tier.min && subscriberCount <= tier.max) {
+        return tier.id;
+      }
+    }
+    return 'Micro-Influencer'; // Default fallback
+  };
 
   // Extract all unique topics
   const allTopics = useMemo(() => {
@@ -120,6 +208,36 @@ export const ResultsStep: React.FC<ResultsStepProps> = ({
 
     return filtered;
   }, [items, searchFilter, selectedTopics, sortBy]);
+
+  // Group items by tier
+  const itemsByTier = useMemo(() => {
+    const grouped = new Map<InfluencerTier, Item[]>();
+    
+    // Initialize all tiers
+    tierConfigs.forEach(tier => {
+      grouped.set(tier.id, []);
+    });
+
+    // Categorize each item
+    filteredAndSortedItems.forEach(item => {
+      const tier = getTierForChannel(item.subscriber_count);
+      grouped.get(tier)?.push(item);
+    });
+
+    return grouped;
+  }, [filteredAndSortedItems]);
+
+  const toggleTier = (tierId: InfluencerTier) => {
+    setExpandedTiers(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(tierId)) {
+        newSet.delete(tierId);
+      } else {
+        newSet.add(tierId);
+      }
+      return newSet;
+    });
+  };
 
   const toggleTopic = (topic: string) => {
     setSelectedTopics(prev => {
@@ -317,7 +435,7 @@ export const ResultsStep: React.FC<ResultsStepProps> = ({
         </div>
       </motion.div>
 
-      {/* Results Grid */}
+      {/* Results Grid - Grouped by Tier */}
       {filteredAndSortedItems.length === 0 ? (
         <motion.div
           initial={{ opacity: 0, scale: 0.9 }}
@@ -334,20 +452,74 @@ export const ResultsStep: React.FC<ResultsStepProps> = ({
           </Button>
         </motion.div>
       ) : (
-        <div className="space-y-4">
-          {filteredAndSortedItems.map((item, index) => {
-            const isTopThree = index < 3;
-            const isExpanded = expandedItems.has(item.channel_id);
-            const isSaved = savedInfluencers.has(item.channel_id);
-            const isSaving = savingInfluencer === item.channel_id;
+        <div className="space-y-8">
+          {/* Render each tier section */}
+          {tierConfigs.map((tierConfig) => {
+            const tierItems = itemsByTier.get(tierConfig.id) || [];
+            if (tierItems.length === 0) return null;
+
+            const isTierExpanded = expandedTiers.has(tierConfig.id);
+            const TierIcon = tierConfig.icon;
 
             return (
               <motion.div
-                key={item.channel_id}
+                key={tierConfig.id}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: Math.min(index * 0.05, 0.5) }}
+                transition={{ duration: 0.5 }}
+                className="space-y-4"
               >
+                {/* Tier Header */}
+                <div
+                  className={`flex items-center justify-between p-4 rounded-xl border-2 cursor-pointer transition-all hover:shadow-lg ${tierConfig.borderColor} bg-gradient-to-r ${tierConfig.gradient}`}
+                  onClick={() => toggleTier(tierConfig.id)}
+                >
+                  <div className="flex items-center gap-4">
+                    <div className={`p-3 rounded-xl bg-gradient-to-br ${tierConfig.iconGradient} text-white shadow-lg`}>
+                      <TierIcon className="w-6 h-6" />
+                    </div>
+                    <div>
+                      <h3 className="text-xl font-bold text-foreground flex items-center gap-2">
+                        {tierConfig.id}
+                        <Badge variant="secondary" className="ml-2">
+                          {tierItems.length} {tierItems.length === 1 ? 'channel' : 'channels'}
+                        </Badge>
+                      </h3>
+                      <p className="text-sm text-muted-foreground">
+                        {tierConfig.label} • {tierConfig.description}
+                      </p>
+                    </div>
+                  </div>
+                  <ChevronRight
+                    className={`w-6 h-6 text-foreground transition-transform ${isTierExpanded ? 'rotate-90' : ''}`}
+                  />
+                </div>
+
+                {/* Tier Items */}
+                <AnimatePresence>
+                  {isTierExpanded && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.3 }}
+                      className="space-y-4 pl-4"
+                    >
+                      {tierItems.map((item, tierIndex) => {
+                        // Find the global index for "Top Match" badge
+                        const globalIndex = filteredAndSortedItems.findIndex(i => i.channel_id === item.channel_id);
+                        const isTopThree = globalIndex < 3;
+                        const isExpanded = expandedItems.has(item.channel_id);
+                        const isSaved = savedInfluencers.has(item.channel_id);
+                        const isSaving = savingInfluencer === item.channel_id;
+
+                        return (
+                          <motion.div
+                            key={item.channel_id}
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.5, delay: Math.min(tierIndex * 0.05, 0.5) }}
+                          >
                 <Card
                   className={`transition-all duration-300 hover:-translate-y-1 overflow-hidden border-2 ${
                     isTopThree ? 'ring-2 ring-yellow-500/50 border-yellow-500/30' : 'border-border'
@@ -367,7 +539,7 @@ export const ResultsStep: React.FC<ResultsStepProps> = ({
                   {isTopThree && (
                     <div className="absolute top-0 right-0 px-4 py-1 bg-gradient-to-r from-yellow-500 to-orange-500 text-white text-xs font-bold rounded-bl-xl flex items-center gap-1">
                       <Award className="w-3 h-3" />
-                      Top {index + 1} Match
+                      Top {globalIndex + 1} Match
                     </div>
                   )}
 
@@ -405,7 +577,7 @@ export const ResultsStep: React.FC<ResultsStepProps> = ({
                                 {(item.similarity * 100).toFixed(1)}% match
                               </Badge>
                               <Badge variant="outline" className="font-mono text-xs">
-                                #{index + 1}
+                                #{globalIndex + 1}
                               </Badge>
                             </div>
                           </div>
@@ -570,6 +742,12 @@ export const ResultsStep: React.FC<ResultsStepProps> = ({
                     </AnimatePresence>
                   </CardContent>
                 </Card>
+              </motion.div>
+            );
+          })}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </motion.div>
             );
           })}

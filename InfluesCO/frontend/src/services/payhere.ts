@@ -236,6 +236,49 @@ class PayHereService {
   }
 
   /**
+   * Verify payment status after checkout with retry logic
+   */
+  static async verifyPaymentStatus(orderId: string, token: string, maxRetries: number = 3): Promise<boolean> {
+    try {
+      for (let attempt = 1; attempt <= maxRetries; attempt++) {
+        console.log(`Verifying payment status (attempt ${attempt}/${maxRetries})...`);
+        
+        const response = await api.get(`/payments/verify-payment/${orderId}`, {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+          },
+        });
+
+        console.log('Verification response:', response.data);
+
+        // If payment was successful, return immediately
+        if (response.data.success === true) {
+          return true;
+        }
+
+        // If payment explicitly failed (not just pending), return immediately
+        if (response.data.payment_status === '-2' || response.data.payment_status === '-1') {
+          console.log('Payment failed or cancelled:', response.data.payment_message);
+          return false;
+        }
+
+        // If payment is pending or not found yet, wait and retry
+        if (attempt < maxRetries) {
+          console.log(`Payment not verified yet, waiting before retry...`);
+          await new Promise(resolve => setTimeout(resolve, 2000)); // Wait 2 seconds between retries
+        }
+      }
+
+      // After all retries, payment was not verified
+      console.log('Payment verification timed out after all retries');
+      return false;
+    } catch (error: any) {
+      console.error('Error verifying payment status:', error);
+      return false;
+    }
+  }
+
+  /**
    * Start PayHere payment process
    */
   static async startPayment(
@@ -266,26 +309,45 @@ class PayHereService {
         // Step 3: Setup event handlers
         this.setupEventHandlers(
           async (orderId: string) => {
-            console.log('Payment completed successfully, order ID:', orderId);
+            console.log('Payment popup completed for order ID:', orderId);
+            
+            // IMPORTANT: onCompleted fires for both success AND failure
+            // We must verify the actual payment status on the backend
             
             // In sandbox mode, simulate the webhook call since PayHere doesn't call it
             try {
               console.log('Simulating webhook for sandbox mode...');
-              const simulateResponse = await api.post(`/payments/simulate-success/${orderId}`, {}, {
+              await api.post(`/payments/simulate-success/${orderId}`, {}, {
                 headers: {
                   'Authorization': `Bearer ${token}`,
                 },
               });
-              console.log('Webhook simulation completed:', simulateResponse.data);
+              console.log('Webhook simulation completed');
             } catch (error) {
               console.error('Error simulating webhook:', error);
-              // Don't fail the payment if simulation fails
             }
             
-            resolve({
-              success: true,
-              orderId,
-            });
+            // Wait a moment for backend to process the payment
+            console.log('Waiting for backend to process payment...');
+            await new Promise(resolve => setTimeout(resolve, 1000));
+            
+            // Verify the payment status from backend (with retries)
+            console.log('Verifying payment status...');
+            const isVerified = await this.verifyPaymentStatus(orderId, token);
+            
+            if (isVerified) {
+              console.log('Payment verified successfully');
+              resolve({
+                success: true,
+                orderId,
+              });
+            } else {
+              console.log('Payment verification failed');
+              resolve({
+                success: false,
+                error: 'Payment was not successful. Please try again or contact support if you were charged.',
+              });
+            }
           },
           (error: string) => {
             resolve({

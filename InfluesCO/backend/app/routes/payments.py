@@ -443,6 +443,89 @@ async def payment_health_check():
     return {"status": "healthy", "service": "payments", "timestamp": datetime.utcnow()}
 
 
+@router.get("/verify-payment/{order_id}")
+async def verify_payment_status(
+    order_id: str,
+    current_user: User = Depends(get_current_user)
+):
+    """
+    Verify payment status after PayHere checkout
+    Returns payment and subscription status for the given order
+    """
+    try:
+        logger.info(f"Verifying payment status for order {order_id}")
+        
+        # Parse order ID to verify it belongs to current user
+        order_info = PayHereOrderService.parse_order_id(order_id)
+        if not order_info:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Invalid order ID format"
+            )
+        
+        plan_type_str, user_id, timestamp = order_info
+        
+        # Verify the user matches
+        if user_id != str(current_user.id):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Order does not belong to current user"
+            )
+        
+        # Find payment record for this order
+        payment = await Payment.find_one({
+            "order_id": order_id,
+            "user_id": user_id
+        })
+        
+        # Find subscription for this order
+        subscription = await Subscription.find_one({
+            "order_id": order_id,
+            "user_id": user_id
+        })
+        
+        # Determine overall status
+        payment_success = False
+        subscription_active = False
+        payment_status_code = None
+        payment_message = "Payment not found"
+        
+        if payment:
+            # PayHere status codes: 2 = success, 0 = pending, -1 = canceled, -2 = failed, -3 = chargedback
+            payment_success = payment.status_code == PaymentStatus.SUCCESS and payment.verified
+            payment_status_code = payment.status_code
+            payment_message = payment.status_message or "Payment processed"
+            logger.info(f"Payment found: status={payment.status_code}, verified={payment.verified}")
+        else:
+            logger.warning(f"No payment record found for order {order_id}")
+        
+        if subscription:
+            subscription_active = subscription.status == SubscriptionStatus.ACTIVE and subscription.active
+            logger.info(f"Subscription found: status={subscription.status}, active={subscription.active}")
+        else:
+            logger.warning(f"No subscription found for order {order_id}")
+        
+        return {
+            "order_id": order_id,
+            "payment_verified": payment_success,
+            "subscription_active": subscription_active,
+            "payment_status": payment_status_code,
+            "payment_message": payment_message,
+            "subscription_id": subscription.subscription_id if subscription else None,
+            "subscription_status": subscription.status if subscription else None,
+            "success": payment_success and subscription_active
+        }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error verifying payment status: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to verify payment status: {str(e)}"
+        )
+
+
 # Testing endpoint for simulating successful payment (only in sandbox mode)
 @router.post("/simulate-success/{order_id}")
 async def simulate_payment_success(

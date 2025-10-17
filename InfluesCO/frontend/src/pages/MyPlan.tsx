@@ -193,18 +193,28 @@ const MyPlan: React.FC = () => {
       
       if (paymentResult.success) {
         setShowUpgradeDialog(false);
-        // Immediately refresh data and then again after a delay
+        setError('');
+        // Refresh data to show the new subscription
         await loadData();
+        // Refresh again after a delay to ensure backend has fully processed
         setTimeout(async () => {
           await loadData();
         }, 3000);
+      } else if (paymentResult.dismissed) {
+        // User closed the payment popup - don't show this as an error
+        console.log('Payment cancelled by user');
       } else {
-        throw new Error(paymentResult.error || 'Payment failed');
+        // Payment failed or verification failed - show error but keep dialog open
+        const errorMsg = paymentResult.error || 'Payment verification failed. Please contact support if you were charged.';
+        setError(errorMsg);
+        // Don't close the dialog so user can try again
       }
       
     } catch (error: any) {
       console.error('Payment failed:', error);
-      setError(error.message || 'Payment failed. Please try again.');
+      const errorMsg = error.message || 'Payment failed. Please try again.';
+      setError(errorMsg);
+      // Don't close the dialog so user can see the error and try again
     } finally {
       setIsUpgrading(false);
     }
@@ -936,15 +946,15 @@ const MyPlan: React.FC = () => {
             onClick={() => setShowUpgradeDialog(false)}
           >
             <motion.div 
-              className="relative w-full max-w-md mx-4 p-8 rounded-xl shadow-2xl bg-background border"
+              className="relative w-full max-w-md mx-4 p-8 rounded-xl shadow-2xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700"
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
             >
               <div className="mb-6">
-                <h2 className="text-3xl font-bold mb-3 text-foreground">Upgrade to Pro Plan</h2>
-                <p className="text-muted-foreground text-base">
+                <h2 className="text-3xl font-bold mb-3 text-gray-900 dark:text-white">Upgrade to Pro Plan</h2>
+                <p className="text-gray-600 dark:text-gray-300 text-base">
                   Upgrade to Pro plan for LKR 2,500 per month and get access to:
                 </p>
               </div>
@@ -967,7 +977,7 @@ const MyPlan: React.FC = () => {
                     transition={{ duration: 0.3, delay: index * 0.1 }}
                   >
                     <CheckCircle className="w-6 h-6 text-green-500 flex-shrink-0" />
-                    <span className="text-foreground font-medium">{feature}</span>
+                    <span className="text-gray-800 dark:text-gray-200 font-medium">{feature}</span>
                   </motion.li>
                 ))}
               </ul>
@@ -981,9 +991,9 @@ const MyPlan: React.FC = () => {
               
               <div className="flex gap-4">
                 <Button
-                  variant="outline"
+                  variant="secondary"
                   onClick={() => setShowUpgradeDialog(false)}
-                  className="flex-1 h-12 text-base font-semibold"
+                  className="flex-1 h-12 text-base font-semibold bg-white text-gray-900 hover:bg-gray-100"
                 >
                   Cancel
                 </Button>

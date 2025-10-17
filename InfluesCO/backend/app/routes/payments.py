@@ -363,13 +363,22 @@ async def update_subscription_from_notification(
     try:
         plan_type = PaymentPlan(plan_type_str)
         
-        # Find or create subscription
+        # Find existing subscription
         subscription = await Subscription.find_one({
             "subscription_id": notification.subscription_id
         })
         
         if not subscription:
-            # Create new subscription record
+            # CRITICAL: Only create subscription if payment was successful
+            # This prevents failed payments from creating active subscriptions
+            if notification.status_code != PaymentStatus.SUCCESS:
+                logger.warning(
+                    f"Skipping subscription creation for order {notification.order_id} - "
+                    f"payment status is {notification.status_code} (not successful)"
+                )
+                return
+            
+            # Create new subscription record ONLY for successful payments
             plan_info = PlanPricing.get_plan_info(plan_type)
             
             subscription = Subscription(
@@ -392,32 +401,33 @@ async def update_subscription_from_notification(
                     city="",
                     country=""
                 ),  # Will be updated with actual data
-                installments_paid=0,
-                total_amount_paid=0.0,
+                installments_paid=1,  # First payment
+                total_amount_paid=float(notification.payhere_amount),
                 active=True
             )
-        
-        # Update subscription based on notification
-        if notification.status_code == PaymentStatus.SUCCESS:
-            subscription.status = SubscriptionStatus.ACTIVE
-            subscription.active = True
-            subscription.installments_paid += 1
-            subscription.total_amount_paid += float(notification.payhere_amount)
+            logger.info(f"Created new subscription {notification.subscription_id} for successful payment")
+        else:
+            # Update existing subscription based on notification
+            if notification.status_code == PaymentStatus.SUCCESS:
+                subscription.status = SubscriptionStatus.ACTIVE
+                subscription.active = True
+                subscription.installments_paid += 1
+                subscription.total_amount_paid += float(notification.payhere_amount)
+                
+                # Update next payment date
+                if notification.item_rec_date_next:
+                    try:
+                        subscription.next_payment_date = datetime.strptime(
+                            notification.item_rec_date_next, 
+                            "%Y-%m-%d"
+                        )
+                    except ValueError:
+                        pass
             
-            # Update next payment date
-            if notification.item_rec_date_next:
-                try:
-                    subscription.next_payment_date = datetime.strptime(
-                        notification.item_rec_date_next, 
-                        "%Y-%m-%d"
-                    )
-                except ValueError:
-                    pass
-        
-        elif notification.status_code in [PaymentStatus.FAILED, PaymentStatus.CANCELLED]:
-            if notification.message_type in ["RECURRING_INSTALLMENT_FAILED", "RECURRING_STOPPED"]:
-                subscription.status = SubscriptionStatus.FAILED
-                subscription.active = False
+            elif notification.status_code in [PaymentStatus.FAILED, PaymentStatus.CANCELLED]:
+                if notification.message_type in ["RECURRING_INSTALLMENT_FAILED", "RECURRING_STOPPED"]:
+                    subscription.status = SubscriptionStatus.FAILED
+                    subscription.active = False
         
         # Update subscription status from PayHere
         if notification.item_rec_status:

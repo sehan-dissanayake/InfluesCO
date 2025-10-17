@@ -238,7 +238,7 @@ class PayHereService {
   /**
    * Verify payment status after checkout with retry logic
    */
-  static async verifyPaymentStatus(orderId: string, token: string, maxRetries: number = 3): Promise<boolean> {
+  static async verifyPaymentStatus(orderId: string, token: string, maxRetries: number = 5): Promise<boolean> {
     try {
       for (let attempt = 1; attempt <= maxRetries; attempt++) {
         console.log(`Verifying payment status (attempt ${attempt}/${maxRetries})...`);
@@ -256,7 +256,7 @@ class PayHereService {
           return true;
         }
 
-        // If payment explicitly failed (not just pending), return immediately
+        // If payment explicitly failed (not just pending/missing), return immediately
         if (response.data.payment_status === '-2' || response.data.payment_status === '-1') {
           console.log('Payment failed or cancelled:', response.data.payment_message);
           return false;
@@ -264,8 +264,9 @@ class PayHereService {
 
         // If payment is pending or not found yet, wait and retry
         if (attempt < maxRetries) {
-          console.log(`Payment not verified yet, waiting before retry...`);
-          await new Promise(resolve => setTimeout(resolve, 2000)); // Wait 2 seconds between retries
+          const waitTime = attempt * 1000; // Increasing wait time: 1s, 2s, 3s, 4s, 5s
+          console.log(`Payment not verified yet, waiting ${waitTime}ms before retry...`);
+          await new Promise(resolve => setTimeout(resolve, waitTime));
         }
       }
 
@@ -313,23 +314,11 @@ class PayHereService {
             
             // IMPORTANT: onCompleted fires for both success AND failure
             // We must verify the actual payment status on the backend
+            // DO NOT create subscription here - let the webhook handle it
             
-            // In sandbox mode, simulate the webhook call since PayHere doesn't call it
-            try {
-              console.log('Simulating webhook for sandbox mode...');
-              await api.post(`/payments/simulate-success/${orderId}`, {}, {
-                headers: {
-                  'Authorization': `Bearer ${token}`,
-                },
-              });
-              console.log('Webhook simulation completed');
-            } catch (error) {
-              console.error('Error simulating webhook:', error);
-            }
-            
-            // Wait a moment for backend to process the payment
-            console.log('Waiting for backend to process payment...');
-            await new Promise(resolve => setTimeout(resolve, 1000));
+            // Wait a moment for backend webhook to process the payment
+            console.log('Waiting for backend webhook to process payment...');
+            await new Promise(resolve => setTimeout(resolve, 2000));
             
             // Verify the payment status from backend (with retries)
             console.log('Verifying payment status...');
@@ -342,7 +331,7 @@ class PayHereService {
                 orderId,
               });
             } else {
-              console.log('Payment verification failed');
+              console.log('Payment verification failed - payment was not successful');
               resolve({
                 success: false,
                 error: 'Payment was not successful. Please try again or contact support if you were charged.',

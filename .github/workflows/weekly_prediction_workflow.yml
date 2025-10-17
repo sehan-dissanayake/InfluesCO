@@ -2,8 +2,8 @@ name: Weekly Channel Predictions
 
 on:
   schedule:
-    # Runs at every Sunday at 2:00 AM Sri Lankan time
-    - cron: '30 20 * * 6'
+    # Runs at every Sunday at 4:00 AM Sri Lankan time(22:30 UTC on Saturday)
+    - cron: '30 22 * * 6'
   
   workflow_dispatch:
 

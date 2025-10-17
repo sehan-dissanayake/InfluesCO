@@ -1,9 +1,9 @@
 name:  Daily Channel Metrics Update
 
 on:
-  # Schedule to run every day at 21:30 UTC - around 3:00 AM in Sri Lanka
+  # Schedule to run every day at 1:00 AM SLT (19:30 UTC)
   schedule:
-    - cron: '30 21 * * *'
+    - cron: '30 19 * * *'
   
   workflow_dispatch:
 

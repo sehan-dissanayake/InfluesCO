@@ -94,7 +94,7 @@ class ChannelSummary(Document):
     id: str = Field(alias="_id")
     channel_id: str
     channel_title: str
-    extracted_at: datetime
+    extracted_at: Optional[datetime] = None  # Made optional to handle legacy data
     last_updated: str
     cluster_id: int
     

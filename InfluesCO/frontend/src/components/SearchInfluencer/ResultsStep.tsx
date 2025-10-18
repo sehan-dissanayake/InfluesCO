@@ -11,7 +11,6 @@ import {
   CheckCircle2,
   ChevronDown,
   Filter,
-  Download,
   Sparkles,
   Award,
   Target,
@@ -753,34 +752,6 @@ export const ResultsStep: React.FC<ResultsStepProps> = ({
           })}
         </div>
       )}
-
-      {/* Results Summary */}
-      <motion.div
-        className="mt-8 p-6 rounded-2xl border border-border/50 bg-muted/20"
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.5 }}
-      >
-        <div className="flex items-center justify-between">
-          <div>
-            <h4 className="text-sm font-semibold text-foreground mb-1">Search Summary</h4>
-            <p className="text-xs text-muted-foreground">
-              Showing {filteredAndSortedItems.length} of {items.length} results • {savedInfluencers.size} saved
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {/* Export functionality */}}
-              className="group"
-            >
-              <Download className="w-4 h-4 mr-2 group-hover:translate-y-0.5 transition-transform" />
-              Export Results
-            </Button>
-          </div>
-        </div>
-      </motion.div>
     </>
   );
 };

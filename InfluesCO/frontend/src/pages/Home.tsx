@@ -237,10 +237,10 @@ export const Home: React.FC = () => {
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.98 }}
               >
-                <Link to="/brand/search-influencer" className="flex items-center gap-2">
+                <a href="https://youtu.be/JiO1NSOIaN8" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2">
                   <Play className="w-4 h-4" />
                   <span>Watch Demo</span>
-                </Link>
+                </a>
               </MotionButton>
             </motion.div>
             
@@ -899,10 +899,10 @@ export const Home: React.FC = () => {
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.98 }}
                 >
-                  <Link to="/brand/my-plan" className="flex items-center gap-3">
-                    <DollarSign className="w-5 h-5" />
+                  <a href="https://youtu.be/JiO1NSOIaN8" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3">
+                    <Play className="w-5 h-5" />
                     <span>Watch Demo</span>
-                  </Link>
+                  </a>
                 </MotionButton>
               </motion.div>
               

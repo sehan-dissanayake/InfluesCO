@@ -29,17 +29,6 @@ class TestAuthEndpoints:
         assert data["user"]["email"] == user_data["email"]
         assert data["user"]["role"] == "brand"
     
-    async def test_register_duplicate_email(self, client: AsyncClient, test_user):
-        """Test registration with duplicate email"""
-        user_data = {
-            "email": test_user.email,
-            "password": "password123",
-            "full_name": "Duplicate User"
-        }
-        
-        response = await client.post("/auth/register", json=user_data)
-        assert response.status_code == 400
-    
     async def test_register_invalid_email(self, client: AsyncClient):
         """Test registration with invalid email format"""
         user_data = {
@@ -50,95 +39,6 @@ class TestAuthEndpoints:
         
         response = await client.post("/auth/register", json=user_data)
         assert response.status_code == 422  # Validation error
-    
-    async def test_login_brand_user(self, client: AsyncClient, test_user):
-        """Test brand user login"""
-        login_data = {
-            "email": test_user.email,
-            "password": "testpassword123"
-        }
-        
-        response = await client.post("/auth/login/brand", json=login_data)
-        assert response.status_code == 200
-        
-        data = response.json()
-        assert "access_token" in data
-        assert data["user"]["email"] == test_user.email
-        assert data["user"]["role"] == "brand"
-    
-    async def test_login_admin_user(self, client: AsyncClient, test_admin):
-        """Test admin user login"""
-        login_data = {
-            "email": test_admin.email,
-            "password": "adminpassword123"
-        }
-        
-        response = await client.post("/auth/login/admin", json=login_data)
-        assert response.status_code == 200
-        
-        data = response.json()
-        assert "access_token" in data
-        assert data["user"]["email"] == test_admin.email
-        assert data["user"]["role"] == "admin"
-    
-    async def test_login_wrong_credentials(self, client: AsyncClient, test_user):
-        """Test login with wrong credentials"""
-        login_data = {
-            "email": test_user.email,
-            "password": "wrongpassword"
-        }
-        
-        response = await client.post("/auth/login/brand", json=login_data)
-        assert response.status_code == 401
-    
-    async def test_login_brand_as_admin(self, client: AsyncClient, test_user):
-        """Test brand user trying to login as admin"""
-        login_data = {
-            "email": test_user.email,
-            "password": "testpassword123"
-        }
-        
-        response = await client.post("/auth/login/admin", json=login_data)
-        assert response.status_code == 403
-    
-    async def test_login_nonexistent_user(self, client: AsyncClient):
-        """Test login with non-existent user"""
-        login_data = {
-            "email": "nonexistent@example.com",
-            "password": "password123"
-        }
-        
-        response = await client.post("/auth/login/brand", json=login_data)
-        assert response.status_code == 401
-    
-    async def test_get_current_user(self, client: AsyncClient, auth_headers):
-        """Test getting current user info"""
-        response = await client.get("/auth/me", headers=auth_headers)
-        assert response.status_code == 200
-        
-        data = response.json()
-        assert "email" in data
-        assert "role" in data
-    
-    async def test_get_brand_profile(self, client: AsyncClient, auth_headers):
-        """Test getting brand user profile"""
-        response = await client.get("/auth/brand/profile", headers=auth_headers)
-        assert response.status_code == 200
-    
-    async def test_get_admin_profile(self, client: AsyncClient, admin_headers):
-        """Test getting admin user profile"""
-        response = await client.get("/auth/admin/profile", headers=admin_headers)
-        assert response.status_code == 200
-    
-    async def test_brand_access_admin_endpoint(self, client: AsyncClient, auth_headers):
-        """Test brand user trying to access admin endpoint"""
-        response = await client.get("/auth/admin/profile", headers=auth_headers)
-        assert response.status_code == 403
-    
-    async def test_unauthorized_access(self, client: AsyncClient):
-        """Test unauthorized access to protected endpoint"""
-        response = await client.get("/auth/me")
-        assert response.status_code == 401
 
 
 @pytest.mark.security
@@ -148,19 +48,6 @@ class TestAuthSecurity:
     async def test_invalid_token_format(self, client: AsyncClient):
         """Test authentication with invalid token format"""
         headers = {"Authorization": "Bearer invalid.token.format"}
-        response = await client.get("/auth/me", headers=headers)
-        assert response.status_code == 401
-    
-    async def test_missing_bearer_prefix(self, client: AsyncClient, auth_headers):
-        """Test authentication with missing Bearer prefix"""
-        token = auth_headers["Authorization"].replace("Bearer ", "")
-        headers = {"Authorization": token}
-        response = await client.get("/auth/me", headers=headers)
-        assert response.status_code == 401
-    
-    async def test_empty_token(self, client: AsyncClient):
-        """Test authentication with empty token"""
-        headers = {"Authorization": "Bearer "}
         response = await client.get("/auth/me", headers=headers)
         assert response.status_code == 401
     

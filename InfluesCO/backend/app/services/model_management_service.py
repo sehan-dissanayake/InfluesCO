@@ -21,7 +21,7 @@ class ModelManagementService:
                 return False
             
             # Get the database and collection
-            database = db.client[db.client.get_default_database().name]
+            database = db.client["youtube_data"]
             config_collection = database["system_config"]
             
             # Use update_one with upsert=True to create or update the document
@@ -53,7 +53,7 @@ class ModelManagementService:
                 return None
             
             # Get the database and collection
-            database = db.client[db.client.get_default_database().name]
+            database = db.client["youtube_data"]
             config_collection = database["system_config"]
             
             # Find the active models configuration

@@ -73,20 +73,26 @@ export const AdminDashboard: React.FC = () => {
   const navigate = useNavigate();
   
   const [stats, setStats] = useState<adminService.AdminStats | null>(null);
+  const [accuracy, setAccuracy] = useState<adminService.AccuracyMetrics | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    fetchStats();
+    fetchDashboardData();
   }, []);
 
-  const fetchStats = async () => {
+  const fetchDashboardData = async () => {
     try {
       setLoading(true);
-      const data = await adminService.getAdminStats();
-      setStats(data);
+      // Fetch both stats and accuracy data in parallel
+      const [statsData, accuracyData] = await Promise.all([
+        adminService.getAdminStats(),
+        adminService.getAccuracyMetrics(),
+      ]);
+      setStats(statsData);
+      setAccuracy(accuracyData);
     } catch (err: any) {
-      setError(err.response?.data?.detail || 'Failed to fetch statistics');
+      setError(err.response?.data?.detail || 'Failed to fetch dashboard data');
     } finally {
       setLoading(false);
     }
@@ -347,35 +353,46 @@ export const AdminDashboard: React.FC = () => {
                           </div>
                           <div>
                             <h3 className="font-semibold text-lg">Time Series Accuracy</h3>
-                            <p className="text-sm text-gray-600 dark:text-gray-400">Last 7 days</p>
+                            <p className="text-sm text-gray-600 dark:text-gray-400">
+                              {accuracy ? `${accuracy.total_channels} channels` : 'Loading...'}
+                            </p>
                           </div>
                         </div>
-                        <div className="space-y-3">
-                          <div className="flex justify-between items-center">
-                            <span className="text-sm text-gray-600 dark:text-gray-400">Subscriber MAPE</span>
-                            <Badge className="bg-green-600 text-white hover:bg-green-700 font-semibold">
-                              12.5%
-                            </Badge>
+                        {accuracy ? (
+                          <div className="space-y-3">
+                            <div className="flex justify-between items-center">
+                              <span className="text-sm text-gray-600 dark:text-gray-400">Subscriber MAPE</span>
+                              <Badge className="bg-green-600 text-white hover:bg-green-700 font-semibold">
+                                {(accuracy.subscriber_mape * 100).toFixed(2)}%
+                              </Badge>
+                            </div>
+                            <div className="flex justify-between items-center">
+                              <span className="text-sm text-gray-600 dark:text-gray-400">Subscriber MAE</span>
+                              <Badge className="bg-green-600 text-white hover:bg-green-700 font-semibold">
+                                {accuracy.subscriber_mae.toLocaleString(undefined, { maximumFractionDigits: 2 })}
+                              </Badge>
+                            </div>
+                            <div className="flex justify-between items-center">
+                              <span className="text-sm text-gray-600 dark:text-gray-400">View Count MAPE</span>
+                              <Badge className="bg-green-600 text-white hover:bg-green-700 font-semibold">
+                                {(accuracy.view_mape * 100).toFixed(2)}%
+                              </Badge>
+                            </div>
+                            <div className="flex justify-between items-center">
+                              <span className="text-sm text-gray-600 dark:text-gray-400">View Count MAE</span>
+                              <Badge className="bg-green-600 text-white hover:bg-green-700 font-semibold">
+                                {accuracy.view_mae.toLocaleString(undefined, { maximumFractionDigits: 2 })}
+                              </Badge>
+                            </div>
                           </div>
-                          <div className="flex justify-between items-center">
-                            <span className="text-sm text-gray-600 dark:text-gray-400">Subscriber MAE</span>
-                            <Badge className="bg-green-600 text-white hover:bg-green-700 font-semibold">
-                              1,245
-                            </Badge>
+                        ) : (
+                          <div className="space-y-3">
+                            <div className="h-6 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
+                            <div className="h-6 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
+                            <div className="h-6 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
+                            <div className="h-6 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
                           </div>
-                          <div className="flex justify-between items-center">
-                            <span className="text-sm text-gray-600 dark:text-gray-400">View Count MAPE</span>
-                            <Badge className="bg-green-600 text-white hover:bg-green-700 font-semibold">
-                              8.3%
-                            </Badge>
-                          </div>
-                          <div className="flex justify-between items-center">
-                            <span className="text-sm text-gray-600 dark:text-gray-400">View Count MAE</span>
-                            <Badge className="bg-green-600 text-white hover:bg-green-700 font-semibold">
-                              42,568
-                            </Badge>
-                          </div>
-                        </div>
+                        )}
                       </div>
 
                       {/* Admin Actions */}

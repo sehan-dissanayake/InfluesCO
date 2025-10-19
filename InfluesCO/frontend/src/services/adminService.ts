@@ -156,3 +156,52 @@ export const getWorkflowHistory = async (
   const response = await api.get(`/admin/workflows?${params.toString()}`);
   return response.data;
 };
+
+// Clustering Models
+export interface KMeansRun {
+  run_uuid: string;
+  start_time: string;
+  status: string;
+  k_value: number;
+  silhouette_score: number;
+  model_path: string;
+}
+
+export interface ActiveModelResponse {
+  active_model_path: string;
+}
+
+export interface UpdateActiveModelRequest {
+  model_path: string;
+}
+
+export const getKMeansRuns = async (): Promise<KMeansRun[]> => {
+  const response = await api.get('/api/experiments/kmeans-runs');
+  return response.data;
+};
+
+export const getActiveModel = async (): Promise<ActiveModelResponse> => {
+  const response = await api.get('/api/models/kmeans/active');
+  return response.data;
+};
+
+export const updateActiveModel = async (
+  data: UpdateActiveModelRequest
+): Promise<ActiveModelResponse> => {
+  const response = await api.put('/api/models/kmeans/active', data);
+  return response.data;
+};
+
+// Time Series Accuracy
+export interface AccuracyMetrics {
+  subscriber_mape: number;
+  subscriber_mae: number;
+  view_mape: number;
+  view_mae: number;
+  total_channels: number;
+}
+
+export const getAccuracyMetrics = async (): Promise<AccuracyMetrics> => {
+  const response = await api.get('/api/accuracy/overall');
+  return response.data;
+};

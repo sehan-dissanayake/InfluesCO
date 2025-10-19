@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
@@ -29,7 +29,8 @@ import { channelService } from '../services/channelService';
 import type { 
   ChannelAnalysisResponse, 
   LookalikeChannelsResponse, 
-  BasicChannelInfo 
+  BasicChannelInfo,
+  AutocompleteResult
 } from '../services/channelService';
 import { PredictionCharts } from '../components/PredictionCharts';
 import { TopicWordCloud } from '../components/TopicWordCloud';
@@ -52,6 +53,13 @@ export const AnalyzeChannel: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [predictionTimeRange, setPredictionTimeRange] = useState<'2weeks' | '1month' | '2months'>('2months');
+  
+  // Autocomplete states
+  const [autocompleteSuggestions, setAutocompleteSuggestions] = useState<AutocompleteResult[]>([]);
+  const [showAutocomplete, setShowAutocomplete] = useState(false);
+  const [autocompleteLoading, setAutocompleteLoading] = useState(false);
+  const justSelectedRef = useRef(false);
+  const previousQueryRef = useRef('');
 
   // Handle channelId from URL parameters
   useEffect(() => {
@@ -108,13 +116,18 @@ export const AnalyzeChannel: React.FC = () => {
       // Get full analysis data
       const analysis = await channelService.getChannelAnalysis(channelInfo.channel_id);
       console.log('Analysis data received:', analysis);
+      console.log('Full analysis.basic_details:', analysis.basic_details);
+      console.log('channelInfo.cluster_id from parameter:', channelInfo.cluster_id);
+      console.log('analysis.basic_details.cluster_id from API:', analysis.basic_details.cluster_id);
       setAnalysisData(analysis);
 
-      // Get lookalike channels if cluster_id is available
-      if (channelInfo.cluster_id) {
-        const lookalike = await channelService.getLookalikeChannels(
-          channelInfo.cluster_id
-        );
+      // Get lookalike channels if cluster_id is available - check BOTH sources
+      const clusterId = analysis.basic_details.cluster_id ?? channelInfo.cluster_id;
+      console.log('Resolved cluster_id for lookalike:', clusterId);
+      
+      if (clusterId !== undefined && clusterId !== null) {
+        console.log('Fetching lookalike channels for cluster_id:', clusterId);
+        const lookalike = await channelService.getLookalikeChannels(clusterId);
         console.log('Lookalike data received:', lookalike);
         
         // Filter out current channel from lookalike results
@@ -122,6 +135,8 @@ export const AnalyzeChannel: React.FC = () => {
         setLookalikeData(filteredLookalike);
       } else {
         console.log('No cluster_id available for lookalike channels');
+        console.log('channelInfo:', channelInfo);
+        console.log('analysis.basic_details:', analysis.basic_details);
       }
 
       toast.success('Channel analysis completed successfully!');
@@ -145,6 +160,7 @@ export const AnalyzeChannel: React.FC = () => {
     setError(null);
     setAnalysisData(null);
     setLookalikeData(null);
+    justSelectedRef.current = false; // Reset flag when analyzing
 
     try {
       // Check if it's a URL first
@@ -157,21 +173,27 @@ export const AnalyzeChannel: React.FC = () => {
       } else {
         // Channel name - use the new single endpoint
         const analysis = await channelService.analyzeChannelByName(searchQuery);
-        console.log('Analysis data received:', analysis);
+        console.log('Analysis data received (by name):', analysis);
+        console.log('Full analysis.basic_details (by name):', analysis.basic_details);
+        console.log('Cluster ID from analysis (by name):', analysis.basic_details.cluster_id);
+        console.log('Type of cluster_id:', typeof analysis.basic_details.cluster_id);
         setAnalysisData(analysis);
         
         // Get lookalike channels if cluster_id is available
-        if (analysis.basic_details.cluster_id) {
-          const lookalike = await channelService.getLookalikeChannels(
-            analysis.basic_details.cluster_id
-          );
-          console.log('Lookalike data received:', lookalike);
+        const clusterId = analysis.basic_details.cluster_id;
+        console.log('Resolved cluster_id for lookalike (by name):', clusterId);
+        
+        if (clusterId !== undefined && clusterId !== null) {
+          console.log('Fetching lookalike channels for cluster_id (by name):', clusterId);
+          const lookalike = await channelService.getLookalikeChannels(clusterId);
+          console.log('Lookalike data received (by name):', lookalike);
           
           // Filter out current channel from lookalike results
           const filteredLookalike = filterCurrentChannelFromLookalikes(lookalike, analysis.basic_details.channel_id);
           setLookalikeData(filteredLookalike);
         } else {
-          console.log('No cluster_id available for lookalike channels');
+          console.log('No cluster_id available for lookalike channels (by name)');
+          console.log('Analysis basic_details (by name):', analysis.basic_details);
         }
 
         toast.success('Channel analysis completed successfully!');
@@ -197,6 +219,10 @@ export const AnalyzeChannel: React.FC = () => {
 
   const handleLookalikeChannelClick = (channelId: string) => {
     const channel = lookalikeData?.channels.find(c => c.channel_id === channelId);
+    console.log('Lookalike channel clicked:', channelId);
+    console.log('Found channel:', channel);
+    console.log('Current lookalikeData:', lookalikeData);
+    
     if (channel && lookalikeData) {
       const basicInfo: BasicChannelInfo = {
         channel_id: channel.channel_id,
@@ -206,8 +232,68 @@ export const AnalyzeChannel: React.FC = () => {
         found_in_channels: true,
         found_in_summaries: true,
       };
+      console.log('Created basicInfo with cluster_id:', basicInfo.cluster_id);
       handleChannelSelect(basicInfo);
     }
+  };
+
+  // Autocomplete handler with debouncing
+  useEffect(() => {
+    const fetchAutocompleteSuggestions = async () => {
+      // Check if user actually typed (query changed from previous value)
+      // If query is the same as previous, user didn't type - they selected from dropdown
+      if (previousQueryRef.current !== searchQuery) {
+        justSelectedRef.current = false; // User is typing, reset the flag
+        previousQueryRef.current = searchQuery;
+      }
+      
+      // Don't fetch if user just selected a suggestion
+      if (justSelectedRef.current) {
+        return;
+      }
+
+      if (searchQuery.trim().length < 2) {
+        setAutocompleteSuggestions([]);
+        setShowAutocomplete(false);
+        return;
+      }
+
+      // Don't show autocomplete if it's a URL
+      if (channelService.extractChannelIdFromUrl(searchQuery)) {
+        setAutocompleteSuggestions([]);
+        setShowAutocomplete(false);
+        return;
+      }
+
+      setAutocompleteLoading(true);
+      try {
+        const suggestions = await channelService.getAutocompleteSuggestions(searchQuery, 8);
+        setAutocompleteSuggestions(suggestions);
+        setShowAutocomplete(suggestions.length > 0);
+      } catch (error) {
+        console.error('Error fetching autocomplete suggestions:', error);
+        setAutocompleteSuggestions([]);
+        setShowAutocomplete(false);
+      } finally {
+        setAutocompleteLoading(false);
+      }
+    };
+
+    // Debounce the autocomplete search
+    const debounceTimer = setTimeout(() => {
+      fetchAutocompleteSuggestions();
+    }, 300);
+
+    return () => clearTimeout(debounceTimer);
+  }, [searchQuery]);
+
+  // Handle selecting a suggestion from autocomplete
+  const handleSelectSuggestion = (suggestion: AutocompleteResult) => {
+    setSearchQuery(suggestion.title);
+    setShowAutocomplete(false);
+    setAutocompleteSuggestions([]); // Clear suggestions
+    justSelectedRef.current = true; // Mark that user selected a suggestion
+    previousQueryRef.current = suggestion.title; // Update previous query to match
   };
 
 
@@ -243,10 +329,10 @@ export const AnalyzeChannel: React.FC = () => {
         transition={{ duration: 6, repeat: Infinity, delay: 2 }}
       />
 
-      <div className="container mx-auto px-6 py-8 relative z-10 max-w-7xl">
+      <div className="container mx-auto px-6 py-6 relative z-10 max-w-7xl">
         {/* Premium Header Section */}
         <motion.div 
-          className="mb-8"
+          className="mb-12 pt-2"
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: "easeOut" }}
@@ -254,7 +340,7 @@ export const AnalyzeChannel: React.FC = () => {
           <div className="flex items-start justify-between mb-6">
             <div className="flex-1">
               <motion.h1 
-                className="text-4xl md:text-5xl lg:text-6xl font-black mb-4 tracking-tight"
+                className="text-5xl md:text-6xl font-black mb-4 tracking-tight leading-tight"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.8, delay: 0.2 }}
@@ -340,7 +426,7 @@ export const AnalyzeChannel: React.FC = () => {
 
               {/* Search Input */}
               <div className="flex flex-col md:flex-row gap-4 mb-6">
-                <div className="flex-1 relative">
+                <div className="flex-1">
                   {searchResults.length > 1 ? (
                     <select
                       className="w-full px-6 py-4 border-2 border-primary/20 rounded-2xl bg-background focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all text-base font-medium"
@@ -358,24 +444,95 @@ export const AnalyzeChannel: React.FC = () => {
                       ))}
                     </select>
                   ) : (
-                    <div className="relative">
-                      <Search className="absolute left-5 top-1/2 transform -translate-y-1/2 w-5 h-5 text-muted-foreground" />
-                      <Input
-                        type="text"
-                        placeholder="Enter channel name (e.g., 'Sirasa TV') or paste YouTube URL..."
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        onKeyPress={(e) => e.key === 'Enter' && handleAnalyzeChannel()}
-                        className="w-full pl-14 pr-6 py-4 text-base border-2 border-primary/20 rounded-2xl focus:border-primary transition-all font-medium"
-                      />
-                      {searchQuery && (
-                        <button
-                          onClick={() => setSearchQuery('')}
-                          className="absolute right-5 top-1/2 transform -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
-                        >
-                          <X className="w-5 h-5" />
-                        </button>
-                      )}
+                    <div>
+                      <div className="relative">
+                        <Search className="absolute left-5 top-1/2 transform -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                        <Input
+                          type="text"
+                          placeholder="Start typing channel name (e.g., 'Sirasa') or paste YouTube URL..."
+                          value={searchQuery}
+                          onChange={(e) => setSearchQuery(e.target.value)}
+                          onKeyPress={(e) => e.key === 'Enter' && handleAnalyzeChannel()}
+                          onFocus={() => {
+                            if (autocompleteSuggestions.length > 0 && !justSelectedRef.current) {
+                              setShowAutocomplete(true);
+                            }
+                          }}
+                          onBlur={() => {
+                            // Delay hiding to allow clicking on suggestions
+                            setTimeout(() => setShowAutocomplete(false), 200);
+                          }}
+                          className="w-full pl-14 pr-6 py-4 text-base border-2 border-primary/20 rounded-2xl focus:border-primary transition-all font-medium"
+                        />
+                        {searchQuery && (
+                          <button
+                            onClick={() => {
+                              setSearchQuery('');
+                              setAutocompleteSuggestions([]);
+                              setShowAutocomplete(false);
+                            }}
+                            className="absolute right-5 top-1/2 transform -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                          >
+                            <X className="w-5 h-5" />
+                          </button>
+                        )}
+                      </div>
+                      
+                      {/* Autocomplete Dropdown */}
+                      <AnimatePresence>
+                        {showAutocomplete && autocompleteSuggestions.length > 0 && (
+                          <motion.div
+                            initial={{ opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: 'auto' }}
+                            exit={{ opacity: 0, height: 0 }}
+                            transition={{ duration: 0.2 }}
+                            className="overflow-hidden"
+                          >
+                            <motion.div
+                              initial={{ y: -10 }}
+                              animate={{ y: 0 }}
+                              exit={{ y: -10 }}
+                              className="mt-2 bg-card border-2 border-primary/20 rounded-2xl shadow-2xl overflow-hidden"
+                            >
+                              <div className="max-h-80 overflow-y-auto">
+                                {autocompleteSuggestions.map((suggestion, index) => (
+                                  <motion.div
+                                    key={suggestion.channel_id}
+                                    initial={{ opacity: 0, x: -20 }}
+                                    animate={{ opacity: 1, x: 0 }}
+                                    transition={{ duration: 0.2, delay: index * 0.05 }}
+                                    className="px-5 py-4 hover:bg-primary/10 cursor-pointer transition-colors border-b border-border/50 last:border-b-0"
+                                    onClick={() => handleSelectSuggestion(suggestion)}
+                                  >
+                                    <div className="flex items-center gap-3">
+                                      <div className="w-10 h-10 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-center text-white font-bold text-sm shrink-0">
+                                        {suggestion.title.substring(0, 2).toUpperCase()}
+                                      </div>
+                                      <div className="flex-1 min-w-0">
+                                        <p className="font-semibold text-foreground truncate">
+                                          {suggestion.title}
+                                        </p>
+                                        <p className="text-sm text-muted-foreground">
+                                          {channelService.formatNumber(parseInt(suggestion.subscriber_count))} subscribers
+                                        </p>
+                                      </div>
+                                      <Search className="w-4 h-4 text-muted-foreground shrink-0" />
+                                    </div>
+                                  </motion.div>
+                                ))}
+                              </div>
+                              {autocompleteLoading && (
+                                <div className="px-5 py-3 text-center text-sm text-muted-foreground border-t border-border/50">
+                                  <div className="flex items-center justify-center gap-2">
+                                    <RefreshCw className="w-4 h-4 animate-spin" />
+                                    Loading suggestions...
+                                  </div>
+                                </div>
+                              )}
+                            </motion.div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
                     </div>
                   )}
                 </div>

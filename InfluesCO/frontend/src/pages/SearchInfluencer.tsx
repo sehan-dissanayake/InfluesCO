@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { AlertCircle, Search, MessageCircle, Filter as FilterIcon, CheckCircle2 } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useThemeContext } from '../contexts/ThemeContext';
 import api from '../services/api';
@@ -14,7 +13,6 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { LoadingOverlay } from '@/components/ui/spinner';
 import { InitialSearchStep } from '../components/SearchInfluencer/InitialSearchStep';
 import { QuestionsStep } from '../components/SearchInfluencer/QuestionsStep';
-import { TierFilterStep } from '../components/SearchInfluencer/TierFilterStep';
 import { ResultsStep } from '../components/SearchInfluencer/ResultsStep';
 import { SavedSearchesSheet } from '../components/SearchInfluencer/SavedSearchesSheet';
 
@@ -30,18 +28,9 @@ type Item = {
   thumbnail_url?: string;
 };
 
-type SearchStep = 'initial' | 'questions' | 'tier-filter' | 'results';
-
-type InfluencerTier = 'Nano-Influencer' | 'Micro-Influencer' | 'Mid-Tier Influencer' | 'Macro-Influencer' | 'Mega-Influencer';
-
-type SearchFilters = {
-  strategy: 'raw'; // Fixed to raw
-  subscriberTier: InfluencerTier | null;
-  topK: number; // Fixed to 10
-};
+type SearchStep = 'initial' | 'questions' | 'results';
 
 export const SearchInfluencer: React.FC = () => {
-  const navigate = useNavigate();
   const { theme: themeMode } = useThemeContext();
   
   // Main state
@@ -66,22 +55,6 @@ export const SearchInfluencer: React.FC = () => {
   const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set());
   const [savedInfluencers, setSavedInfluencers] = useState<Set<string>>(new Set());
   const [savingInfluencer, setSavingInfluencer] = useState<string | null>(null);
-  
-  // Filter state
-  const [filters, setFilters] = useState<SearchFilters>({
-    strategy: 'raw',
-    subscriberTier: null,
-    topK: 10,
-  });
-
-  // Subscriber tier definitions (raw values for channel_embeddings_v6)
-  const subscriberTiers = {
-    'Nano-Influencer': { min: 0, max: 999, label: '1-999 subscribers' },
-    'Micro-Influencer': { min: 1000, max: 49999, label: '1K-50K subscribers' },
-    'Mid-Tier Influencer': { min: 50000, max: 499999, label: '50K-500K subscribers' },
-    'Macro-Influencer': { min: 500000, max: 999999, label: '500K-1M subscribers' },
-    'Mega-Influencer': { min: 1000000, max: Infinity, label: '1M+ subscribers' },
-  };
 
   const handleInitialSearch = async () => {
     if (query.trim().length < 20) {
@@ -96,15 +69,7 @@ export const SearchInfluencer: React.FC = () => {
       // Generate questions first
       const generatedQuestions = await GeminiService.generateClarifyingQuestions(query.trim());
       
-      // Always add target audience question as mandatory
-      const targetAudienceQuestion: ClarifyingQuestion = {
-        id: 'target_audience',
-        question: 'Who is your target audience? (Please describe their age group, demographics, lifestyle, interests, and any other relevant characteristics)',
-        category: 'audience'
-      };
-      
-      const allQuestions = [targetAudienceQuestion, ...generatedQuestions];
-      setQuestions(allQuestions);
+      setQuestions(generatedQuestions);
       setCurrentQuestionIndex(0);
       setCurrentStep('questions');
     } catch (err: any) {
@@ -125,8 +90,8 @@ export const SearchInfluencer: React.FC = () => {
     if (currentQuestionIndex < questions.length - 1) {
       setCurrentQuestionIndex(prev => prev + 1);
     } else {
-      // All questions answered, proceed to tier filter
-      setCurrentStep('tier-filter');
+      // All questions answered, proceed to search
+      handleFinalSearch();
     }
   };
 
@@ -144,13 +109,6 @@ export const SearchInfluencer: React.FC = () => {
         answer: answers[q.id],
       }));
 
-    // Check if target audience question is answered
-    const targetAudienceAnswer = answers['target_audience'];
-    if (!targetAudienceAnswer?.trim()) {
-      setError('Please provide information about your target audience before proceeding.');
-      return;
-    }
-
     if (questionResponses.length === 0) {
       setError('Please provide at least one answer before proceeding.');
       return;
@@ -163,31 +121,23 @@ export const SearchInfluencer: React.FC = () => {
       // Generate refined description
       const refinedDescription = await GeminiService.generateRefinedDescription(
         query, 
-        questionResponses
+        questionResponses,
+        questions
       );
       
-      // Build search parameters with filters
+      // Build search parameters - always fetch 15 results without tier filtering
       const searchParams: any = {
         brand_desc: refinedDescription.trim(),
-        top_k: filters.topK,
-        strategy: filters.strategy,
+        top_k: 12,
+        strategy: 'raw',
       };
 
-      // Add subscriber tier filters
-      if (filters.subscriberTier) {
-        const tier = subscriberTiers[filters.subscriberTier];
-        searchParams.min_subscribers = tier.min;
-        if (tier.max !== Infinity) {
-          searchParams.max_subscribers = tier.max;
-        }
-      } else {
-        // WORKAROUND: PostgreSQL/pgvector has a bug where ORDER BY distance fails without filters
-        // Always add extremely wide range filters when no tier is selected
-        searchParams.min_subscribers = 1000;
-        searchParams.max_subscribers = 999999999;
-        searchParams.min_views = 10000;
-        searchParams.max_views = 999999999999;
-      }
+      // WORKAROUND: PostgreSQL/pgvector has a bug where ORDER BY distance fails without filters
+      // Always add extremely wide range filters
+      searchParams.min_subscribers = 1000;
+      searchParams.max_subscribers = 999999999;
+      searchParams.min_views = 10000;
+      searchParams.max_views = 999999999999;
 
       // Search for influencers
       const res = await api.post('/recommendations/influencers', searchParams);
@@ -203,7 +153,7 @@ export const SearchInfluencer: React.FC = () => {
       await ActivityService.logSearchPerformed(
         query,
         searchResults.length,
-        filters.strategy
+        'raw'
       );
     } catch (e: any) {
       setError(e.response?.data?.detail || 'Search failed');
@@ -215,7 +165,9 @@ export const SearchInfluencer: React.FC = () => {
   const handleChannelAnalysis = (channelId: string) => {
     // Log activity
     ActivityService.logInfluencerViewed(channelId, items.find(item => item.channel_id === channelId)?.title || 'Unknown Channel');
-    navigate(`/brand/analyze-channel?channelId=${channelId}`);
+    
+    // Open in new tab to preserve search results
+    window.open(`/brand/analyze-channel?channelId=${channelId}`, '_blank');
   };
 
   const checkSavedStatus = async (channelId: string) => {
@@ -403,92 +355,21 @@ export const SearchInfluencer: React.FC = () => {
     });
   };
 
-  const handleTierSelection = (tier: InfluencerTier) => {
-    setFilters(prev => ({ ...prev, subscriberTier: tier }));
-    handleFinalSearch();
-  };
-
-  // Step metadata for breadcrumbs
-  const stepInfo = {
-    'initial': { label: 'Describe Brand', icon: Search, index: 1 },
-    'questions': { label: 'Answer Questions', icon: MessageCircle, index: 2 },
-    'tier-filter': { label: 'Choose Tier', icon: FilterIcon, index: 3 },
-    'results': { label: 'View Results', icon: CheckCircle2, index: 4 },
-  };
-
-  const currentStepInfo = stepInfo[currentStep];
-  const totalSteps = Object.keys(stepInfo).length;
-
-  // Background colors for each step
-  const stepBackgrounds = {
-    'initial': themeMode === 'dark' 
-      ? 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)'
-      : 'linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%)',
-    'questions': themeMode === 'dark'
-      ? 'linear-gradient(135deg, #1e1b4b 0%, #312e81 100%)'
-      : 'linear-gradient(135deg, #ede9fe 0%, #ddd6fe 100%)',
-    'tier-filter': themeMode === 'dark'
-      ? 'linear-gradient(135deg, #064e3b 0%, #065f46 100%)'
-      : 'linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%)',
-    'results': themeMode === 'dark'
-      ? 'linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%)'
-      : 'linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%)',
-  };
-
   return (
     <LoadingOverlay isLoading={loading} text="Searching for perfect influencers...">
-      <motion.div 
-        className="min-h-screen relative overflow-hidden transition-all duration-700"
-        style={{
-          background: stepBackgrounds[currentStep]
-        }}
-        animate={{
-          background: stepBackgrounds[currentStep]
-        }}
-        transition={{ duration: 0.7, ease: "easeInOut" }}
-      >
-      {/* Background decoration */}
-      <div
-        className="absolute top-[10%] right-[5%] w-[40%] h-[60%] pointer-events-none z-0"
-        style={{
-          background: themeMode === 'dark'
-            ? 'radial-gradient(circle, rgba(91, 141, 239, 0.08) 0%, rgba(91, 141, 239, 0) 70%)'
-            : 'radial-gradient(circle, rgba(0, 98, 255, 0.04) 0%, rgba(0, 98, 255, 0) 70%)',
-        }}
-      />
+      <div className="min-h-screen bg-background relative overflow-hidden w-full">
+        {/* Sophisticated Background Elements */}
+        <div className="absolute inset-0 bg-gradient-to-br from-background via-background/98 to-background/95 w-full" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(59,130,246,0.03),transparent_50%)] w-full" />
+        
+        {/* Floating Elements */}
+        <div className="absolute top-20 left-10 w-72 h-72 bg-gradient-to-r from-blue-500/5 to-purple-500/5 rounded-full blur-3xl" />
+        <div className="absolute bottom-20 right-10 w-96 h-96 bg-gradient-to-r from-emerald-500/5 to-cyan-500/5 rounded-full blur-3xl" />
 
-      <div className="container mx-auto px-4 py-8 max-w-7xl relative z-10">
-        {/* Simplified Progress Bar */}
-        {currentStep !== 'initial' && (
-          <motion.div
-            className="mb-8"
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-          >
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-medium text-muted-foreground">
-                Step {currentStepInfo.index} of {totalSteps}
-              </span>
-              <span className="text-xs font-medium text-primary">
-                {Math.round((currentStepInfo.index / totalSteps) * 100)}% Complete
-              </span>
-            </div>
-            
-            {/* Progress Bar */}
-            <div className="h-2 bg-muted/30 rounded-full overflow-hidden backdrop-blur-sm">
-              <motion.div
-                className="h-full bg-gradient-to-r from-blue-500 via-purple-500 to-emerald-500 rounded-full"
-                initial={{ width: 0 }}
-                animate={{ width: `${(currentStepInfo.index / totalSteps) * 100}%` }}
-                transition={{ duration: 0.5, ease: "easeOut" }}
-              />
-            </div>
-          </motion.div>
-        )}
-
-        {/* Step Content */}
-        <AnimatePresence mode="wait">
+        <div className="w-full relative z-10">
+          <div className="container mx-auto px-4 py-8 max-w-7xl">
+            {/* Step Content */}
+            <AnimatePresence mode="wait">
           {/* Initial Search Step */}
           {currentStep === 'initial' && (
               <InitialSearchStep
@@ -516,18 +397,6 @@ export const SearchInfluencer: React.FC = () => {
                 onNextQuestion={handleNextQuestion}
                 onPreviousQuestion={handlePreviousQuestion}
                 onResetSearch={resetSearch}
-              />
-          )}
-
-          {/* Tier Filter Step */}
-          {currentStep === 'tier-filter' && (
-              <TierFilterStep
-              key="tier-filter"
-                onTierSelection={handleTierSelection}
-                onSkipTierSelection={() => {
-                        setFilters(prev => ({ ...prev, subscriberTier: null }));
-                        handleFinalSearch();
-                      }}
               />
           )}
 
@@ -584,8 +453,9 @@ export const SearchInfluencer: React.FC = () => {
           onDeleteSavedSearch={handleDeleteSavedSearch}
           onRerunSavedSearch={handleRerunSavedSearch}
         />
+          </div>
+        </div>
       </div>
-      </motion.div>
     </LoadingOverlay>
   );
 };

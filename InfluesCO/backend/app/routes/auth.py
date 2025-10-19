@@ -149,8 +149,8 @@ async def google_callback(code: str = Query(...), error: Optional[str] = Query(N
         # Create access token
         access_token = await AuthService.create_user_token(user)
         
-        # Redirect to frontend with token
-        frontend_url = "http://localhost:5173"
+        # Redirect to frontend with token (use configured frontend URL)
+        frontend_url = settings.frontend_url
         redirect_url = f"{frontend_url}/auth/callback?token={access_token}&user_id={str(user.id)}&email={user.email}&name={user.full_name}&role={user.role}"
         
         return RedirectResponse(url=redirect_url, status_code=302)

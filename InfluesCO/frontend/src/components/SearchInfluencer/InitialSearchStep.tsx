@@ -77,23 +77,8 @@ export const InitialSearchStep: React.FC<InitialSearchStepProps> = ({
         exit={{ opacity: 0, y: -40 }}
         transition={{ duration: 0.8, ease: "easeOut" }}
       >
-        <motion.div
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="mb-6"
-        >
-          <Badge 
-            variant="outline" 
-            className="px-6 py-2 text-sm font-medium border-primary/20 bg-primary/5 mb-6"
-          >
-            <Brain className="w-4 h-4 mr-2 text-primary" />
-            AI-Powered Discovery
-          </Badge>
-        </motion.div>
-
         <motion.h1 
-          className="text-4xl md:text-5xl lg:text-6xl font-black mb-6 tracking-tight"
+          className="text-5xl md:text-6xl font-black mb-6 tracking-tight leading-tight"
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1.2, delay: 0.3, ease: "easeOut" }}
@@ -102,7 +87,7 @@ export const InitialSearchStep: React.FC<InitialSearchStepProps> = ({
           <span className="block bg-clip-text text-transparent bg-gradient-to-r from-blue-600 via-purple-600 to-emerald-600 drop-shadow-2xl mb-2">
             Sri Lankan Influencers
           </span>
-          <span className="block text-2xl md:text-3xl lg:text-4xl font-bold text-foreground/90">
+          <span className="block text-2xl md:text-3xl font-bold text-foreground/90">
             for Your Brand
           </span>
         </motion.h1>
@@ -116,28 +101,6 @@ export const InitialSearchStep: React.FC<InitialSearchStepProps> = ({
           Describe your brand and campaign goals - our AI will ask clarifying questions to find the most relevant YouTube creators
         </motion.p>
 
-        {/* Quick Stats */}
-        <motion.div
-          className="flex items-center justify-center gap-8 mt-8"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.7 }}
-        >
-          <div className="text-center">
-            <div className="text-2xl font-bold text-foreground">1,247</div>
-            <div className="text-sm text-muted-foreground">Sri Lankan Creators</div>
-          </div>
-          <div className="h-8 w-px bg-border" />
-          <div className="text-center">
-            <div className="text-2xl font-bold text-foreground">94.2%</div>
-            <div className="text-sm text-muted-foreground">Match Accuracy</div>
-          </div>
-          <div className="h-8 w-px bg-border" />
-          <div className="text-center">
-            <div className="text-2xl font-bold text-foreground">50+</div>
-            <div className="text-sm text-muted-foreground">Metrics Analyzed</div>
-          </div>
-        </motion.div>
       </motion.div>
 
       {/* Advanced Search Form */}
@@ -177,8 +140,8 @@ export const InitialSearchStep: React.FC<InitialSearchStepProps> = ({
             <div className="flex items-start gap-4 mb-6 p-5 rounded-xl bg-gradient-to-r from-blue-500/10 via-purple-500/10 to-emerald-500/10 border-2 border-blue-500/20">
               <Lightbulb className="w-5 h-5 text-blue-500 flex-shrink-0 mt-0.5" />
               <div>
-                <h4 className="text-sm font-semibold text-foreground mb-1">Pro Tips for Better Results</h4>
-                <p className="text-xs text-muted-foreground leading-relaxed">
+                <h4 className="text-base font-semibold text-foreground mb-1">Pro Tips for Better Results</h4>
+                <p className="text-sm text-muted-foreground leading-relaxed">
                   Include your target audience, product categories, brand values, and campaign goals. The more specific you are, the better matches you'll get!
                 </p>
               </div>
@@ -187,11 +150,11 @@ export const InitialSearchStep: React.FC<InitialSearchStepProps> = ({
             {/* Main Textarea */}
             <div className="mb-6">
               <div className="flex items-center justify-between mb-3">
-                <label className="text-sm font-semibold text-foreground flex items-center gap-2">
+                <label className="text-base font-semibold text-foreground flex items-center gap-2">
                   <Target className="w-4 h-4 text-primary" />
                   Brand & Campaign Description
                 </label>
-                <Badge variant="outline" className="text-xs">
+                <Badge variant="outline" className="text-sm">
                   <Zap className="w-3 h-3 mr-1" />
                   AI-Enhanced
                 </Badge>
@@ -199,8 +162,8 @@ export const InitialSearchStep: React.FC<InitialSearchStepProps> = ({
 
               <div className="relative">
                 <Textarea
-                  className="w-full min-h-[180px] p-5 rounded-xl border-2 bg-background/50 text-foreground resize-none transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50 text-base leading-relaxed"
-                  placeholder="Example: We are a sustainable fashion brand targeting eco-conscious millennials aged 25-35. We want to collaborate with lifestyle influencers who share values around environmental responsibility, ethical fashion, and conscious living. Our products include organic cotton clothing, recycled accessories, and eco-friendly home goods. We're looking for creators with authentic engagement who create content about sustainable living, fashion hauls, and eco-friendly lifestyle tips..."
+                  className="w-full min-h-[180px] p-5 rounded-xl border-2 bg-background/50 text-foreground resize-none transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50 text-base leading-relaxed placeholder:opacity-60"
+                  placeholder="Example: Hydrating Serum deeply hydrates and brightens skin with hyaluronic acid, niacinamide, and green tea extract. This lightweight formula absorbs quickly, leaving your skin soft, smooth, and radiant all day perfect for daily use on all skin types."
                   value={query}
                   onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setQuery(e.target.value)}
                 />

@@ -1,5 +1,5 @@
 from beanie import Document
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, Field, ConfigDict, field_validator
 from typing import Optional, List, Dict, Any
 from datetime import datetime
 from enum import Enum
@@ -94,9 +94,17 @@ class ChannelSummary(Document):
     id: str = Field(alias="_id")
     channel_id: str
     channel_title: str
-    extracted_at: datetime
+    extracted_at: Optional[datetime] = None  # Made optional to handle legacy data
     last_updated: str
     cluster_id: int
+    
+    @field_validator('last_updated', mode='before')
+    @classmethod
+    def convert_datetime_to_string(cls, v):
+        """Convert datetime to string if needed"""
+        if isinstance(v, datetime):
+            return v.isoformat()
+        return v
     
     class Settings:
         name = "channel_summaries"

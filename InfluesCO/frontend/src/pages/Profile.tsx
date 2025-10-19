@@ -483,7 +483,7 @@ export const Profile: React.FC = () => {
       <div className="absolute top-20 left-10 w-72 h-72 bg-gradient-to-r from-blue-500/5 to-purple-500/5 rounded-full blur-3xl" />
       <div className="absolute bottom-20 right-10 w-96 h-96 bg-gradient-to-r from-emerald-500/5 to-cyan-500/5 rounded-full blur-3xl" />
 
-      <div className="container mx-auto px-6 max-w-7xl relative z-10">
+      <div className="container mx-auto px-6 py-6 max-w-7xl relative z-10">
         {/* Profile Header */}
         <div className="mb-8">
           <ProfileHeader 

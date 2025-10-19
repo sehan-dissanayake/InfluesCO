@@ -13,6 +13,8 @@ from app.routes.activity import router as activity_router
 from app.routes.dashboard import router as dashboard_router
 from app.routes.experiments import router as experiments_router
 from app.routes.accuracy import router as accuracy_router
+from app.routes.admin import router as admin_router
+
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -67,6 +69,7 @@ app.include_router(activity_router)
 app.include_router(dashboard_router)
 app.include_router(experiments_router)
 app.include_router(accuracy_router)
+app.include_router(admin_router)
 
 # Global exception handler
 @app.exception_handler(Exception)

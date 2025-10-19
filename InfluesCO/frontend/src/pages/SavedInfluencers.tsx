@@ -412,15 +412,46 @@ export const SavedInfluencers: React.FC = () => {
       <div className="absolute top-20 left-10 w-72 h-72 bg-gradient-to-r from-blue-500/5 to-purple-500/5 rounded-full blur-3xl" />
       <div className="absolute bottom-20 right-10 w-96 h-96 bg-gradient-to-r from-emerald-500/5 to-cyan-500/5 rounded-full blur-3xl" />
 
-      <div className="container mx-auto px-6 max-w-7xl relative z-10">
+      <div className="container mx-auto px-6 py-6 max-w-7xl relative z-10">
         {/* Premium Header Section */}
         <motion.div 
-          className="mb-8"
+          className="mb-12 pt-2"
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: "easeOut" }}
         >
-          <div className="flex items-center justify-end mb-6">
+          <div className="flex items-center justify-between mb-6">
+            <div className="flex-1">
+              <motion.h1 
+                className="text-5xl md:text-6xl font-black mb-4 tracking-tight leading-tight"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.8, delay: 0.3 }}
+              >
+                <span className="block text-foreground">Saved Influencers</span>
+                <span className="block bg-clip-text text-transparent bg-gradient-to-r from-blue-600 via-purple-600 to-emerald-600">
+                  Collection Hub
+                </span>
+              </motion.h1>
+              
+              <motion.p 
+                className="text-xl text-muted-foreground max-w-2xl leading-relaxed"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.8, delay: 0.4 }}
+              >
+                Your curated collection of{' '}
+                <span className="font-bold text-primary">
+                  {analyticsData.total}
+                </span>{' '}
+                influencers with{' '}
+                <span className="font-bold text-primary">
+                  {formatNumber(analyticsData.totalReach)}
+                </span>{' '}
+                total reach across Sri Lankan creators.
+              </motion.p>
+            </div>
+            
             {/* Header Actions */}
             <motion.div 
               className="flex items-center gap-3"
@@ -440,35 +471,6 @@ export const SavedInfluencers: React.FC = () => {
               </Button>
             </motion.div>
           </div>
-
-          <motion.h1 
-            className="text-4xl md:text-5xl font-black mb-2 tracking-tight"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.3 }}
-          >
-            <span className="block text-foreground">Saved Influencers</span>
-            <span className="block bg-clip-text text-transparent bg-gradient-to-r from-blue-600 via-purple-600 to-emerald-600">
-              Collection Hub
-            </span>
-          </motion.h1>
-          
-          <motion.p 
-            className="text-xl text-muted-foreground max-w-2xl leading-relaxed"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.4 }}
-          >
-            Your curated collection of{' '}
-            <span className="font-bold text-primary">
-              {analyticsData.total}
-            </span>{' '}
-            influencers with{' '}
-            <span className="font-bold text-primary">
-              {formatNumber(analyticsData.totalReach)}
-            </span>{' '}
-            total reach across Sri Lankan creators.
-          </motion.p>
         </motion.div>
 
         {/* Advanced Analytics Dashboard */}

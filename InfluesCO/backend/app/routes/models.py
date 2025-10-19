@@ -7,7 +7,7 @@ from app.models.model_management import (
     ActivateModelResponse, 
     ActiveModelResponse
 )
-from app.dependencies import get_current_user  # Your existing auth dependency
+from app.dependencies import get_current_user  
 from app.models.user import User
 
 router = APIRouter(prefix="/api/models", tags=["models"])

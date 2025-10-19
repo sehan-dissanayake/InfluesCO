@@ -2,10 +2,9 @@ name: Monthly Model Retraining
 
 on:
   schedule:
-    # Runs at 4:00 AM Sri Lanka time on the 28th day of every month
-    - cron: '30 22 27 * *'
+    # Runs at 5:00 AM Sri Lanka time on the 28th day of every month(23:30 UTC on the 27th)
+    - cron: '30 23 27 * *'
   
-  # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
 jobs:
@@ -25,15 +24,15 @@ jobs:
         uses: iterative/setup-dvc@v1
 
       - name: 4. Install Python dependencies
-        # Path is updated to point to requirements.txt inside the Pipelines folder
+        
         run: pip install -r Pipelines/requirements.txt
       
       - name: 5. Run the monthly retraining script
-        # This step now provides all necessary secrets as environment variables
+        
         env:
           POSTGRES_CONNECTION_STRING: ${{ secrets.POSTGRES_CONNECTION_STRING }}
           MLFLOW_TRACKING_URI: ${{ secrets.MLFLOW_TRACKING_URI }}
           AWS_ACCESS_KEY_ID: ${{ secrets.SUPABASE_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.SUPABASE_SECRET_ACCESS_KEY }}
-        # The script path is updated to be run from the repository root
+        
         run: python Pipelines/scripts/run_monthly_retraining.py

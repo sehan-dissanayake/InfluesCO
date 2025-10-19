@@ -2,8 +2,8 @@ name: Weekly New Channel Discovery
 
 on:
   schedule:
-    # Runs at 19:30 UTC on Saturday, which is 1:00 AM Sunday in Sri Lanka
-    - cron: '30 19 * * 6'
+    # Runs at 3:00 AM Sunday in Sri Lanka(21:30 UTC on Saturday)
+    - cron: '30 21 * * 6'
   
   workflow_dispatch:
 

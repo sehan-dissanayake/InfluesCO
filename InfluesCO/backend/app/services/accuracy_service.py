@@ -22,7 +22,7 @@ class AccuracyService:
                 return None
             
             # Get the database and collection
-            database = db.client[db.client.get_default_database().name]
+            database = db.client["youtube_data"]
             predictions_collection = database["channel_predictions"]
             
             # Use aggregation pipeline to calculate averages

@@ -20,6 +20,10 @@ from bs4 import BeautifulSoup
 from huggingface_hub import AsyncInferenceClient
 import numpy as np
 
+from sklearn.preprocessing import normalize
+from sklearn.neighbors import NearestNeighbors
+import scipy.sparse as sp
+
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(levelname)s - %(message)s',
@@ -208,6 +212,78 @@ def get_active_model_path(db: Database) -> str:
         logger.error(f"Could not retrieve active model path from MongoDB: {e}")
         raise
 
+
+
+def perform_semantic_smoothing(pg_conn, channel_ids: List[str], embeddings_np: np.ndarray):
+    """
+    Applies semantic graph smoothing to the embeddings and updates them in PostgreSQL.
+    """
+    logger.info("--- Starting semantic graph smoothing ---")
+    try:
+        if embeddings_np.size == 0:
+            logger.warning("No embeddings provided to smooth. Skipping.")
+            return
+
+        # 1. Normalize Embeddings
+        logger.info("Normalizing embeddings...")
+        X_norm = normalize(embeddings_np, norm='l2', axis=1)
+
+        # 2. Build a sparse KNN adjacency matrix
+        logger.info("Building KNN graph (k=10)...")
+        nbrs = NearestNeighbors(n_neighbors=10 + 1, metric="cosine", n_jobs=-1).fit(X_norm)
+        distances, indices = nbrs.kneighbors(X_norm)
+        
+        rows, cols, data = [], [], []
+        for i in range(X_norm.shape[0]):
+            for dist, j in zip(distances[i, 1:], indices[i, 1:]): # Exclude self
+                weight = max(0.0, 1.0 - dist)
+                rows.append(i); cols.append(j); data.append(weight)
+
+        A = sp.coo_matrix((data, (rows, cols)), shape=(X_norm.shape[0], X_norm.shape[0]))
+        A = A + A.T # Make symmetric
+        A = A + sp.eye(X_norm.shape[0]) # Add self-loops
+        A = A.tocsr()
+
+        # 3. Normalize the adjacency matrix
+        deg = np.array(A.sum(axis=1)).flatten()
+        deg_inv_sqrt = np.power(deg, -0.5, where=deg > 0)
+        D_inv_sqrt = sp.diags(deg_inv_sqrt)
+        S = D_inv_sqrt @ A @ D_inv_sqrt
+
+        # 4. Apply smoothing
+        logger.info("Applying smoothing (alpha=0.8, K=5)...")
+        alpha, K = 0.8, 5
+        H0 = X_norm.copy()
+        H = X_norm.copy()
+        for _ in range(K):
+            H = (1 - alpha) * S.dot(H) + alpha * H0
+        
+        smoothed_embeddings = H
+
+        # 5. Bulk update the 'smoothed_embedding' column in PostgreSQL
+        logger.info("Performing bulk update of smoothed embeddings in PostgreSQL...")
+        update_data = [
+            (json.dumps(smoothed_embeddings[i].tolist()), channel_ids[i])
+            for i in range(len(channel_ids))
+        ]
+        
+        update_query = """
+            UPDATE channel_embeddings_v2
+            SET smoothed_embedding = %s
+            WHERE channel_id = %s;
+        """
+        with pg_conn.cursor() as cur:
+            execute_batch(cur, update_query, update_data)
+            pg_conn.commit()
+            
+        logger.info("Successfully updated smoothed embeddings for all channels.")
+        logger.info("--- Semantic graph smoothing finished successfully ---")
+
+    except Exception as e:
+        logger.error(f"An error occurred during semantic smoothing: {e}", exc_info=True)
+
+
+
 def recluster_and_update_all_channels(kmeans_model, pg_conn, db: Database, new_channels_data: List[Dict]):
     """
     Fetches all embeddings, re-predicts clusters, and bulk-updates both
@@ -272,6 +348,7 @@ def recluster_and_update_all_channels(kmeans_model, pg_conn, db: Database, new_c
             pg_conn.commit()
         logger.info("PostgreSQL bulk upsert to 'channel_embeddings_v3' complete.")
         
+        perform_semantic_smoothing(pg_conn, channel_ids, embeddings_np)
         logger.info("--- Global re-clustering finished successfully ---")
 
     except Exception as e:

@@ -198,7 +198,7 @@ export const Navbar: React.FC = () => {
                   )}
                   style={{
                     filter: theme === 'dark' 
-                      ? 'brightness(1.5) contrast(1.2) drop-shadow(0 0 20px rgba(139, 181, 255, 0.8))' 
+                      ? 'brightness(5) saturate(0.8) drop-shadow(0 0 20px rgba(255, 255, 255, 0.5))' 
                       : 'drop-shadow(0 0 12px rgba(0, 98, 255, 0.3))'
                   }}
                   onError={(e) => {
@@ -530,7 +530,7 @@ export const Navbar: React.FC = () => {
                         className="h-10 object-contain"
                         style={{
                           filter: theme === 'dark' 
-                            ? 'brightness(1.5) contrast(1.2) drop-shadow(0 0 16px rgba(139, 181, 255, 0.8))' 
+                            ? 'brightness(5) saturate(0.8) drop-shadow(0 0 16px rgba(255, 255, 255, 0.5))' 
                             : 'drop-shadow(0 0 8px rgba(0, 98, 255, 0.3))'
                         }}
                       />

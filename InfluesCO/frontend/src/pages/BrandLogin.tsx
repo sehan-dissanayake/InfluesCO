@@ -196,7 +196,6 @@ export const BrandLogin: React.FC = () => {
       <div className="flex-1 lg:w-1/2 xl:w-3/5 flex items-center justify-center p-3 sm:p-4 lg:p-6 xl:p-8 relative">
         {/* Sophisticated Background Elements */}
         <div className="absolute inset-0 bg-gradient-to-br from-background via-background/98 to-background/95" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(59,130,246,0.03),transparent_50%)]" />
         
         {/* Floating Elements */}
         <div className="absolute top-20 left-10 w-72 h-72 bg-gradient-to-r from-blue-500/5 to-purple-500/5 rounded-full blur-3xl" />
@@ -238,7 +237,7 @@ export const BrandLogin: React.FC = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.5 }}
           >
-            <Card className="border-0 shadow-2xl overflow-hidden">
+            <Card className="border-0 dark:border dark:border-border/50 shadow-2xl overflow-hidden dark:bg-card/95 dark:backdrop-blur-sm">
               <CardContent className="p-6 lg:p-8">
                 {error && (
                   <motion.div
@@ -292,10 +291,9 @@ export const BrandLogin: React.FC = () => {
                                 {...field}
                                 type="email"
                                 placeholder="Enter your business email"
-                                className="pl-12 h-12 rounded-xl border-2 transition-all duration-200 focus:scale-[1.01] text-base"
+                                className="pl-12 h-12 rounded-xl border-2 transition-all duration-200 focus:scale-[1.01] text-base dark:bg-background/60 dark:backdrop-blur-sm placeholder:!text-muted-foreground dark:placeholder:!text-muted-foreground"
                                 style={{
                                   borderColor: emailValid ? 'rgba(34, 197, 94, 0.3)' : watchedEmail ? 'rgba(239, 68, 68, 0.3)' : 'rgba(156, 163, 175, 0.3)',
-                                  background: 'rgba(255, 255, 255, 0.8)',
                                 }}
                               />
                             </div>
@@ -342,10 +340,9 @@ export const BrandLogin: React.FC = () => {
                                 {...field}
                                 type={showPassword ? 'text' : 'password'}
                                 placeholder="Enter your password"
-                                className="pl-12 pr-12 h-12 rounded-xl border-2 transition-all duration-200 focus:scale-[1.01] text-base"
+                                className="pl-12 pr-12 h-12 rounded-xl border-2 transition-all duration-200 focus:scale-[1.01] text-base dark:bg-background/60 dark:backdrop-blur-sm placeholder:!text-muted-foreground dark:placeholder:!text-muted-foreground"
                                 style={{
                                   borderColor: passwordValid ? 'rgba(34, 197, 94, 0.3)' : watchedPassword ? 'rgba(239, 68, 68, 0.3)' : 'rgba(156, 163, 175, 0.3)',
-                                  background: 'rgba(255, 255, 255, 0.8)',
                                 }}
                               />
                               <button

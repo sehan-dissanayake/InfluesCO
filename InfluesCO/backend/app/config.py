@@ -17,9 +17,9 @@ class Settings(BaseSettings):
     # Updated to use new AI-enhanced embeddings table
     # To rollback to old table, change to: "channel_embeddings_v2"
     embeddings_table: str = "channel_embeddings_v6"
-    # Embedding strategy default (v6 uses 'embedding' column with LLM-generated profiles)
+    # Embedding strategy default (v6 uses 'embedding' column)
     # Note: v6 only has 'embedding' column (all strategies map to same column)
-    default_embedding_strategy: str = "raw"  # For v6, use 'raw' (which contains LLM embeddings)
+    default_embedding_strategy: str = "raw"  # For v6, use 'raw' (which contains)
     
     # Google OAuth Configuration
     google_client_id: str

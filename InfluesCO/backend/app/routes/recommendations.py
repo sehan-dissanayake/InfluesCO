@@ -72,10 +72,10 @@ async def recommend_influencers(payload: RecommendRequest):
         raise HTTPException(status_code=502, detail="Failed to compute embedding")
 
     # 2) Choose embedding column
-    # Note: channel_embeddings_v6 uses 'embedding' column which contains LLM-enhanced embeddings
+    # Note: channel_embeddings_v6 uses 'embedding' column which contains enhanced embeddings
     # The old table had raw/smoothed/graph columns, but v6 only has 'embedding' (which is the best quality)
     col_map = {
-        "raw": "embedding",        # v6 embedding is already LLM-enhanced (better than old raw)
+        "raw": "embedding",        # v6 embedding is already enhanced (better than old raw)
         "smoothed": "embedding",   # v6 uses single high-quality embedding column
         "graph": "embedding",      # v6 uses single high-quality embedding column
     }
@@ -254,7 +254,7 @@ async def recommend_influencers(payload: RecommendRequest):
             topics=topics_list,
             tags=tags_list,
             thumbnail_url=thumbnail_url,
-            llm_profile=llm_profile or None,  # AI-generated profile from new pipeline
+            llm_profile=llm_profile or None,  
         ))
 
     took_ms = int((time.time() - start) * 1000)

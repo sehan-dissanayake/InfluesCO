@@ -8,15 +8,15 @@ import shutil
 import sys
 
 KAGGLE_DATASET_ID = os.getenv("KAGGLE_DATASET_ID")
-MONGO_URI = os.getenv("MONGO_CONNECTION_STRING")
+MONGO_CONNECTION_STRING = os.getenv("MONGO_CONNECTION_STRING")
 
 if not KAGGLE_DATASET_ID:
     sys.exit("Error: KAGGLE_DATASET_ID not set in environment variables.")
-if not MONGO_URI:
-    sys.exit("Error: MONGO_URI not set in environment variables.")
+if not MONGO_CONNECTION_STRING:
+    sys.exit("Error: MONGO_CONNECTION_STRING not set in environment variables.")
 
 try:
-    mongo_client = MongoClient(MONGO_URI)
+    mongo_client = MongoClient(MONGO_CONNECTION_STRING)
     mongo_db = mongo_client['youtube_data']
     channels_collection = mongo_db['channels']
     # Test connection

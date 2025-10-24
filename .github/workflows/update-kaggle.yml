@@ -34,4 +34,4 @@ jobs:
         env:
           NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
           KAGGLE_DATASET_ID: ${{ secrets.KAGGLE_DATASET_ID }}
-        run: python Datasets/update_kaggle_dataset.py
+        run: python Datasets/update_kaggle_dataset_channel_metrics.py

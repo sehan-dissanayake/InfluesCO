@@ -41,7 +41,7 @@ with tempfile.TemporaryDirectory() as tmpdir:
         sys.exit(f"Failed to download Kaggle dataset: {e}")
 
     # Export updated data from MongoDB
-    output_csv = os.path.join(tmpdir, "channel_data.csv")
+    output_csv = os.path.join(tmpdir, "channels_data.csv")
     print(f"Fetching channel data from MongoDB...")
 
     try:

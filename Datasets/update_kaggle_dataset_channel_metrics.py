@@ -27,7 +27,7 @@ with tempfile.TemporaryDirectory() as tmpdir:
     print(f"Using temporary directory: {tmpdir}")
 
     # Download existing dataset from Kaggle
-    print("⬇Downloading existing Kaggle dataset...")
+    print("Downloading existing Kaggle dataset...")
     try:
         subprocess.run([
             "kaggle", "datasets", "download",

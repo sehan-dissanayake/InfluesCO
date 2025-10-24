@@ -32,6 +32,6 @@ jobs:
 
       - name: Run update script
         env:
-          MONGO_URI: ${{ secrets.MONGO_URI }}
+          MONGO_URI: ${{ secrets.MONGO_CONNECTION_STRING }}
           KAGGLE_DATASET_ID: ${{ secrets.KAGGLE_DATASET_ID }}
         run: python Datasets/update_kaggle_dataset_channels.py

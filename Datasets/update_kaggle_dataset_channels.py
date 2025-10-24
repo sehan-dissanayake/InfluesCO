@@ -8,7 +8,7 @@ import shutil
 import sys
 
 KAGGLE_DATASET_ID = os.getenv("KAGGLE_DATASET_ID")
-MONGO_URI = os.getenv("MONGO_URI")
+MONGO_URI = os.getenv("MONGO_CONNECTION_STRING")
 
 if not KAGGLE_DATASET_ID:
     sys.exit("Error: KAGGLE_DATASET_ID not set in environment variables.")

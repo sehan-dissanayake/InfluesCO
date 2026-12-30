@@ -53,7 +53,8 @@ backend/
    ```
    
    Edit `.env` and configure:
-   - `SECRET_KEY`: Your JWT secret key
+   - `SECRET_KEY`: A unique JWT signing secret. Generate one with `python -c "import secrets; print(secrets.token_urlsafe(32))"` and store it in `.env` or your deployment's secret manager.
+   - `GEMINI_API_KEY`: Server-side Gemini key for influencer search. Set `GEMINI_MODEL` if your project uses a different model.
    - `MONGODB_URL`: MongoDB connection URL
    - `GOOGLE_CLIENT_ID` & `GOOGLE_CLIENT_SECRET`: Google OAuth credentials
 

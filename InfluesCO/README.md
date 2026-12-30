@@ -2,6 +2,8 @@
 
 A data-driven platform designed to solve a key challenge for marketers in Sri Lanka: finding the ideal YouTube influencers for brand campaigns.
 
+Configure your own data sources to run the pipelines and notebooks. The Git checkout excludes raw dataset exports, generated logs, and saved notebook outputs.
+
 ## 🎯 Project Overview
 
 InfluesCO connects brands with the perfect YouTube influencers through intelligent matching, comprehensive analytics, and streamlined campaign management.

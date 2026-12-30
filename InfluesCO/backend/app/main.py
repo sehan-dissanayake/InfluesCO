@@ -14,6 +14,7 @@ from app.routes.dashboard import router as dashboard_router
 from app.routes.experiments import router as experiments_router
 from app.routes.accuracy import router as accuracy_router
 from app.routes.admin import router as admin_router
+from app.routes.product_refinement import router as product_refinement_router
 
 
 # Configure logging
@@ -70,6 +71,7 @@ app.include_router(dashboard_router)
 app.include_router(experiments_router)
 app.include_router(accuracy_router)
 app.include_router(admin_router)
+app.include_router(product_refinement_router)
 
 # Global exception handler
 @app.exception_handler(Exception)

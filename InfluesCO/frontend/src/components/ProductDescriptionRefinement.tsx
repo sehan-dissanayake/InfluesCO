@@ -89,28 +89,15 @@ export const ProductDescriptionRefinement: React.FC<ProductDescriptionRefinement
   }, []);
 
   const generateQuestions = async () => {
-    console.log('=== REFINEMENT COMPONENT DEBUG ===');
-    console.log('Initial description:', initialDescription);
-    console.log('API configured:', GeminiService.isConfigured());
-    
-    if (!GeminiService.isConfigured()) {
-      console.error('API not configured!');
-      setError('Gemini API key is not configured. Please add VITE_GEMINI_API_KEY to your environment variables.');
-      return;
-    }
-
     setLoading(true);
     setError(null);
     
     try {
-      console.log('Calling GeminiService.generateClarifyingQuestions...');
       const generatedQuestions = await GeminiService.generateClarifyingQuestions(initialDescription);
       
-      console.log('Questions generated successfully:', generatedQuestions);
       setQuestions(generatedQuestions);
       setStep(1);
     } catch (err: any) {
-      console.error('Error in generateQuestions:', err);
       setError(err.message || 'Failed to generate questions');
     } finally {
       setLoading(false);

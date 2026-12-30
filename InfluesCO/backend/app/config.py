@@ -1,12 +1,23 @@
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings
 from typing import List
 
 
 class Settings(BaseSettings):
     # JWT Configuration
-    secret_key: str = "your-secret-key-here-change-in-production"
+    secret_key: str = Field(min_length=32)
     algorithm: str = "HS256"
     access_token_expire_minutes: int = 30
+
+    gemini_api_key: str | None = None
+    gemini_model: str = Field(default="gemini-3.8-flash", pattern=r"^[a-z0-9.-]+$")
+
+    @field_validator("secret_key")
+    @classmethod
+    def reject_example_secret(cls, value: str) -> str:
+        if len(value.strip()) < 32 or value.lower().startswith(("your-secret", "change-me", "replace-me")):
+            raise ValueError("Set SECRET_KEY to a randomly generated secret of at least 32 characters")
+        return value
     
     # Database Configuration
     mongodb_url: str = "mongodb://localhost:27017"

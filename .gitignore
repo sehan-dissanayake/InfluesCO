@@ -1,4 +1,11 @@
-Chatbot/.env
-Chatbot/__pycache__/
 Datasets/*.csv
+/Datasets/youtube_data.channels_*.zip
+/YouTube-Channel-Data-Extractor/sri_lanka_youtubers*.json
+/YouTube-Channel-Data-Extractor/Datasets - team08/preprocessed_channel_data.csv
 .env
+.env.*
+!.env.example
+!.env.*.example
+__pycache__/
+*.py[cod]
+*.log
